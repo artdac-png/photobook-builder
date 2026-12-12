@@ -185,6 +185,17 @@
     if (mainTitleItem) {
       mainTitleItem.text = hideCanvasTitle ? '' : (cfg.customText || 'Наша історія');
 
+      if (cfg.coverType === 'velour' && (cfg.finish === 'engraving' || cfg.finish === 'film')) {
+        // Sync position & size edited directly on Step 3 onto 3D book cover
+        if (typeof cfg.engraveX === 'number' && typeof cfg.engraveY === 'number') {
+          mainTitleItem.x = Math.max(0, Math.min(82, Number((cfg.engraveX - mainTitleItem.w / 2).toFixed(1))));
+          mainTitleItem.y = Math.max(4, Math.min(84, Number((cfg.engraveY - mainTitleItem.h / 2).toFixed(1))));
+        }
+        if (typeof cfg.engraveSize === 'number') {
+          mainTitleItem.fontSize = Math.round(cfg.engraveSize * 1.15);
+        }
+      }
+
       if (cfg.coverType === 'velour' && cfg.finish === 'film' && cfg.filmColor) {
         mainTitleItem.color = FILM_COLOR_MAP[cfg.filmColor] || '#dfc078';
         mainTitleItem.fontFamily = 'font-script-hand';

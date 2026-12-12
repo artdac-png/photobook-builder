@@ -841,11 +841,49 @@ body {
 }
 
 .book-emboss {
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  width: 78%;
+  z-index: 6;
   text-align: center;
   color: var(--book-ink);
   transition: opacity 0.35s ease, color 0.45s ease;
+}
+
+.book-emboss.is-draggable {
+  cursor: grab;
+  touch-action: none;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px dashed transparent;
+}
+
+.photobook[data-finish="engraving"] .book-emboss.is-draggable:hover,
+.photobook[data-finish="film"] .book-emboss.is-draggable:hover {
+  border-color: rgba(42, 38, 35, 0.25);
+}
+
+.book-emboss.is-draggable.is-dragging {
+  cursor: grabbing;
+  border-color: rgba(166, 138, 109, 0.75);
+}
+
+.engrave-adjust-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.engrave-adjust-row.is-hidden {
+  display: none;
+}
+
+.paper-range {
+  width: 116px;
+  accent-color: var(--ink-primary);
+  cursor: pointer;
 }
 
 .book-emboss-year {

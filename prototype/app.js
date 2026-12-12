@@ -39,6 +39,12 @@
   const finishMetaHint = document.getElementById('finishMetaHint');
   const coverTitleInput = document.getElementById('coverTitleInput');
   const customTextPanel = document.getElementById('customTextPanel');
+  const engraveAdjustRow = document.getElementById('engraveAdjustRow');
+  const engraveSizeSlider = document.getElementById('engraveSizeSlider');
+  const engraveResetPosBtn = document.getElementById('engraveResetPosBtn');
+  const finishCoverFace = document.getElementById('finishCoverFace');
+  const finishDraggableEmboss = document.getElementById('finishDraggableEmboss');
+  const allEmbossDisplays = Array.from(document.querySelectorAll('[data-finish-display]'));
   const shieldColorPicker = document.getElementById('shieldColorPicker');
   const filmColorPicker = document.getElementById('filmColorPicker');
   const photoWindowPanel = document.getElementById('photoWindowPanel');
@@ -113,6 +119,9 @@
     clicheFoil: 'gold',
     clichePos: '2',
     customText: 'Наша історія',
+    engraveX: 54,
+    engraveY: 50,
+    engraveSize: 27,
     pageType: 'SLIMBOOK',
     hasVellum: true,
     vellum: 'З калькою',
@@ -148,6 +157,16 @@
       el.style.height = `${Math.max(clHpct, 7).toFixed(1)}%`;
       el.dataset.cfoil = config.clicheFoil;
       el.dataset.cpos = config.clichePos;
+    });
+
+    // 3. Direct Step-3 position & size for Engraving / Film text
+    allEmbossDisplays.forEach((box) => {
+      box.style.left = `${config.engraveX}%`;
+      box.style.top = `${config.engraveY}%`;
+      const titleEl = box.querySelector('.book-emboss-title');
+      if (titleEl) {
+        titleEl.style.fontSize = `${config.engraveSize}px`;
+      }
     });
   }
 
@@ -325,6 +344,9 @@
 
       const showCustomText = finish === 'engraving' || finish === 'shield' || finish === 'film';
       customTextPanel.classList.toggle('is-hidden', !showCustomText);
+      if (engraveAdjustRow) {
+        engraveAdjustRow.classList.toggle('is-hidden', finish !== 'engraving' && finish !== 'film');
+      }
       shieldColorPicker.classList.toggle('is-hidden', finish !== 'shield');
       filmColorPicker.classList.toggle('is-hidden', finish !== 'film');
       photoWindowPanel.classList.toggle('is-hidden', finish !== 'photo');
@@ -339,6 +361,66 @@
     config.customText = e.target.value.trim() || 'Наша історія';
     syncBookText();
   });
+
+  // Step 3 direct size slider & drag-to-position on closeup cover (Engraving & Film)
+  if (engraveSizeSlider) {
+    engraveSizeSlider.addEventListener('input', (e) => {
+      config.engraveSize = Number(e.target.value);
+      syncPhysicalOverlays();
+      sync3DBook();
+    });
+  }
+
+  if (engraveResetPosBtn) {
+    engraveResetPosBtn.addEventListener('click', () => {
+      config.engraveX = 54;
+      config.engraveY = 50;
+      config.engraveSize = 27;
+      if (engraveSizeSlider) engraveSizeSlider.value = '27';
+      syncPhysicalOverlays();
+      sync3DBook();
+    });
+  }
+
+  if (finishDraggableEmboss && finishCoverFace) {
+    let dragging = false;
+    let pointerId = null;
+
+    finishDraggableEmboss.addEventListener('pointerdown', (e) => {
+      if (config.finish !== 'engraving' && config.finish !== 'film') return;
+      e.preventDefault();
+      dragging = true;
+      pointerId = e.pointerId;
+      finishDraggableEmboss.classList.add('is-dragging');
+      finishDraggableEmboss.setPointerCapture(e.pointerId);
+    });
+
+    finishDraggableEmboss.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const rect = finishCoverFace.getBoundingClientRect();
+      let x = ((e.clientX - rect.left) / rect.width) * 100;
+      let y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      // Soft snap to visual center
+      if (Math.abs(x - 54) < 3) x = 54;
+      if (Math.abs(y - 50) < 3) y = 50;
+
+      config.engraveX = Math.max(22, Math.min(86, Number(x.toFixed(1))));
+      config.engraveY = Math.max(14, Math.min(86, Number(y.toFixed(1))));
+      syncPhysicalOverlays();
+    });
+
+    const endDrag = (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      dragging = false;
+      pointerId = null;
+      finishDraggableEmboss.classList.remove('is-dragging');
+      sync3DBook();
+    };
+
+    finishDraggableEmboss.addEventListener('pointerup', endDrag);
+    finishDraggableEmboss.addEventListener('pointercancel', endDrag);
+  }
 
   shieldDots.forEach((dot) => {
     dot.addEventListener('click', () => {

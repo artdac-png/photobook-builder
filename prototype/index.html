@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -305,16 +305,16 @@
         <h2 class="frame-title">Як оздобимо обкладинку?</h2>
 
         <div class="book-stage is-closeup">
-          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold" data-shield="gold">
+          <div class="photobook format-square" id="finishPreviewBook" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold" data-shield="gold">
             <div class="book-spine" aria-hidden="true"></div>
-            <div class="book-cover-face">
+            <div class="book-cover-face" id="finishCoverFace">
               <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
               <div class="book-photocover-art" aria-hidden="true">
                 <span class="photocover-badge" data-photocover-label>МАТОВА ФОТООБКЛАДИНКА</span>
                 <span class="photocover-title" data-title-mirror>Наша історія</span>
               </div>
-              <div class="book-emboss" data-finish-display>
+              <div class="book-emboss is-draggable" id="finishDraggableEmboss" data-finish-display title="Потягніть, щоб змінити розташування">
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
@@ -357,6 +357,13 @@
             placeholder="Будь-який ваш напис..."
             aria-label="Ваш напис на обкладинці"
           />
+
+          <!-- Direct size & position controls on Step 3 (for Engraving & Film) -->
+          <div class="engrave-adjust-row" id="engraveAdjustRow">
+            <span class="film-label">Розмір:</span>
+            <input id="engraveSizeSlider" class="paper-range" type="range" min="14" max="46" value="27" aria-label="Розмір напису" />
+            <button id="engraveResetPosBtn" class="mini-pill" type="button">По центру</button>
+          </div>
 
           <!-- Shield metal & exact cm size picker (Gold / Silver + 7×9 / 9×11, center only) -->
           <div class="shield-options-wrap is-hidden" id="shieldColorPicker">
@@ -775,7 +782,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="book-engine.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
