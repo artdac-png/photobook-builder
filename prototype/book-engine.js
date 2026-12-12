@@ -8,7 +8,7 @@
    ========================================================================== */
 
 (() => {
-  const STORAGE_KEY = 'thisprint_album_layout_v3';
+  const STORAGE_KEY = 'thisprint_album_layout_v4';
 
   function makeEditorialPhotoSVG(bgTop, bgBot, accent, title, subtitle, variant = 1) {
     const motif = variant === 1
@@ -52,10 +52,7 @@
     'cover-back': [
       { id: 'cb1', type: 'text', x: 14, y: 38, w: 72, h: 24, rotate: 0, z: 2, text: '«Найтепліші спогади зберігаються на папері, до якого хочеться торкатись знову і знову.»', fontFamily: 'font-serif-editorial', fontSize: 15, color: '#2a2623', align: 'center', italic: true },
     ],
-    'vellum-front': [
-      { id: 'vf1', type: 'text', x: 14, y: 42, w: 72, h: 14, rotate: 0, z: 4, text: 'Наша історія', fontFamily: 'font-serif-editorial', fontSize: 23, color: '#3b3632', align: 'center', italic: true },
-      { id: 'vf2', type: 'text', x: 24, y: 56, w: 52, h: 8, rotate: 0, z: 5, text: 'THIS PRINT', fontFamily: 'font-sans-modern', fontSize: 10, color: '#6e675e', align: 'center', italic: false },
-    ],
+    'vellum-front': [],
     'page-1': [
       { id: 'p1_1', type: 'photo', x: 7, y: 10, w: 50, h: 72, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p1 },
       { id: 'p1_2', type: 'photo', x: 60, y: 10, w: 33, h: 34, rotate: 0, z: 3, src: SAMPLE_PHOTOS.p2 },
