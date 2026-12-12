@@ -14,6 +14,8 @@
   const titleMirrors = Array.from(document.querySelectorAll('[data-title-mirror]'));
   const photoCoverLabels = Array.from(document.querySelectorAll('[data-photocover-label]'));
   const windowImgs = Array.from(document.querySelectorAll('[data-window-img]'));
+  const windowBoxes = Array.from(document.querySelectorAll('[data-window-box]'));
+  const clicheMirrors = Array.from(document.querySelectorAll('[data-cliche-mirror]'));
 
   const formatBtns = document.querySelectorAll('.format-btn');
   const coverTypeBtns = document.querySelectorAll('.cover-type-btn');
@@ -21,6 +23,10 @@
   const finishBtns = document.querySelectorAll('.finish-btn');
   const shieldDots = document.querySelectorAll('.shield-dot');
   const filmDots = document.querySelectorAll('.film-dot');
+  const windowSizeBtns = document.querySelectorAll('.window-size-btn');
+  const windowPosBtns = document.querySelectorAll('.window-pos-btn');
+  const clicheFoilBtns = document.querySelectorAll('.cliche-foil-btn');
+  const clichePosBtns = document.querySelectorAll('.cliche-pos-btn');
   const presetChips = document.querySelectorAll('.preset-chip');
   const pageTypeBtns = document.querySelectorAll('.page-type-btn');
   const vellumBtns = document.querySelectorAll('.vellum-btn');
@@ -39,6 +45,52 @@
   const vellumPreview = document.getElementById('vellumPreview');
   const editorSummaryBadge = document.getElementById('editorSummaryBadge');
 
+  // Exact book dimensions in cm
+  const BOOK_CM = {
+    'size-20x20': { w: 20, h: 20 },
+    'size-20x26': { w: 20, h: 26 },
+    'size-20x30': { w: 20, h: 30 },
+    'size-30x20': { w: 30, h: 20 },
+    'size-26x26': { w: 26, h: 26 },
+    'size-30x30': { w: 30, h: 30 },
+  };
+
+  // Exact THIS PRINT catalog clichés with real cm dimensions & vector artwork
+  const CLICHES = {
+    teplo: {
+      label: 'Тепло між рядками', wCm: 11.5, hCm: 1.2,
+      svg: `<svg class="cliche-svg" viewBox="0 0 230 24"><text x="115" y="18" text-anchor="middle" fill="currentColor" font-family="Manrope,sans-serif" font-size="17" font-weight="300" letter-spacing="0.5">Тепло між рядками</text></svg>`,
+    },
+    dytynstvo: {
+      label: 'Дитинство', wCm: 11.5, hCm: 1.8,
+      svg: `<svg class="cliche-svg" viewBox="0 0 230 36"><text x="115" y="18" text-anchor="middle" fill="currentColor" font-family="Manrope,sans-serif" font-size="18" font-weight="600" letter-spacing="1.5">ДИТИНСТВО</text><text x="115" y="31" text-anchor="middle" fill="currentColor" font-family="Manrope,sans-serif" font-size="8.5" letter-spacing="2.8">загорнуте в обійми</text></svg>`,
+    },
+    onelove: {
+      label: 'ONE LOVE', wCm: 11, hCm: 1.5,
+      svg: `<svg class="cliche-svg" viewBox="0 0 220 30"><text x="110" y="23" text-anchor="middle" fill="currentColor" font-family="Manrope,sans-serif" font-size="24" font-weight="700" letter-spacing="2">ONE LOVE</text></svg>`,
+    },
+    moments: {
+      label: 'moments', wCm: 12, hCm: 1.7,
+      svg: `<svg class="cliche-svg" viewBox="0 0 240 34"><text x="120" y="25" text-anchor="middle" fill="currentColor" font-family="Cormorant Garamond,Georgia,serif" font-size="30" font-weight="300" letter-spacing="2">moments</text></svg>`,
+    },
+    'wedding-script': {
+      label: 'Wedding day', wCm: 13, hCm: 3.8,
+      svg: `<svg class="cliche-svg" viewBox="0 0 260 76"><text x="130" y="52" text-anchor="middle" fill="currentColor" font-family="Marck Script,cursive" font-size="44">Wedding day</text></svg>`,
+    },
+    'wedding-serif': {
+      label: 'Wedding day', wCm: 12, hCm: 1.6,
+      svg: `<svg class="cliche-svg" viewBox="0 0 240 32"><text x="120" y="24" text-anchor="middle" fill="currentColor" font-family="Cormorant Garamond,Georgia,serif" font-size="27" font-weight="400" letter-spacing="1">Wedding day</text></svg>`,
+    },
+    bound: {
+      label: 'BOUND BY LOVE', wCm: 12, hCm: 1.0,
+      svg: `<svg class="cliche-svg" viewBox="0 0 240 20"><text x="120" y="16" text-anchor="middle" fill="currentColor" font-family="Manrope,sans-serif" font-size="16" font-weight="600" letter-spacing="2.2">BOUND BY LOVE</text></svg>`,
+    },
+    hands: {
+      label: 'Руки з серцем', wCm: 11.8, hCm: 6.1,
+      svg: `<svg class="cliche-svg" viewBox="0 0 236 122" fill="none"><path d="M118 22 C113 13, 102 15, 105 24 C107 30, 118 36, 118 36 C118 36, 129 30, 131 24 C134 15, 123 13, 118 22 Z" fill="currentColor"/><path d="M22 68 C46 66, 70 54, 92 52 C102 51, 110 56, 104 62 C96 68, 84 68, 76 74 M22 86 C48 84, 72 88, 92 84 C102 82, 108 76, 102 72" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M214 78 C186 72, 162 56, 134 54 C118 53, 106 58, 106 64 C106 70, 120 72, 136 74 M142 74 C128 80, 118 86, 122 92 C128 97, 148 92, 166 96 C182 100, 198 104, 214 106" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    },
+  };
+
   const config = {
     sizeKey: 'size-20x20',
     size: '20 × 20 см',
@@ -50,12 +102,42 @@
     finishLabel: 'Гравіювання',
     shieldColor: 'gold',
     filmColor: 'gold',
+    windowWcm: 9,
+    windowHcm: 11,
+    windowPos: 'center',
+    clicheId: 'teplo',
+    clicheFoil: 'gold',
+    clichePos: '2',
     customText: 'Наша історія',
-    catalogPreset: 'Our Story',
     pageType: 'SLIMBOOK',
     hasVellum: true,
     vellum: 'З калькою',
   };
+
+  function syncPhysicalOverlays() {
+    const bookDim = BOOK_CM[config.sizeKey] || { w: 20, h: 20 };
+
+    // 1. Exact cm scale & position for Фотовставка
+    const winWpct = Math.min(82, (config.windowWcm / bookDim.w) * 100);
+    const winHpct = Math.min(82, (config.windowHcm / bookDim.h) * 100);
+    windowBoxes.forEach((box) => {
+      box.style.width = `${winWpct.toFixed(1)}%`;
+      box.style.height = `${winHpct.toFixed(1)}%`;
+      box.dataset.wpos = config.windowPos;
+    });
+
+    // 2. Exact cm scale, artwork, foil color & 4 positions for Тиснення з каталогу
+    const cliche = CLICHES[config.clicheId] || CLICHES.teplo;
+    const clWpct = Math.min(84, (cliche.wCm / bookDim.w) * 100);
+    const clHpct = Math.min(60, (cliche.hCm / bookDim.h) * 100);
+    clicheMirrors.forEach((el) => {
+      el.innerHTML = cliche.svg;
+      el.style.width = `${clWpct.toFixed(1)}%`;
+      el.style.height = `${Math.max(clHpct, 7).toFixed(1)}%`;
+      el.dataset.cfoil = config.clicheFoil;
+      el.dataset.cpos = config.clichePos;
+    });
+  }
 
   let currentStep = 0;
   const totalSteps = frames.length;
@@ -67,8 +149,9 @@
   }
 
   function syncBookText() {
-    const text = config.finish === 'catalog' ? config.catalogPreset : (config.customText || 'Наша історія');
+    const text = config.customText || 'Наша історія';
     titleMirrors.forEach((el) => { el.textContent = text; });
+    syncPhysicalOverlays();
     sync3DBook();
   }
 
@@ -87,6 +170,7 @@
 
     const coverShort = isVelour ? `Велюр (${config.finishLabel})` : config.coverLabel;
     editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum}`;
+    syncPhysicalOverlays();
     sync3DBook();
   }
 
@@ -279,12 +363,51 @@
     });
   }
 
+  // Photo inset size & placement
+  windowSizeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      windowSizeBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.windowWcm = Number(btn.dataset.wcm);
+      config.windowHcm = Number(btn.dataset.hcm);
+      syncPhysicalOverlays();
+    });
+  });
+
+  windowPosBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      windowPosBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.windowPos = btn.dataset.wpos;
+      syncPhysicalOverlays();
+    });
+  });
+
+  // Catalog clichés: exact cliché, foil color (gold/silver), 4 positions
+  clicheFoilBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clicheFoilBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.clicheFoil = btn.dataset.cfoil;
+      syncPhysicalOverlays();
+    });
+  });
+
+  clichePosBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clichePosBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.clichePos = btn.dataset.cpos;
+      syncPhysicalOverlays();
+    });
+  });
+
   presetChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       presetChips.forEach((c) => c.classList.remove('is-selected'));
       chip.classList.add('is-selected');
-      config.catalogPreset = chip.dataset.preset;
-      syncBookText();
+      config.clicheId = chip.dataset.cliche;
+      syncPhysicalOverlays();
     });
   });
 

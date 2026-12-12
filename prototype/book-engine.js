@@ -174,21 +174,23 @@
     bookWrapper.dataset.pageType = cfg.pageType || 'SLIMBOOK';
 
     // 3. Cover title synced to cover-front primary text items
+    // Note: blind engraving & film lettering stay editable/draggable/resizable on cover-front!
     const coverItems = albumData['cover-front'] || [];
     const mainTitleItem = coverItems.find((it) => it.id === 'c1');
     const yearItem = coverItems.find((it) => it.id === 'c2');
-    const hideCanvasTitle = cfg.coverType === 'velour' && (cfg.finish === 'clean' || cfg.finish === 'shield' || cfg.finish === 'photo');
+    const hideCanvasTitle = cfg.coverType === 'velour' && (
+      cfg.finish === 'clean' || cfg.finish === 'shield' || cfg.finish === 'photo' || cfg.finish === 'catalog'
+    );
 
     if (mainTitleItem) {
-      const displayTitle = cfg.finish === 'catalog' ? cfg.catalogPreset : (cfg.customText || 'Наша історія');
-      mainTitleItem.text = hideCanvasTitle ? '' : displayTitle;
+      mainTitleItem.text = hideCanvasTitle ? '' : (cfg.customText || 'Наша історія');
 
       if (cfg.coverType === 'velour' && cfg.finish === 'film' && cfg.filmColor) {
         mainTitleItem.color = FILM_COLOR_MAP[cfg.filmColor] || '#dfc078';
         mainTitleItem.fontFamily = 'font-script-hand';
-      } else if (cfg.coverType === 'velour' && (cfg.finish === 'engraving' || cfg.finish === 'catalog')) {
+      } else if (cfg.coverType === 'velour' && cfg.finish === 'engraving') {
         mainTitleItem.color = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8a72';
-        mainTitleItem.fontFamily = cfg.finish === 'engraving' ? 'font-script-hand' : 'font-serif-editorial';
+        mainTitleItem.fontFamily = 'font-script-hand';
       } else {
         mainTitleItem.color = '#2a2623';
         mainTitleItem.fontFamily = 'font-serif-editorial';

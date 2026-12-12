@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -148,12 +148,13 @@
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
+              <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
               <div class="book-shield-plate" aria-hidden="true">
                 <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                 <span class="shield-title" data-title-mirror>Наша історія</span>
                 <span class="shield-year">2026</span>
               </div>
-              <div class="book-photo-window" aria-hidden="true">
+              <div class="book-photo-window" data-window-box aria-hidden="true">
                 <img class="photo-window-img" data-window-img alt="" />
                 <span class="photo-window-placeholder">ФОТО</span>
               </div>
@@ -244,12 +245,13 @@
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
+              <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
               <div class="book-shield-plate" aria-hidden="true">
                 <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                 <span class="shield-title" data-title-mirror>Наша історія</span>
                 <span class="shield-year">2026</span>
               </div>
-              <div class="book-photo-window" aria-hidden="true">
+              <div class="book-photo-window" data-window-box aria-hidden="true">
                 <img class="photo-window-img" data-window-img alt="" />
                 <span class="photo-window-placeholder">ФОТО</span>
               </div>
@@ -316,12 +318,13 @@
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
+              <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
               <div class="book-shield-plate" aria-hidden="true">
                 <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                 <span class="shield-title" data-title-mirror>Наша історія</span>
                 <span class="shield-year">2026</span>
               </div>
-              <div class="book-photo-window" aria-hidden="true">
+              <div class="book-photo-window" data-window-box aria-hidden="true">
                 <img class="photo-window-img" data-window-img alt="" />
                 <span class="photo-window-placeholder">ФОТО</span>
               </div>
@@ -333,15 +336,15 @@
 
         <!-- Real THIS PRINT Velour Finishes -->
         <div class="finish-grid" role="radiogroup" aria-label="Варіанти оздоблення велюру">
-          <button class="finish-chip finish-btn is-selected" data-finish="engraving" data-label="Гравіювання (сліпе)" data-hint="Безкоштовно · на тон темніше за обраний велюр" type="button">Гравіювання</button>
+          <button class="finish-chip finish-btn is-selected" data-finish="engraving" data-label="Гравіювання (сліпе)" data-hint="Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті" type="button">Гравіювання</button>
           <button class="finish-chip finish-btn" data-finish="shield" data-label="Шильд" data-hint="+100 грн · металева пластина золото або срібло" type="button">Шильд</button>
-          <button class="finish-chip finish-btn" data-finish="photo" data-label="Фотовставка" data-hint="+120 грн · розмір підбирається дизайнером під фото" type="button">Фотовставка</button>
+          <button class="finish-chip finish-btn" data-finish="photo" data-label="Фотовставка" data-hint="+120 грн · оберіть розмір і розташування віконця" type="button">Фотовставка</button>
           <button class="finish-chip finish-btn" data-finish="film" data-label="Напис плівкою" data-hint="+75–400 грн · розрахунок індивідуальний" type="button">Напис плівкою</button>
-          <button class="finish-chip finish-btn" data-finish="catalog" data-label="Тиснення з каталогу" data-hint="Готове кліше з каталогу THIS PRINT" type="button">Тиснення з каталогу</button>
+          <button class="finish-chip finish-btn" data-finish="catalog" data-label="Тиснення з каталогу" data-hint="Фіксований розмір кліше · масштаб показано відносно обраної книги" type="button">Тиснення з каталогу</button>
           <button class="finish-chip finish-btn" data-finish="clean" data-label="Без оздоблення" data-hint="Чиста мінімалістична обкладинка з велюру" type="button">Без оздоблення</button>
         </div>
 
-        <p class="finish-meta-hint" id="finishMetaHint">Безкоштовно · на тон темніше за обраний велюр</p>
+        <p class="finish-meta-hint" id="finishMetaHint">Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті</p>
 
         <!-- Sub-panel A: Custom text input (for Engraving, Shield & Film) -->
         <div class="finish-subpanel" id="customTextPanel">
@@ -362,32 +365,63 @@
             <button class="shield-dot" data-shield="silver" style="--dot: linear-gradient(135deg,#f0f2f5,#b5bac1)" title="Срібло" type="button"></button>
           </div>
 
-          <!-- Film color picker (exact 5 THIS PRINT colors) -->
+          <!-- Film color picker (exact 5 THIS PRINT colors, static) -->
           <div class="film-colors is-hidden" id="filmColorPicker">
             <span class="film-label">Плівка:</span>
-            <button class="film-dot is-selected" data-film="gold" style="--dot: linear-gradient(135deg,#e9cd88,#b78e41)" title="Золото" type="button"></button>
-            <button class="film-dot" data-film="silver" style="--dot: linear-gradient(135deg,#f2f4f7,#aeb3ba)" title="Срібло" type="button"></button>
+            <button class="film-dot is-selected" data-film="gold" style="--dot: linear-gradient(135deg,#e5c77e,#b4893b)" title="Золото" type="button"></button>
+            <button class="film-dot" data-film="silver" style="--dot: linear-gradient(135deg,#eff1f4,#aeb3ba)" title="Срібло" type="button"></button>
             <button class="film-dot" data-film="red" style="--dot: #c83b3b" title="Червона" type="button"></button>
             <button class="film-dot" data-film="blue" style="--dot: #5896cf" title="Блакитна" type="button"></button>
             <button class="film-dot" data-film="orange" style="--dot: #df7832" title="Помаранчева" type="button"></button>
           </div>
         </div>
 
-        <!-- Sub-panel B: Photo window upload (for Фотовставка) -->
-        <div class="finish-subpanel is-hidden" id="photoWindowPanel">
+        <!-- Sub-panel B: Photo window options & upload (Фотовставка) -->
+        <div class="finish-subpanel wide-subpanel is-hidden" id="photoWindowPanel">
+          <div class="mini-option-row">
+            <span class="film-label">Розмір (см):</span>
+            <button class="mini-pill window-size-btn is-selected" data-wcm="9" data-hcm="11" type="button">9×11</button>
+            <button class="mini-pill window-size-btn" data-wcm="7" data-hcm="9" type="button">7×9</button>
+            <button class="mini-pill window-size-btn" data-wcm="9" data-hcm="9" type="button">9×9</button>
+            <button class="mini-pill window-size-btn" data-wcm="10" data-hcm="15" type="button">10×15</button>
+            <button class="mini-pill window-size-btn" data-wcm="15" data-hcm="10" type="button">15×10</button>
+          </div>
+          <div class="mini-option-row">
+            <span class="film-label">Розташування:</span>
+            <button class="mini-pill window-pos-btn is-selected" data-wpos="center" type="button">По центру</button>
+            <button class="mini-pill window-pos-btn" data-wpos="bottom-right" type="button">Внизу справа</button>
+          </div>
           <label for="coverPhotoWindowInput" class="tb-btn">
             <span>Завантажити фото у фотовставку</span>
           </label>
           <input type="file" id="coverPhotoWindowInput" accept="image/*" class="sr-only-input" />
         </div>
 
-        <!-- Sub-panel C: Catalog embossing presets (for Тиснення з каталогу) -->
-        <div class="finish-subpanel is-hidden" id="catalogPresetsPanel">
+        <!-- Sub-panel C: Exact THIS PRINT Catalog Clichés + Foil Color + 4 Positions -->
+        <div class="finish-subpanel wide-subpanel is-hidden" id="catalogPresetsPanel">
+          <div class="mini-option-row">
+            <span class="film-label">Колір тиснення:</span>
+            <button class="mini-pill cliche-foil-btn is-selected" data-cfoil="gold" type="button">Золото</button>
+            <button class="mini-pill cliche-foil-btn" data-cfoil="silver" type="button">Срібло</button>
+          </div>
+
           <div class="catalog-presets">
-            <button class="preset-chip is-selected" data-preset="Our Story" type="button">Our Story</button>
-            <button class="preset-chip" data-preset="Любов" type="button">Любов</button>
-            <button class="preset-chip" data-preset="Спогади" type="button">Спогади</button>
-            <button class="preset-chip" data-preset="Family" type="button">Family</button>
+            <button class="preset-chip is-selected" data-cliche="teplo" type="button">Тепло між рядками <small>11.5×1.2</small></button>
+            <button class="preset-chip" data-cliche="dytynstvo" type="button">Дитинство <small>11.5×1.2</small></button>
+            <button class="preset-chip" data-cliche="onelove" type="button">ONE LOVE <small>11×1.5</small></button>
+            <button class="preset-chip" data-cliche="moments" type="button">moments <small>12×1.7</small></button>
+            <button class="preset-chip" data-cliche="wedding-script" type="button">Wedding day (скрипт) <small>13×3.8</small></button>
+            <button class="preset-chip" data-cliche="wedding-serif" type="button">Wedding day <small>12×1.6</small></button>
+            <button class="preset-chip" data-cliche="bound" type="button">BOUND BY LOVE <small>12×1</small></button>
+            <button class="preset-chip" data-cliche="hands" type="button">Руки з серцем <small>11.8×6.1</small></button>
+          </div>
+
+          <div class="mini-option-row">
+            <span class="film-label">Місце на обкладинці:</span>
+            <button class="mini-pill cliche-pos-btn" data-cpos="1" type="button">1 · Зверху</button>
+            <button class="mini-pill cliche-pos-btn is-selected" data-cpos="2" type="button">2 · По центру</button>
+            <button class="mini-pill cliche-pos-btn" data-cpos="3" type="button">3 · Внизу справа</button>
+            <button class="mini-pill cliche-pos-btn" data-cpos="4" type="button">4 · Внизу по центру</button>
           </div>
         </div>
 
@@ -613,12 +647,13 @@
                   <div class="cover-texture" aria-hidden="true"></div>
                   <div class="cover-spine-hinge" aria-hidden="true"></div>
                   <!-- Synced Velour Finish Overlays on 3D Book Cover -->
+                  <div class="tp-cover-cliche" id="book3dCliche" data-cliche-mirror aria-hidden="true"></div>
                   <div class="tp-cover-shield" id="book3dShield" aria-hidden="true">
                     <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                     <span class="shield-title" data-title-mirror>Наша історія</span>
                     <span class="shield-year">2026</span>
                   </div>
-                  <div class="tp-cover-window" id="book3dWindow" aria-hidden="true">
+                  <div class="tp-cover-window" id="book3dWindow" data-window-box aria-hidden="true">
                     <img class="photo-window-img" data-window-img alt="" />
                     <span class="photo-window-placeholder">ФОТОВСТАВКА</span>
                   </div>
@@ -733,7 +768,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="book-engine.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

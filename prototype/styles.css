@@ -578,6 +578,8 @@ body {
 
 .photobook[data-cover-type="matte"] .book-emboss,
 .photobook[data-cover-type="gloss"] .book-emboss,
+.photobook[data-cover-type="matte"] .book-catalog-cliche,
+.photobook[data-cover-type="gloss"] .book-catalog-cliche,
 .photobook[data-cover-type="matte"] .book-photo-window,
 .photobook[data-cover-type="gloss"] .book-photo-window,
 .photobook[data-cover-type="matte"] .book-shield-plate,
@@ -607,61 +609,98 @@ body {
     0 1px 0 var(--engrave-hi);
 }
 
-/* 2. Catalog Blind Embossing (Тиснення з каталогу: deep soft deboss + cliché frame) */
+/* 2. Catalog Foil Stamping (Тиснення з каталогу: fixed real cm size + 4 positions + Gold/Silver) */
 .photobook[data-finish="catalog"] .book-emboss {
-  color: var(--engrave-ink);
-  padding: 10px 14px;
-  border: 1px solid var(--engrave-ink);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.18),
-    0 1px 0 var(--engrave-hi);
-}
-.photobook[data-finish="catalog"] .book-emboss-title {
-  font-family: var(--font-serif);
-  font-style: normal;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-size: 16px;
-  text-shadow:
-    0 -1px 1px rgba(0, 0, 0, 0.3),
-    0 1px 0 var(--engrave-hi);
-}
-.photobook[data-finish="catalog"] .book-emboss-line {
   display: none;
 }
 
-/* 3. Film Lettering (Напис плівкою: vivid glossy/metallic shimmer) */
-@keyframes foilShimmer {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
+.book-catalog-cliche,
+.tp-cover-cliche {
+  display: none;
+  position: absolute;
+  z-index: 6;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  transition: top 0.45s var(--ease-cinema), left 0.45s var(--ease-cinema), width 0.45s var(--ease-cinema), height 0.45s var(--ease-cinema);
 }
 
+.photobook[data-finish="catalog"] .book-catalog-cliche,
+.book-wrapper[data-cover-type="velour"][data-finish="catalog"] .tp-cover-cliche {
+  display: flex;
+}
+
+/* Exact 4 placement positions from client reference */
+.book-catalog-cliche[data-cpos="1"],
+.tp-cover-cliche[data-cpos="1"] {
+  top: 22%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+}
+.book-catalog-cliche[data-cpos="2"],
+.tp-cover-cliche[data-cpos="2"] {
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+}
+.book-catalog-cliche[data-cpos="3"],
+.tp-cover-cliche[data-cpos="3"] {
+  top: 82%;
+  left: auto;
+  right: 8%;
+  transform: translateY(-50%);
+  justify-content: flex-end;
+}
+.book-catalog-cliche[data-cpos="4"],
+.tp-cover-cliche[data-cpos="4"] {
+  top: 84%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+}
+
+/* Static realistic metallic Gold & Silver for catalog stamping */
+.book-catalog-cliche[data-cfoil="gold"],
+.tp-cover-cliche[data-cfoil="gold"] {
+  color: #cfb06b;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+}
+.book-catalog-cliche[data-cfoil="silver"],
+.tp-cover-cliche[data-cfoil="silver"] {
+  color: #d6dae0;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.22));
+}
+
+.cliche-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 3. Film Lettering (Напис плівкою: static vivid metallic/glossy, NO animation) */
 .photobook[data-finish="film"] .book-emboss-title {
   font-family: var(--font-script);
   font-style: normal;
   font-size: 26px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.24));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
 }
 
 .photobook[data-finish="film"][data-film="gold"] .book-emboss-title {
-  background: linear-gradient(110deg, #b88c3a 15%, #f5dfa2 45%, #c89d4c 65%, #f8e5b0 85%);
-  background-size: 200% 100%;
+  background: linear-gradient(125deg, #b68a38 0%, #efd696 48%, #b88c3a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: foilShimmer 4.5s linear infinite;
 }
-.photobook[data-finish="film"][data-film="gold"] .book-emboss-line { background: #dfc078; }
+.photobook[data-finish="film"][data-film="gold"] .book-emboss-line { background: #d6b468; }
 
 .photobook[data-finish="film"][data-film="silver"] .book-emboss-title {
-  background: linear-gradient(110deg, #9ca2aa 15%, #ffffff 45%, #b8bec6 65%, #f7f9fb 85%);
-  background-size: 200% 100%;
+  background: linear-gradient(125deg, #9fa5ad 0%, #f1f3f6 50%, #a5abb3 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: foilShimmer 4.5s linear infinite;
 }
-.photobook[data-finish="film"][data-film="silver"] .book-emboss-line { background: #d4d8de; }
+.photobook[data-finish="film"][data-film="silver"] .book-emboss-line { background: #cfd3da; }
 
 .photobook[data-finish="film"][data-film="red"] .book-emboss { color: #c83737; }
 .photobook[data-finish="film"][data-film="blue"] .book-emboss { color: #5896cf; }
@@ -720,14 +759,15 @@ body {
 .photobook[data-finish="shield"] .book-emboss { display: none; }
 .photobook[data-finish="shield"] .book-shield-plate { display: flex; }
 
-/* 5. Deep Recessed Photo Inset Window (Фотовставка) */
+/* 5. Deep Recessed Photo Inset Window (Фотовставка: exact cm scale & 2 positions) */
 .book-photo-window,
 .tp-cover-window {
   display: none;
-  position: relative;
+  position: absolute;
   z-index: 6;
-  width: 54%;
-  aspect-ratio: 1 / 1.05;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
   background: linear-gradient(145deg, #d7cfc2, #b4aa9a);
   box-shadow:
     inset 0 4px 10px rgba(0, 0, 0, 0.45),
@@ -736,6 +776,16 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: width 0.45s var(--ease-cinema), height 0.45s var(--ease-cinema), top 0.45s var(--ease-cinema), left 0.45s var(--ease-cinema), right 0.45s var(--ease-cinema), bottom 0.45s var(--ease-cinema);
+}
+
+.book-photo-window[data-wpos="bottom-right"],
+.tp-cover-window[data-wpos="bottom-right"] {
+  top: auto;
+  left: auto;
+  right: 8%;
+  bottom: 8%;
+  transform: none;
 }
 
 .photo-window-img {
@@ -768,14 +818,15 @@ body {
 .photobook[data-finish="clean"] .book-emboss { opacity: 0; }
 
 /* 3D Book Cover Overlays for Shield & Photo Window */
-.tp-cover-shield,
-.tp-cover-window {
+.tp-cover-shield {
   position: absolute;
   top: 50%;
   left: 52%;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+
+.tp-cover-window { pointer-events: none; }
 
 .book-wrapper[data-cover-type="velour"][data-finish="shield"] .tp-cover-shield { display: flex; }
 .book-wrapper[data-cover-type="velour"][data-finish="photo"] .tp-cover-window { display: flex; }
@@ -1001,12 +1052,50 @@ body {
 
 .finish-subpanel {
   width: 100%;
-  max-width: 380px;
-  margin-bottom: 24px;
+  max-width: 400px;
+  margin-bottom: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
+}
+
+.finish-subpanel.wide-subpanel {
+  max-width: 620px;
+}
+
+.mini-option-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mini-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(251, 249, 245, 0.8);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mini-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+.mini-pill.is-selected {
+  border-color: var(--ink-primary);
+  background: var(--ink-primary);
+  color: var(--bg-paper);
+}
+
+.preset-chip small {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  opacity: 0.6;
+  margin-left: 4px;
 }
 
 .film-colors {
