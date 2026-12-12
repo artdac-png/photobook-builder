@@ -1982,6 +1982,7 @@ body {
   border-radius: 3px 10px 10px 3px;
   box-shadow: 0 22px 46px rgba(42, 38, 35, 0.22);
   transform: translateZ(-3px);
+  transition: opacity 0.35s ease;
 }
 
 .paper-stack {
@@ -1992,7 +1993,14 @@ body {
   background: repeating-linear-gradient(to right, #f6f2ea 0 1px, #dcd4c6 1px 2px);
   border-radius: 0 3px 3px 0;
   transform: translateZ(-1px);
-  transition: width 0.35s ease, right 0.35s ease;
+  transition: width 0.35s ease, right 0.35s ease, opacity 0.35s ease;
+}
+
+/* Hide right-side base cover & paper stack when book closes onto the back cover */
+.book-wrapper.state-closed-back .hardcover-back,
+.book-wrapper.state-closed-back .paper-stack {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* PREMIUM has visibly thicker pages than SLIMBOOK */
