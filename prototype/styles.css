@@ -1859,6 +1859,11 @@ body {
 .leaf.is-dragging { transition: none !important; }
 .leaf.is-flipped { transform: rotateY(-180deg); }
 
+/* Prevent hidden 3D backfaces & buried leaves from intercepting clicks */
+.leaf:not(.is-flipped) > .face.back { pointer-events: none; }
+.leaf.is-flipped > .face.front { pointer-events: none; }
+.leaf.is-buried { pointer-events: none; }
+
 .face {
   position: absolute;
   inset: 0;

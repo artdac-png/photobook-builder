@@ -830,6 +830,10 @@
       leaf.style.transform = '';
       leaf.querySelectorAll('.fold-shadow').forEach((s) => (s.style.opacity = '0'));
 
+      const isTopLeft = idx === currentLeaf - 1;
+      const isTopRight = idx === currentLeaf;
+      leaf.classList.toggle('is-buried', !isTopLeft && !isTopRight);
+
       if (idx < currentLeaf) {
         leaf.classList.add('is-flipped');
         leaf.style.zIndex = idx + 1;
