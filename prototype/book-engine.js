@@ -113,6 +113,7 @@
   let hasVellum = true;
   let pageColor = 'white';
   let currentPageCount = 20;
+  let coverLocked = false;
   let resetConfirmPending = false;
   let toastTimer = null;
 
@@ -260,13 +261,18 @@
     }
 
     // 3. Cover title synced to cover-front primary text items
-    // Note: blind engraving & film lettering stay editable/draggable/resizable on cover-front!
+    // Note: blind engraving, film lettering & photo covers stay editable; catalog, shield, photo inset & clean are locked!
     const coverItems = albumData['cover-front'] || [];
     const mainTitleItem = coverItems.find((it) => it.id === 'c1');
     const yearItem = coverItems.find((it) => it.id === 'c2');
     const hideCanvasTitle = cfg.coverType === 'velour' && (
       cfg.finish === 'clean' || cfg.finish === 'shield' || cfg.finish === 'photo' || cfg.finish === 'catalog'
     );
+    coverLocked = hideCanvasTitle;
+    bookWrapper.classList.toggle('is-cover-locked', coverLocked);
+    if (coverLocked && activePageId === 'cover-front') {
+      deselectAllItems();
+    }
 
     if (mainTitleItem) {
       mainTitleItem.text = hideCanvasTitle ? '' : (cfg.customText || 'Наша історія');
@@ -406,6 +412,7 @@
 
     canvasEl.querySelectorAll('.canvas-item').forEach((node) => node.remove());
     const items = albumData[pageId] || [];
+    if (pageId === 'cover-front' && coverLocked) return;
     items.forEach((item) => {
       canvasEl.appendChild(createItemDOM(pageId, item));
     });
@@ -724,6 +731,10 @@
 
   document.getElementById('add-text-btn').addEventListener('click', () => {
     ensureValidActivePage();
+    if (activePageId === 'cover-front' && coverLocked) {
+      showToast('Обкладинка фіксована — відкрийте сторінки книги');
+      return;
+    }
     const newId = 'txt_' + Date.now();
     const isDarkPage = pageColor === 'black';
     if (!albumData[activePageId]) albumData[activePageId] = [];
@@ -743,6 +754,11 @@
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     ensureValidActivePage();
+    if (activePageId === 'cover-front' && coverLocked) {
+      showToast('Обкладинка фіксована — відкрийте сторінки книги');
+      e.target.value = '';
+      return;
+    }
     if (!albumData[activePageId]) albumData[activePageId] = [];
     for (let i = 0; i < files.length; i++) {
       const dataUrl = await compressImageFile(files[i]);
@@ -776,6 +792,10 @@
     e.target.value = '';
     if (!preset) return;
     ensureValidActivePage();
+    if (activePageId === 'cover-front' && coverLocked) {
+      showToast('Обкладинка фіксована — відкрийте сторінки книги');
+      return;
+    }
     const existing = albumData[activePageId] || [];
     const fallback = [SAMPLE_PHOTOS.p1, SAMPLE_PHOTOS.p2, SAMPLE_PHOTOS.p3];
     const userPhotos = existing.filter((it) => it.type === 'photo').map((it) => it.src);
