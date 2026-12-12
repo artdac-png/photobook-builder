@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -149,7 +149,7 @@
                 <span class="book-emboss-line"></span>
               </div>
               <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
-              <div class="book-shield-plate" aria-hidden="true">
+              <div class="book-shield-plate" data-shield-box aria-hidden="true">
                 <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                 <span class="shield-title" data-title-mirror>Наша історія</span>
                 <span class="shield-year">2026</span>
@@ -246,7 +246,7 @@
                 <span class="book-emboss-line"></span>
               </div>
               <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
-              <div class="book-shield-plate" aria-hidden="true">
+              <div class="book-shield-plate" data-shield-box aria-hidden="true">
                 <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                 <span class="shield-title" data-title-mirror>Наша історія</span>
                 <span class="shield-year">2026</span>
@@ -319,7 +319,7 @@
                 <span class="book-emboss-line"></span>
               </div>
               <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
-              <div class="book-shield-plate" aria-hidden="true">
+              <div class="book-shield-plate" data-shield-box aria-hidden="true">
                 <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                 <span class="shield-title" data-title-mirror>Наша історія</span>
                 <span class="shield-year">2026</span>
@@ -358,11 +358,19 @@
             aria-label="Ваш напис на обкладинці"
           />
 
-          <!-- Shield metal picker (Gold / Silver) -->
-          <div class="film-colors is-hidden" id="shieldColorPicker">
-            <span class="film-label">Колір шильду:</span>
-            <button class="shield-dot is-selected" data-shield="gold" style="--dot: linear-gradient(135deg,#e6c87e,#b68b3c)" title="Золото" type="button"></button>
-            <button class="shield-dot" data-shield="silver" style="--dot: linear-gradient(135deg,#f0f2f5,#b5bac1)" title="Срібло" type="button"></button>
+          <!-- Shield metal & exact cm size picker (Gold / Silver + 7×9 / 9×11, center only) -->
+          <div class="shield-options-wrap is-hidden" id="shieldColorPicker">
+            <div class="film-colors">
+              <span class="film-label">Колір шильду:</span>
+              <button class="shield-dot is-selected" data-shield="gold" style="--dot: linear-gradient(135deg,#e6c87e,#b68b3c)" title="Золото" type="button"></button>
+              <button class="shield-dot" data-shield="silver" style="--dot: linear-gradient(135deg,#f0f2f5,#b5bac1)" title="Срібло" type="button"></button>
+            </div>
+            <div class="mini-option-row">
+              <span class="film-label">Розмір (см):</span>
+              <button class="mini-pill shield-size-btn is-selected" data-swcm="7" data-shcm="9" type="button">7×9</button>
+              <button class="mini-pill shield-size-btn" data-swcm="9" data-shcm="11" type="button">9×11</button>
+              <span class="film-label">· по центру</span>
+            </div>
           </div>
 
           <!-- Film color picker (exact 5 THIS PRINT colors, static) -->
@@ -381,9 +389,8 @@
           <div class="mini-option-row">
             <span class="film-label">Розмір (см):</span>
             <button class="mini-pill window-size-btn is-selected" data-wcm="9" data-hcm="11" type="button">9×11</button>
-            <button class="mini-pill window-size-btn" data-wcm="7" data-hcm="9" type="button">7×9</button>
-            <button class="mini-pill window-size-btn" data-wcm="9" data-hcm="9" type="button">9×9</button>
             <button class="mini-pill window-size-btn" data-wcm="10" data-hcm="15" type="button">10×15</button>
+            <button class="mini-pill window-size-btn" data-wcm="9" data-hcm="9" type="button">9×9</button>
             <button class="mini-pill window-size-btn" data-wcm="15" data-hcm="10" type="button">15×10</button>
           </div>
           <div class="mini-option-row">
@@ -648,7 +655,7 @@
                   <div class="cover-spine-hinge" aria-hidden="true"></div>
                   <!-- Synced Velour Finish Overlays on 3D Book Cover -->
                   <div class="tp-cover-cliche" id="book3dCliche" data-cliche-mirror aria-hidden="true"></div>
-                  <div class="tp-cover-shield" id="book3dShield" aria-hidden="true">
+                  <div class="tp-cover-shield" id="book3dShield" data-shield-box aria-hidden="true">
                     <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
                     <span class="shield-title" data-title-mirror>Наша історія</span>
                     <span class="shield-year">2026</span>
@@ -768,7 +775,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="book-engine.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

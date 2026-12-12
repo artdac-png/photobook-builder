@@ -706,26 +706,28 @@ body {
 .photobook[data-finish="film"][data-film="blue"] .book-emboss { color: #5896cf; }
 .photobook[data-finish="film"][data-film="orange"] .book-emboss { color: #e07830; }
 
-/* 4. Metallic Shield Plate (Шильд: золото або срібло) */
+/* 4. Metallic Shield Plate (Шильд: золото або срібло, 7×9 або 9×11 см, по центру) */
 .book-shield-plate,
 .tp-cover-shield {
   display: none;
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
   z-index: 6;
-  min-width: 118px;
-  max-width: 74%;
-  padding: 12px 16px 10px;
+  padding: 10px 10px;
   border-radius: 2px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   text-align: center;
   color: #2b2419;
   box-shadow:
     0 5px 14px rgba(0, 0, 0, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  transition: width 0.45s var(--ease-cinema), height 0.45s var(--ease-cinema);
 }
 
 .photobook[data-shield="gold"] .book-shield-plate,
@@ -1009,8 +1011,16 @@ body {
 .velour-swatches-wrap.is-hidden,
 .cover-type-note.is-hidden,
 .finish-subpanel.is-hidden,
-.film-colors.is-hidden {
+.film-colors.is-hidden,
+.shield-options-wrap.is-hidden {
   display: none;
+}
+
+.shield-options-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .cover-type-note {

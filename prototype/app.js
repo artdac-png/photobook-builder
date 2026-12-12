@@ -15,6 +15,7 @@
   const photoCoverLabels = Array.from(document.querySelectorAll('[data-photocover-label]'));
   const windowImgs = Array.from(document.querySelectorAll('[data-window-img]'));
   const windowBoxes = Array.from(document.querySelectorAll('[data-window-box]'));
+  const shieldBoxes = Array.from(document.querySelectorAll('[data-shield-box]'));
   const clicheMirrors = Array.from(document.querySelectorAll('[data-cliche-mirror]'));
 
   const formatBtns = document.querySelectorAll('.format-btn');
@@ -22,6 +23,7 @@
   const swatchBtns = document.querySelectorAll('.swatch-btn');
   const finishBtns = document.querySelectorAll('.finish-btn');
   const shieldDots = document.querySelectorAll('.shield-dot');
+  const shieldSizeBtns = document.querySelectorAll('.shield-size-btn');
   const filmDots = document.querySelectorAll('.film-dot');
   const windowSizeBtns = document.querySelectorAll('.window-size-btn');
   const windowPosBtns = document.querySelectorAll('.window-pos-btn');
@@ -101,6 +103,8 @@
     finish: 'engraving',
     finishLabel: 'Гравіювання',
     shieldColor: 'gold',
+    shieldWcm: 7,
+    shieldHcm: 9,
     filmColor: 'gold',
     windowWcm: 9,
     windowHcm: 11,
@@ -124,6 +128,14 @@
       box.style.width = `${winWpct.toFixed(1)}%`;
       box.style.height = `${winHpct.toFixed(1)}%`;
       box.dataset.wpos = config.windowPos;
+    });
+
+    // 1b. Exact cm scale for Шильд (7×9 or 9×11 cm, always centered)
+    const shWpct = Math.min(72, (config.shieldWcm / bookDim.w) * 100);
+    const shHpct = Math.min(72, (config.shieldHcm / bookDim.h) * 100);
+    shieldBoxes.forEach((box) => {
+      box.style.width = `${shWpct.toFixed(1)}%`;
+      box.style.height = `${shHpct.toFixed(1)}%`;
     });
 
     // 2. Exact cm scale, artwork, foil color & 4 positions for Тиснення з каталогу
@@ -335,6 +347,16 @@
       config.shieldColor = dot.dataset.shield;
       bookMirrors.forEach((book) => { book.dataset.shield = dot.dataset.shield; });
       sync3DBook();
+    });
+  });
+
+  shieldSizeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      shieldSizeBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.shieldWcm = Number(btn.dataset.swcm);
+      config.shieldHcm = Number(btn.dataset.shcm);
+      syncPhysicalOverlays();
     });
   });
 
