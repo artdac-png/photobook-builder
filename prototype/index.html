@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Почнемо нашу історію — Конструктор фотокниг</title>
+  <title>THIS PRINT — Почнемо нашу історію</title>
 
   <!-- Google Fonts with full Ukrainian Cyrillic support -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,10 +20,7 @@
        MINIMAL EDITORIAL BACKGROUND LAYERS
        ===================================================== -->
   <div class="bg-layers" aria-hidden="true">
-    <!-- Archival paper grain -->
     <div class="paper-grain"></div>
-
-    <!-- Soft warm sunlit wash that subtly adapts to cover mood -->
     <div class="sunlight-wash"></div>
 
     <!-- Soft dappled window-light & swaying leaf shadow (top-right) -->
@@ -55,7 +52,6 @@
       <path d="M178 96 C188 76, 202 64, 218 58 C210 76, 198 88, 178 96Z" stroke="currentColor" stroke-width="0.8"/>
     </svg>
 
-    <!-- Minimalist editorial film-frame hairline & corner marks -->
     <div class="editorial-frame">
       <span class="corner tl"></span>
       <span class="corner tr"></span>
@@ -69,29 +65,31 @@
        ===================================================== -->
   <header class="top-bar" id="topBar">
     <button class="brand-mark" id="brandReplayBtn" type="button" title="Повернутися до початку">
-      <span class="brand-dot"></span>
-      <span class="brand-name">ATELIER ALBUM</span>
+      <span class="brand-monogram">TP</span>
+      <span class="brand-name">THIS PRINT</span>
     </button>
 
-    <div class="cinema-progress" aria-label="Кадри історії">
-      <span class="frame-counter" id="frameCounter">01 / 05</span>
+    <div class="cinema-progress" aria-label="Етапи створення фотокниги">
+      <span class="frame-counter" id="frameCounter">01 / 07</span>
       <div class="frame-dots" role="tablist">
-        <button class="frame-dot is-active" data-step="0" aria-label="Кадр 1: Інтро" type="button"></button>
-        <button class="frame-dot" data-step="1" aria-label="Кадр 2: Формат" type="button"></button>
-        <button class="frame-dot" data-step="2" aria-label="Кадр 3: Тканина" type="button"></button>
-        <button class="frame-dot" data-step="3" aria-label="Кадр 4: Назва" type="button"></button>
-        <button class="frame-dot" data-step="4" aria-label="Кадр 5: Розворот" type="button"></button>
+        <button class="frame-dot is-active" data-step="0" aria-label="1. Вступ" type="button"></button>
+        <button class="frame-dot" data-step="1" aria-label="2. Розмір книги" type="button"></button>
+        <button class="frame-dot" data-step="2" aria-label="3. Покриття книги" type="button"></button>
+        <button class="frame-dot" data-step="3" aria-label="4. Оздоблення обкладинки" type="button"></button>
+        <button class="frame-dot" data-step="4" aria-label="5. Прошарок сторінок" type="button"></button>
+        <button class="frame-dot" data-step="5" aria-label="6. Калька" type="button"></button>
+        <button class="frame-dot" data-step="6" aria-label="7. Макет" type="button"></button>
       </div>
     </div>
   </header>
 
   <!-- =====================================================
-       STORYBOARD STAGE (5 CINEMATIC FRAMES)
+       STORYBOARD STAGE (7 CINEMATIC FRAMES)
        ===================================================== -->
   <main class="stage" id="stage">
 
     <!-- FRAME 01: CINEMATIC INTRO -->
-    <section class="frame frame-intro is-active" data-step="0" id="frameIntro" aria-label="Кадр 1: Вступ">
+    <section class="frame frame-intro is-active" data-step="0" id="frameIntro" aria-label="Вступ">
       <div class="frame-inner centered">
         <h1 class="intro-headline" aria-label="Почнемо нашу історію">
           <span class="ink-word" style="--delay: 0.2s">Почнемо</span>
@@ -130,45 +128,46 @@
       </div>
     </section>
 
-    <!-- FRAME 02: FORMAT SELECTION -->
-    <section class="frame frame-format" data-step="1" id="frameFormat" aria-label="Кадр 2: Формат">
+    <!-- FRAME 02: РОЗМІР КНИГИ -->
+    <section class="frame frame-size" data-step="1" id="frameSize" aria-label="Розмір книги">
       <div class="frame-inner centered">
-        <p class="eyebrow">КАДР 02 · ФОРМА</p>
-        <h2 class="frame-title">Якою буде форма вашої історії?</h2>
+        <p class="eyebrow">КРОК 01 · РОЗМІР КНИГИ</p>
+        <h2 class="frame-title">Оберіть формат вашої книги</h2>
 
         <div class="book-stage">
-          <div class="photobook format-square" data-book-mirror data-swatch="milk">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-material="linen" data-finish="emboss">
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover-face">
-              <div class="linen-texture" aria-hidden="true"></div>
+              <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
-              <div class="book-emboss">
+              <div class="book-emboss" data-finish-display>
                 <span class="book-emboss-year">2026</span>
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
+              <div class="book-photo-window" aria-hidden="true"><span>ФОТО</span></div>
             </div>
             <div class="book-pages-edge" aria-hidden="true"></div>
             <div class="book-ribbon" aria-hidden="true"></div>
           </div>
         </div>
 
-        <div class="choice-pills format-options" role="radiogroup" aria-label="Формат фотокниги">
-          <button class="choice-pill format-btn is-selected" data-format="square" data-label="Квадрат · 20 × 20 см" data-short="20 × 20 см" type="button">
+        <div class="choice-pills format-options" role="radiogroup" aria-label="Розмір фотокниги">
+          <button class="choice-pill format-btn is-selected" data-format="square" data-short="20 × 20 см" type="button">
             <span class="format-icon icon-square"></span>
             <span class="choice-text">
               <strong>Квадрат</strong>
               <small>20 × 20 см</small>
             </span>
           </button>
-          <button class="choice-pill format-btn" data-format="landscape" data-label="Альбомний · 25 × 20 см" data-short="25 × 20 см" type="button">
+          <button class="choice-pill format-btn" data-format="landscape" data-short="25 × 20 см" type="button">
             <span class="format-icon icon-landscape"></span>
             <span class="choice-text">
               <strong>Альбомний</strong>
               <small>25 × 20 см</small>
             </span>
           </button>
-          <button class="choice-pill format-btn" data-format="portrait" data-label="Портретний · 20 × 25 см" data-short="20 × 25 см" type="button">
+          <button class="choice-pill format-btn" data-format="portrait" data-short="20 × 25 см" type="button">
             <span class="format-icon icon-portrait"></span>
             <span class="choice-text">
               <strong>Портретний</strong>
@@ -180,7 +179,7 @@
         <div class="frame-nav">
           <button class="btn-ghost" data-prev type="button">← Назад</button>
           <button class="btn-primary" data-next type="button">
-            <span>Далі · Тканина</span>
+            <span>Далі · Покриття</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -189,43 +188,51 @@
       </div>
     </section>
 
-    <!-- FRAME 03: LINEN COLOR / MOOD -->
-    <section class="frame frame-swatch" data-step="2" id="frameSwatch" aria-label="Кадр 3: Відтінок льону">
+    <!-- FRAME 03: ПОКРИТТЯ КНИГИ -->
+    <section class="frame frame-cover" data-step="2" id="frameCover" aria-label="Покриття книги">
       <div class="frame-inner centered">
-        <p class="eyebrow">КАДР 03 · ТАКТИЛЬНІСТЬ</p>
-        <h2 class="frame-title">Оберіть відтінок льону</h2>
+        <p class="eyebrow">КРОК 02 · ПОКРИТТЯ КНИГИ</p>
+        <h2 class="frame-title">Оберіть матеріал та відтінок</h2>
 
         <div class="book-stage">
-          <div class="photobook format-square" data-book-mirror data-swatch="milk">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-material="linen" data-finish="emboss">
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover-face">
-              <div class="linen-texture" aria-hidden="true"></div>
+              <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
-              <div class="book-emboss">
+              <div class="book-emboss" data-finish-display>
                 <span class="book-emboss-year">2026</span>
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
+              <div class="book-photo-window" aria-hidden="true"><span>ФОТО</span></div>
             </div>
             <div class="book-pages-edge" aria-hidden="true"></div>
             <div class="book-ribbon" aria-hidden="true"></div>
           </div>
         </div>
 
-        <p class="swatch-active-name" id="swatchName">Молочний льон</p>
+        <!-- Material tabs -->
+        <div class="segmented-tabs" role="radiogroup" aria-label="Тип покриття">
+          <button class="seg-tab material-btn is-selected" data-material="linen" data-label="Льон" type="button">Льон</button>
+          <button class="seg-tab material-btn" data-material="velour" data-label="Велюр" type="button">Велюр</button>
+          <button class="seg-tab material-btn" data-material="leather" data-label="Екошкіра" type="button">Екошкіра</button>
+        </div>
+
+        <p class="swatch-active-name" id="swatchName">Льон · Молочний</p>
 
         <div class="swatch-row" role="radiogroup" aria-label="Колір обкладинки">
-          <button class="swatch-btn is-selected" data-swatch="milk" data-name="Молочний льон" style="--swatch: #EAE3D5" aria-label="Молочний льон" type="button"></button>
+          <button class="swatch-btn is-selected" data-swatch="milk" data-name="Молочний" style="--swatch: #EAE3D5" aria-label="Молочний" type="button"></button>
           <button class="swatch-btn" data-swatch="sand" data-name="Теплий пісок" style="--swatch: #D8CBB8" aria-label="Теплий пісок" type="button"></button>
           <button class="swatch-btn" data-swatch="sage" data-name="Оливковий шалфей" style="--swatch: #9BA18F" aria-label="Оливковий шалфей" type="button"></button>
-          <button class="swatch-btn" data-swatch="clay" data-name="Теракотова глина" style="--swatch: #B98B73" aria-label="Теракотова глина" type="button"></button>
-          <button class="swatch-btn" data-swatch="graphite" data-name="Глибокий графіт" style="--swatch: #3C3A38" aria-label="Глибокий графіт" type="button"></button>
+          <button class="swatch-btn" data-swatch="clay" data-name="Теракота" style="--swatch: #B98B73" aria-label="Теракота" type="button"></button>
+          <button class="swatch-btn" data-swatch="graphite" data-name="Графіт" style="--swatch: #3C3A38" aria-label="Графіт" type="button"></button>
         </div>
 
         <div class="frame-nav">
-          <button class="btn-ghost" data-prev type="button">← Формат</button>
+          <button class="btn-ghost" data-prev type="button">← Розмір</button>
           <button class="btn-primary" data-next type="button">
-            <span>Далі · Назва</span>
+            <span>Далі · Оздоблення</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -234,45 +241,52 @@
       </div>
     </section>
 
-    <!-- FRAME 04: CLOSE-UP EMBOSSED TITLE -->
-    <section class="frame frame-title-step" data-step="3" id="frameTitle" aria-label="Кадр 4: Назва на обкладинці">
+    <!-- FRAME 04: ОЗДОБЛЕННЯ ОБКЛАДИНКИ -->
+    <section class="frame frame-finish" data-step="3" id="frameFinish" aria-label="Оздоблення обкладинки">
       <div class="frame-inner centered">
-        <p class="eyebrow">КАДР 04 · ТИСНЕННЯ</p>
-        <h2 class="frame-title">Як назвемо цю книгу?</h2>
+        <p class="eyebrow">КРОК 03 · ОЗДОБЛЕННЯ ОБКЛАДИНКИ</p>
+        <h2 class="frame-title">Як оформимо обкладинку?</h2>
 
         <div class="book-stage is-closeup">
-          <div class="photobook format-square" id="closeupBook" data-book-mirror data-swatch="milk">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-material="linen" data-finish="emboss">
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover-face">
-              <div class="linen-texture" aria-hidden="true"></div>
+              <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
-              <div class="book-emboss">
+              <div class="book-emboss" data-finish-display>
                 <span class="book-emboss-year">2026</span>
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
+              <div class="book-photo-window" aria-hidden="true"><span>ФОТО</span></div>
             </div>
             <div class="book-pages-edge" aria-hidden="true"></div>
             <div class="book-ribbon" aria-hidden="true"></div>
           </div>
         </div>
 
-        <div class="title-input-wrap">
+        <div class="segmented-tabs" role="radiogroup" aria-label="Оздоблення обкладинки">
+          <button class="seg-tab finish-btn is-selected" data-finish="emboss" type="button">Тиснення</button>
+          <button class="seg-tab finish-btn" data-finish="photo" type="button">Фотовставка</button>
+          <button class="seg-tab finish-btn" data-finish="clean" type="button">Мінімалізм (без)</button>
+        </div>
+
+        <div class="title-input-wrap" id="titleInputWrap">
           <input
             id="coverTitleInput"
             class="paper-input-minimal"
             type="text"
             maxlength="28"
             value="Наша історія"
-            placeholder="Введіть назву для тиснення..."
-            aria-label="Назва книги на обкладинці"
+            placeholder="Введіть напис для тиснення..."
+            aria-label="Напис на обкладинці"
           />
         </div>
 
         <div class="frame-nav">
-          <button class="btn-ghost" data-prev type="button">← Тканина</button>
-          <button class="btn-primary" id="openBookBtn" type="button">
-            <span>Відкрити книгу</span>
+          <button class="btn-ghost" data-prev type="button">← Покриття</button>
+          <button class="btn-primary" data-next type="button">
+            <span>Далі · Прошарок</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -281,13 +295,117 @@
       </div>
     </section>
 
-    <!-- FRAME 05: OPEN SPREAD EDITOR -->
-    <section class="frame frame-editor" data-step="4" id="frameEditor" aria-label="Кадр 5: Перший розворот">
+    <!-- FRAME 05: ПРОШАРОК СТОРІНОК (SLIMBOOK vs PREMIUM) -->
+    <section class="frame frame-pages" data-step="4" id="framePages" aria-label="Прошарок сторінок">
+      <div class="frame-inner centered wide">
+        <p class="eyebrow">КРОК 04 · ПРОШАРОК СТОРІНОК</p>
+        <h2 class="frame-title">Slimbook чи Premium?</h2>
+        <p class="frame-lead">
+          Якість друку однаково висока — різниця лише у щільності сторінок
+        </p>
+
+        <div class="compare-grid" role="radiogroup" aria-label="Тип сторінок">
+          <!-- SLIMBOOK -->
+          <button class="compare-card page-type-btn is-selected" data-page-type="SLIMBOOK" type="button">
+            <div class="page-diagram diagram-slim" aria-hidden="true">
+              <svg viewBox="0 0 200 120" fill="none">
+                <!-- Base spread -->
+                <path d="M24 96 L176 96 L166 104 L34 104 Z" fill="#E3DACB"/>
+                <!-- Curving thin flexible page -->
+                <path class="slim-leaf" d="M34 94 C72 86, 108 58, 152 24 C158 20, 166 26, 162 34 C132 68, 92 90, 34 96 Z" fill="#FCF9F4" stroke="#2A2623" stroke-width="1.1"/>
+                <path d="M56 84 C90 74, 122 54, 150 31" stroke="#A68A6D" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.7"/>
+              </svg>
+            </div>
+            <div class="compare-body">
+              <div class="compare-head">
+                <strong>SLIMBOOK</strong>
+                <span class="compare-tag">Без прошарку</span>
+              </div>
+              <p>Тонкі, гнучкі сторінки — легка та пластична книга, приємна для гортання.</p>
+            </div>
+          </button>
+
+          <!-- PREMIUM -->
+          <button class="compare-card page-type-btn" data-page-type="PREMIUM" type="button">
+            <div class="page-diagram diagram-premium" aria-hidden="true">
+              <svg viewBox="0 0 200 120" fill="none">
+                <!-- Base rigid slab -->
+                <rect x="28" y="92" width="144" height="10" rx="1" fill="#DDD3C3" stroke="#2A2623" stroke-width="0.9"/>
+                <!-- Rigid thick page with visible inner core -->
+                <g class="premium-slab">
+                  <path d="M32 88 L156 36 L166 43 L42 95 Z" fill="#FCF9F4" stroke="#2A2623" stroke-width="1.1"/>
+                  <!-- Visible core edge -->
+                  <path d="M42 95 L166 43 L166 49 L42 101 Z" fill="#CFC4B2" stroke="#2A2623" stroke-width="0.9"/>
+                </g>
+              </svg>
+            </div>
+            <div class="compare-body">
+              <div class="compare-head">
+                <strong>PREMIUM</strong>
+                <span class="compare-tag">З прошарком</span>
+              </div>
+              <p>Щільні сторінки з внутрішнім прошарком — тримають форму та не гнуться.</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Оздоблення</button>
+          <button class="btn-primary" data-next type="button">
+            <span>Далі · Калька</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 06: КАЛЬКА -->
+    <section class="frame frame-vellum" data-step="5" id="frameVellum" aria-label="Калька">
+      <div class="frame-inner centered">
+        <p class="eyebrow">КРОК 05 · КАЛЬКА</p>
+        <h2 class="frame-title">Додати напівпрозору кальку?</h2>
+        <p class="frame-lead">
+          Делікатний матовий лист перед першою сторінкою додає відчуття тихої розкоші
+        </p>
+
+        <!-- Tactile Vellum Preview -->
+        <div class="vellum-preview is-with-vellum" id="vellumPreview">
+          <div class="vellum-under-page">
+            <div class="vellum-photo-mock">
+              <span>Перший кадр</span>
+            </div>
+          </div>
+          <div class="vellum-sheet" aria-hidden="true">
+            <span class="vellum-sheet-note" data-title-mirror>Наша історія</span>
+          </div>
+        </div>
+
+        <div class="segmented-tabs" role="radiogroup" aria-label="Наявність кальки">
+          <button class="seg-tab vellum-btn is-selected" data-vellum="yes" type="button">З калькою</button>
+          <button class="seg-tab vellum-btn" data-vellum="no" type="button">Без кальки</button>
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Прошарок</button>
+          <button class="btn-primary" id="openBookBtn" type="button">
+            <span>Перейти до макету</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 07: МАКЕТ (РЕДАКТОР РОЗВОРОТУ) -->
+    <section class="frame frame-editor" data-step="6" id="frameEditor" aria-label="Макет фотокниги">
       <div class="editor-shell">
         <div class="editor-meta">
-          <button class="btn-ghost" data-prev type="button">← Обкладинка</button>
-          <span class="spread-label">Кадр 05 · Розворот 01 (Стор. 1–2)</span>
-          <span class="spread-format-badge" id="editorFormatBadge">20 × 20 см</span>
+          <button class="btn-ghost" data-prev type="button">← Калька</button>
+          <span class="spread-label">Макет · Розворот 01 (Стор. 1–2)</span>
+          <span class="spread-format-badge" id="editorSummaryBadge">20 × 20 см · SLIMBOOK · З калькою</span>
         </div>
 
         <div class="spread-wrapper">
