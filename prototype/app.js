@@ -3,6 +3,7 @@
   const dots = Array.from(document.querySelectorAll('.frame-dot'));
   const frameCounter = document.getElementById('frameCounter');
   const topBar = document.getElementById('topBar');
+  const protoDock = document.getElementById('protoDock');
 
   const brandReplayBtn = document.getElementById('brandReplayBtn');
   const replayIntroBtn = document.getElementById('replayIntroBtn');
@@ -35,33 +36,40 @@
   const vellumPreview = document.getElementById('vellumPreview');
   const editorSummaryBadge = document.getElementById('editorSummaryBadge');
 
-  const rightPageGrid = document.getElementById('rightPageGrid');
-  const layoutChips = document.querySelectorAll('.tool-chip');
-  const photoSlots = document.querySelectorAll('.photo-slot');
-
   const fontBtns = document.querySelectorAll('.proto-btn[data-font]');
   const btnStyleBtns = document.querySelectorAll('.proto-btn[data-btn-style]');
   const heroStartBtn = document.getElementById('heroStartBtn');
 
   const config = {
+    sizeKey: 'size-20x20',
     size: '20 × 20 см',
     coverType: 'velour',
     coverLabel: 'Велюр',
+    swatch: 'milk',
     swatchName: 'Молочний',
     finish: 'engraving',
     finishLabel: 'Гравіювання',
+    filmColor: 'gold',
     customText: 'Наша історія',
     catalogPreset: 'Our Story',
     pageType: 'SLIMBOOK',
+    hasVellum: true,
     vellum: 'З калькою',
   };
 
   let currentStep = 0;
   const totalSteps = frames.length;
 
+  function sync3DBook() {
+    if (window.ThisPrintBook && typeof window.ThisPrintBook.syncConfig === 'function') {
+      window.ThisPrintBook.syncConfig(config);
+    }
+  }
+
   function syncBookText() {
     const text = config.finish === 'catalog' ? config.catalogPreset : (config.customText || 'Наша історія');
     titleMirrors.forEach((el) => { el.textContent = text; });
+    sync3DBook();
   }
 
   function updateSummary() {
@@ -79,6 +87,7 @@
 
     const coverShort = isVelour ? `Велюр (${config.finishLabel})` : config.coverLabel;
     editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum}`;
+    sync3DBook();
   }
 
   function playIntroAnimation() {
@@ -103,8 +112,17 @@
 
     frameCounter.textContent = `0${currentStep + 1} / 0${totalSteps}`;
 
+    // Hide prototype dock on Frame 07 (3D book has its own bottom bar)
+    if (protoDock) {
+      protoDock.classList.toggle('is-hidden', currentStep === 6);
+    }
+
     if (currentStep === 0) {
       playIntroAnimation();
+    }
+
+    if (currentStep === 6) {
+      sync3DBook();
     }
   }
 
@@ -123,7 +141,6 @@
     btn.addEventListener('click', () => goToStep(currentStep - 1));
   });
 
-  // Conditional navigation: skip Velour Finish (step 3) if Matte or Glossy photo cover
   afterCoverNextBtn.addEventListener('click', () => {
     goToStep(config.coverType === 'velour' ? 3 : 4);
   });
@@ -147,7 +164,7 @@
   replayIntroBtn.addEventListener('click', () => goToStep(0));
   openBookBtn.addEventListener('click', () => goToStep(6));
 
-  // Step 1: Book size
+  // Step 1: Book size (6 real THIS PRINT sizes)
   const sizeClasses = ['format-square', 'size-20x20', 'size-20x26', 'size-20x30', 'size-30x20', 'size-26x26', 'size-30x30'];
   formatBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -160,6 +177,7 @@
         book.classList.add(sizeClass);
       });
 
+      config.sizeKey = sizeClass;
       config.size = btn.dataset.short;
       updateSummary();
     });
@@ -194,12 +212,13 @@
       bookMirrors.forEach((book) => { book.dataset.swatch = swatch; });
       document.body.dataset.mood = swatch;
 
+      config.swatch = swatch;
       config.swatchName = btn.dataset.name;
       updateSummary();
     });
   });
 
-  // Step 3: Velour finish (4 real options + clean)
+  // Step 3: Velour finish
   const finishTagLabels = {
     engraving: 'ГРАВІЮВАННЯ',
     film: 'НАПИС ПЛІВКОЮ',
@@ -239,7 +258,9 @@
     dot.addEventListener('click', () => {
       filmDots.forEach((d) => d.classList.remove('is-selected'));
       dot.classList.add('is-selected');
+      config.filmColor = dot.dataset.film;
       bookMirrors.forEach((book) => { book.dataset.film = dot.dataset.film; });
+      sync3DBook();
     });
   });
 
@@ -270,33 +291,9 @@
 
       const hasVellum = btn.dataset.vellum === 'yes';
       vellumPreview.classList.toggle('is-with-vellum', hasVellum);
+      config.hasVellum = hasVellum;
       config.vellum = hasVellum ? 'З калькою' : 'Без кальки';
       updateSummary();
-    });
-  });
-
-  // Step 6: Spread layout & local photo preview
-  layoutChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      layoutChips.forEach((c) => c.classList.remove('is-active'));
-      chip.classList.add('is-active');
-      rightPageGrid.classList.remove('layout-editorial', 'layout-duo', 'layout-single');
-      rightPageGrid.classList.add(`layout-${chip.dataset.layout}`);
-    });
-  });
-
-  photoSlots.forEach((slot) => {
-    const input = slot.querySelector('.slot-input');
-    const img = slot.querySelector('.slot-preview');
-    input.addEventListener('change', () => {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        img.src = ev.target.result;
-        slot.classList.add('has-photo');
-      };
-      reader.readAsDataURL(file);
     });
   });
 
@@ -321,7 +318,9 @@
     });
   });
 
+  // Keyboard arrows step frames on Frames 01-06 (Frame 07 handles its own page turning)
   window.addEventListener('keydown', (e) => {
+    if (currentStep === 6) return;
     const tag = document.activeElement && document.activeElement.tagName;
     const isEditing = tag === 'INPUT' || (document.activeElement && document.activeElement.isContentEditable);
     if (isEditing) return;

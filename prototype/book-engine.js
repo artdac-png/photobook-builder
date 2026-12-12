@@ -1,0 +1,991 @@
+/* ==========================================================================
+   THIS PRINT — Audited 3D Flipbook & Visual Album Constructor Engine
+   - Real-time 3D page dragging (Pointer Events, touch & mouse)
+   - Web Audio synthesized paper flip sound
+   - Optional translucent 3D Vellum (Калька) leaf
+   - Full visual layout editor: photo upload/replace, text edit, drag,
+     resize, rotate, smart center snap guides, layout presets, localStorage
+   ========================================================================== */
+
+(() => {
+  const STORAGE_KEY = 'thisprint_album_layout_v1';
+
+  function makeEditorialPhotoSVG(bgTop, bgBot, accent, title, subtitle, variant = 1) {
+    const motif = variant === 1
+      ? `<circle cx="300" cy="210" r="85" fill="${accent}" opacity="0.26"/><path d="M120,460 Q240,280 320,340 T480,460 Z" fill="${accent}" opacity="0.32"/>`
+      : variant === 2
+      ? `<rect x="115" y="100" width="370" height="330" rx="185" fill="${accent}" opacity="0.22"/><path d="M80,450 C180,310 420,310 520,450 Z" fill="${accent}" opacity="0.30"/>`
+      : `<circle cx="430" cy="135" r="62" fill="#fff7e6" opacity="0.55"/><path d="M60,440 Q190,290 310,360 T540,420 L540,520 L60,520 Z" fill="${accent}" opacity="0.36"/>`;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${bgTop}"/>
+          <stop offset="100%" stop-color="${bgBot}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="600" fill="url(#g)"/>
+      ${motif}
+      <rect x="34" y="34" width="532" height="532" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.5"/>
+      <text x="300" y="505" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#2a2623" opacity="0.72">${title}</text>
+      <text x="300" y="534" text-anchor="middle" font-family="Arial, sans-serif" letter-spacing="3" font-size="11" fill="#2a2623" opacity="0.48">${subtitle}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  const SAMPLE_PHOTOS = {
+    p1: makeEditorialPhotoSVG('#e9dfd1', '#cbb89d', '#9c7c54', 'Золота година', 'ВАШЕ ФОТО · 01', 1),
+    p2: makeEditorialPhotoSVG('#dce2dc', '#b4c2b8', '#5e7366', 'Ніжність деталей', 'ВАШЕ ФОТО · 02', 2),
+    p3: makeEditorialPhotoSVG('#ece3d7', '#d1c1ad', '#8c6d4f', 'Разом назавжди', 'ВАШЕ ФОТО · 03', 3),
+    p4: makeEditorialPhotoSVG('#e3ded6', '#c2b9ac', '#6d655b', 'Наша історія', 'ВАШЕ ФОТО · 04', 1),
+    p5: makeEditorialPhotoSVG('#dfd9ce', '#bcb2a2', '#7a6e5d', 'Тепле світло', 'ВАШЕ ФОТО · 05', 2),
+    p6: makeEditorialPhotoSVG('#e6dfd5', '#c8bba8', '#8a7558', 'Усмішки дня', 'ВАШЕ ФОТО · 06', 3),
+    p7: makeEditorialPhotoSVG('#dadfd9', '#b3bdb2', '#556658', 'Гармонія', 'ВАШЕ ФОТО · 07', 1),
+    p8: makeEditorialPhotoSVG('#ebe2d5', '#cbbba4', '#8e7453', 'Фінал глави', 'ВАШЕ ФОТО · 08', 2),
+  };
+
+  const DEFAULT_ALBUM_DATA = {
+    'cover-front': [
+      { id: 'c1', type: 'text', x: 16, y: 40, w: 68, h: 16, rotate: 0, z: 5, text: 'Наша історія', fontFamily: 'font-serif-editorial', fontSize: 30, color: '#2a2623', align: 'center', italic: true },
+      { id: 'c2', type: 'text', x: 26, y: 58, w: 48, h: 9, rotate: 0, z: 6, text: '2026', fontFamily: 'font-sans-modern', fontSize: 12, color: '#6e675e', align: 'center', italic: false },
+    ],
+    'cover-back': [
+      { id: 'cb1', type: 'text', x: 14, y: 38, w: 72, h: 24, rotate: 0, z: 2, text: '«Найтепліші спогади зберігаються на папері, до якого хочеться торкатись знову і знову.»', fontFamily: 'font-serif-editorial', fontSize: 15, color: '#e9e3d8', align: 'center', italic: true },
+    ],
+    'page-1': [
+      { id: 'p1_1', type: 'photo', x: 7, y: 10, w: 50, h: 72, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p1 },
+      { id: 'p1_2', type: 'photo', x: 60, y: 10, w: 33, h: 34, rotate: 0, z: 3, src: SAMPLE_PHOTOS.p2 },
+      { id: 'p1_3', type: 'photo', x: 60, y: 48, w: 33, h: 34, rotate: 0, z: 4, src: SAMPLE_PHOTOS.p3 },
+      { id: 'p1_4', type: 'text', x: 7, y: 86, w: 86, h: 8, rotate: 0, z: 5, text: 'Глава I · Ранок, який хочеться памʼятати', fontFamily: 'font-serif-editorial', fontSize: 13, color: '#57534e', align: 'left', italic: true },
+    ],
+    'page-2': [
+      { id: 'p2_1', type: 'photo', x: 10, y: 10, w: 80, h: 52, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p4 },
+      { id: 'p2_2', type: 'text', x: 10, y: 66, w: 80, h: 10, rotate: 0, z: 3, text: 'Там, де починається історія', fontFamily: 'font-serif-editorial', fontSize: 18, color: '#2a2623', align: 'left', italic: false },
+      { id: 'p2_3', type: 'text', x: 10, y: 76, w: 80, h: 16, rotate: 0, z: 4, text: 'Легкий вітер, тепле світло сонця та погляди, в яких відображається ціле життя.', fontFamily: 'font-sans-modern', fontSize: 11, color: '#6e675e', align: 'left', italic: false },
+    ],
+    'page-3': [
+      { id: 'p3_1', type: 'photo', x: 12, y: 12, w: 76, h: 64, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p5 },
+      { id: 'p3_2', type: 'text', x: 12, y: 80, w: 76, h: 12, rotate: 0, z: 3, text: '«У кожному дотику — тиха гармонія»', fontFamily: 'font-serif-editorial', fontSize: 15, color: '#44403c', align: 'center', italic: true },
+    ],
+    'page-4': [
+      { id: 'p4_1', type: 'photo', x: 10, y: 8, w: 80, h: 40, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p6 },
+      { id: 'p4_2', type: 'photo', x: 10, y: 52, w: 80, h: 40, rotate: 0, z: 3, src: SAMPLE_PHOTOS.p7 },
+    ],
+    'page-5': [
+      { id: 'p5_1', type: 'photo', x: 14, y: 12, w: 72, h: 46, rotate: -1.5, z: 2, src: SAMPLE_PHOTOS.p8 },
+      { id: 'p5_2', type: 'text', x: 12, y: 64, w: 76, h: 12, rotate: 0, z: 3, text: 'Назавжди у памʼяті', fontFamily: 'font-script-hand', fontSize: 24, color: '#2a2623', align: 'center', italic: false },
+      { id: 'p5_3', type: 'text', x: 14, y: 78, w: 72, h: 12, rotate: 0, z: 4, text: 'THIS PRINT · Ручна робота', fontFamily: 'font-sans-modern', fontSize: 10, color: '#78716c', align: 'center', italic: false },
+    ],
+    'endpaper-back': [
+      { id: 'eb1', type: 'text', x: 20, y: 42, w: 60, h: 16, rotate: 0, z: 2, text: 'THIS PRINT\n2026', fontFamily: 'font-serif-editorial', fontSize: 16, color: '#e9e3d8', align: 'center', italic: true },
+    ],
+  };
+
+  const stage = document.getElementById('album-stage');
+  const bookWrapper = document.getElementById('book-wrapper');
+  const vellumLeaf = document.getElementById('vellumLeaf');
+  const toastBox = document.getElementById('toast-box');
+
+  const modeViewBtn = document.getElementById('mode-view-btn');
+  const modeEditBtn = document.getElementById('mode-edit-btn');
+  const toolbar = document.getElementById('editor-toolbar');
+  const hintText = document.getElementById('book-hint-text');
+
+  const arrowPrev = document.getElementById('arrow-prev');
+  const arrowNext = document.getElementById('arrow-next');
+  const footerPrev = document.getElementById('footer-prev-btn');
+  const footerNext = document.getElementById('footer-next-btn');
+  const progressLabel = document.getElementById('progress-label');
+  const progressBar = document.getElementById('progress-bar');
+  const soundToggle = document.getElementById('sound-toggle');
+
+  let albumData = loadAlbumData();
+  let appMode = 'view'; // 'view' | 'edit'
+  let currentLeaf = 0;
+  let activePageId = 'cover-front';
+  let selectedItemId = null;
+  let soundEnabled = true;
+  let audioCtx = null;
+  let hasVellum = true;
+  let resetConfirmPending = false;
+  let toastTimer = null;
+
+  function getActiveLeaves() {
+    return Array.from(bookWrapper.querySelectorAll('.leaf')).filter((leaf) => !leaf.classList.contains('is-removed'));
+  }
+
+  function loadAlbumData() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_ALBUM_DATA));
+  }
+
+  function saveAlbumData(silent = true) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(albumData));
+      if (!silent) showToast('Макет збережено');
+    } catch (e) {
+      showToast('Фото збережено для поточної сесії');
+    }
+  }
+
+  function showToast(msg) {
+    if (!toastBox) return;
+    toastBox.textContent = msg;
+    toastBox.classList.add('is-shown');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastBox.classList.remove('is-shown'), 2100);
+  }
+
+  /* ========================================================================
+     Sync with THIS PRINT Configurator (Steps 1-5)
+     ======================================================================== */
+  const RATIO_CLASSES = ['ratio-20x20', 'ratio-20x26', 'ratio-20x30', 'ratio-30x20', 'ratio-26x26', 'ratio-30x30'];
+  const FILM_COLOR_MAP = {
+    gold: '#c9a96e',
+    silver: '#d4d7dc',
+    white: '#fcfaf6',
+    black: '#1f1d1b',
+  };
+
+  function syncConfig(cfg) {
+    if (!cfg) return;
+
+    // 1. Ratio from chosen size
+    const ratioKey = 'ratio-' + (cfg.sizeKey || '20x20').replace('size-', '');
+    bookWrapper.classList.remove(...RATIO_CLASSES);
+    bookWrapper.classList.add(ratioKey);
+
+    // 2. Cover type, swatch, page thickness
+    bookWrapper.dataset.coverType = cfg.coverType || 'velour';
+    bookWrapper.dataset.swatch = cfg.swatch || 'milk';
+    bookWrapper.dataset.pageType = cfg.pageType || 'SLIMBOOK';
+
+    // 3. Cover title synced to cover-front primary text item (if still exists)
+    const coverItems = albumData['cover-front'] || [];
+    const mainTitleItem = coverItems.find((it) => it.id === 'c1');
+    if (mainTitleItem) {
+      const displayTitle = cfg.finish === 'catalog' ? cfg.catalogPreset : (cfg.customText || 'Наша історія');
+      mainTitleItem.text = cfg.finish === 'clean' && cfg.coverType === 'velour' ? '' : displayTitle;
+      const darkCover = cfg.coverType === 'velour' && (cfg.swatch === 'graphite' || cfg.swatch === 'clay' || cfg.swatch === 'sage');
+      if (cfg.coverType === 'velour' && cfg.finish === 'film' && cfg.filmColor) {
+        mainTitleItem.color = FILM_COLOR_MAP[cfg.filmColor] || '#c9a96e';
+      } else {
+        mainTitleItem.color = darkCover ? '#f5efe6' : '#2a2623';
+      }
+      renderPageItems('cover-front');
+    }
+
+    // 4. Optional translucent Vellum leaf
+    const nextVellum = cfg.hasVellum !== false;
+    if (nextVellum !== hasVellum) {
+      hasVellum = nextVellum;
+      vellumLeaf.classList.toggle('is-removed', !hasVellum);
+      const maxLeaves = getActiveLeaves().length;
+      if (currentLeaf > maxLeaves) currentLeaf = maxLeaves;
+    }
+
+    syncAlbumLayout();
+  }
+
+  /* ========================================================================
+     Mode Switching: View 3D / Constructor
+     ======================================================================== */
+  function setAppMode(mode) {
+    appMode = mode;
+    const isEdit = mode === 'edit';
+
+    document.body.classList.toggle('is-editor-mode', isEdit);
+    stage.classList.toggle('view-mode', !isEdit);
+    modeViewBtn.classList.toggle('is-active', !isEdit);
+    modeEditBtn.classList.toggle('is-active', isEdit);
+    toolbar.classList.toggle('is-hidden', !isEdit);
+
+    hintText.textContent = isEdit
+      ? 'Натисніть на фото чи текст, щоб переміщувати, змінювати розмір або редагувати'
+      : 'Гортайте сторінки пальцем або мишкою · Перемкніть на «Конструктор», щоб змінити макет';
+
+    if (isEdit) {
+      ensureValidActivePage();
+    } else {
+      deselectAllItems();
+    }
+  }
+
+  function getVisiblePageIds() {
+    if (hasVellum) {
+      if (currentLeaf === 0) return ['cover-front'];
+      if (currentLeaf === 1) return ['cover-back']; // Vellum sits on right
+      if (currentLeaf === 2) return ['page-1'];
+      if (currentLeaf === 3) return ['page-2', 'page-3'];
+      if (currentLeaf === 4) return ['page-4', 'page-5'];
+      return ['endpaper-back'];
+    } else {
+      if (currentLeaf === 0) return ['cover-front'];
+      if (currentLeaf === 1) return ['cover-back', 'page-1'];
+      if (currentLeaf === 2) return ['page-2', 'page-3'];
+      if (currentLeaf === 3) return ['page-4', 'page-5'];
+      return ['endpaper-back'];
+    }
+  }
+
+  function getStepTitle(leafIdx, total) {
+    if (leafIdx === 0) return `Обкладинка · 0 / ${total}`;
+    if (leafIdx === total) return `Задня обкладинка · ${total} / ${total}`;
+    if (hasVellum && leafIdx === 1) return `Калька · 1 / ${total}`;
+    const spreadNum = hasVellum ? leafIdx - 1 : leafIdx;
+    return `Розворот ${spreadNum} · ${leafIdx} / ${total}`;
+  }
+
+  function ensureValidActivePage() {
+    const visible = getVisiblePageIds();
+    if (!visible.includes(activePageId)) {
+      setActivePage(visible[visible.length - 1] || visible[0]);
+    } else {
+      setActivePage(activePageId);
+    }
+  }
+
+  function setActivePage(pageId) {
+    activePageId = pageId;
+    bookWrapper.querySelectorAll('.page-canvas').forEach((el) => {
+      el.classList.toggle('active-target-page', el.dataset.pageId === pageId);
+    });
+    const targetEl = bookWrapper.querySelector(`.page-canvas[data-page-id="${pageId}"]`);
+    const badge = document.getElementById('active-page-badge');
+    if (targetEl && badge) {
+      badge.textContent = targetEl.dataset.pageTitle;
+    }
+  }
+
+  /* ========================================================================
+     Page Item Rendering
+     ======================================================================== */
+  function renderAllPages() {
+    bookWrapper.querySelectorAll('.page-canvas').forEach((canvasEl) => {
+      renderPageItems(canvasEl.dataset.pageId, canvasEl);
+    });
+    updateSelectedControlsUI();
+  }
+
+  function renderPageItems(pageId, canvasEl = null) {
+    if (!canvasEl) {
+      canvasEl = bookWrapper.querySelector(`.page-canvas[data-page-id="${pageId}"]`);
+    }
+    if (!canvasEl) return;
+
+    canvasEl.querySelectorAll('.canvas-item').forEach((node) => node.remove());
+    const items = albumData[pageId] || [];
+    items.forEach((item) => {
+      canvasEl.appendChild(createItemDOM(pageId, item));
+    });
+  }
+
+  function createItemDOM(pageId, item) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'canvas-item';
+    if (item.id === selectedItemId) wrapper.classList.add('is-selected');
+    wrapper.dataset.itemId = item.id;
+    wrapper.dataset.pageId = pageId;
+
+    wrapper.style.left = `${item.x}%`;
+    wrapper.style.top = `${item.y}%`;
+    wrapper.style.width = `${item.w}%`;
+    wrapper.style.height = `${item.h}%`;
+    wrapper.style.zIndex = item.z || 2;
+    wrapper.style.transform = `rotate(${item.rotate || 0}deg)`;
+
+    if (item.type === 'photo') {
+      const frame = document.createElement('div');
+      frame.className = 'photo-frame-box';
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = 'Фото альбому';
+      frame.appendChild(img);
+      wrapper.appendChild(frame);
+    } else if (item.type === 'text') {
+      const textBox = document.createElement('div');
+      textBox.className = `text-item-box ${item.fontFamily || 'font-serif-editorial'}`;
+      textBox.style.fontSize = `${item.fontSize || 16}px`;
+      textBox.style.color = item.color || '#2a2623';
+      textBox.style.textAlign = item.align || 'left';
+      textBox.style.fontStyle = item.italic ? 'italic' : 'normal';
+      textBox.textContent = item.text || '';
+
+      textBox.addEventListener('dblclick', (e) => {
+        if (appMode !== 'edit') return;
+        e.stopPropagation();
+        textBox.contentEditable = 'true';
+        textBox.focus();
+      });
+
+      textBox.addEventListener('blur', () => {
+        textBox.contentEditable = 'false';
+        item.text = textBox.innerText;
+        saveAlbumData(true);
+      });
+
+      textBox.addEventListener('pointerdown', (e) => {
+        if (textBox.contentEditable === 'true') e.stopPropagation();
+      });
+
+      wrapper.appendChild(textBox);
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'transform-controls';
+    controls.innerHTML = `
+      <div class="handle-rotate-stem"></div>
+      <div class="handle-rotate" data-action="rotate" title="Повернути">↻</div>
+      <div class="handle-resize handle-nw" data-action="resize" data-corner="nw"></div>
+      <div class="handle-resize handle-ne" data-action="resize" data-corner="ne"></div>
+      <div class="handle-resize handle-sw" data-action="resize" data-corner="sw"></div>
+      <div class="handle-resize handle-se" data-action="resize" data-corner="se"></div>
+    `;
+    wrapper.appendChild(controls);
+
+    wrapper.addEventListener('pointerdown', (e) => handleItemPointerDown(e, pageId, item, wrapper));
+    return wrapper;
+  }
+
+  /* ========================================================================
+     Drag / Resize / Rotate + Snap Guides
+     ======================================================================== */
+  const itemTransform = {
+    active: false, mode: null, corner: null, pointerId: null,
+    pageId: null, item: null, el: null, canvasRect: null,
+    startX: 0, startY: 0, initX: 0, initY: 0, initW: 0, initH: 0,
+    centerX: 0, centerY: 0, startAngle: 0, initRotate: 0,
+  };
+
+  function handleItemPointerDown(e, pageId, item, el) {
+    if (appMode !== 'edit') return;
+    e.stopPropagation();
+
+    setActivePage(pageId);
+    selectItem(item.id);
+
+    const canvasEl = el.closest('.page-canvas');
+    const rect = canvasEl.getBoundingClientRect();
+    const action = e.target.dataset.action;
+
+    Object.assign(itemTransform, {
+      active: true,
+      pointerId: e.pointerId,
+      pageId,
+      item,
+      el,
+      canvasRect: rect,
+      startX: e.clientX,
+      startY: e.clientY,
+      initX: item.x,
+      initY: item.y,
+      initW: item.w,
+      initH: item.h,
+      initRotate: item.rotate || 0,
+    });
+
+    if (action === 'resize') {
+      itemTransform.mode = 'resize';
+      itemTransform.corner = e.target.dataset.corner;
+    } else if (action === 'rotate') {
+      itemTransform.mode = 'rotate';
+      const itemRect = el.getBoundingClientRect();
+      itemTransform.centerX = itemRect.left + itemRect.width / 2;
+      itemTransform.centerY = itemRect.top + itemRect.height / 2;
+      itemTransform.startAngle = Math.atan2(e.clientY - itemTransform.centerY, e.clientX - itemTransform.centerX) * (180 / Math.PI);
+    } else {
+      itemTransform.mode = 'move';
+    }
+
+    el.setPointerCapture(e.pointerId);
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (!itemTransform.active || e.pointerId !== itemTransform.pointerId) return;
+
+    const { mode, corner, item, el, canvasRect, startX, startY, initX, initY, initW, initH } = itemTransform;
+    const dxPct = ((e.clientX - startX) / canvasRect.width) * 100;
+    const dyPct = ((e.clientY - startY) / canvasRect.height) * 100;
+    const canvasEl = el.closest('.page-canvas');
+    const guideV = canvasEl.querySelector('.snap-guide-v');
+    const guideH = canvasEl.querySelector('.snap-guide-h');
+
+    if (mode === 'move') {
+      let nextX = Math.max(-15, Math.min(95, initX + dxPct));
+      let nextY = Math.max(-10, Math.min(95, initY + dyPct));
+
+      const cx = nextX + item.w / 2;
+      const cy = nextY + item.h / 2;
+
+      if (Math.abs(cx - 50) < 2.2) {
+        nextX = 50 - item.w / 2;
+        if (guideV) guideV.style.display = 'block';
+      } else if (guideV) {
+        guideV.style.display = 'none';
+      }
+
+      if (Math.abs(cy - 50) < 2.2) {
+        nextY = 50 - item.h / 2;
+        if (guideH) guideH.style.display = 'block';
+      } else if (guideH) {
+        guideH.style.display = 'none';
+      }
+
+      item.x = Number(nextX.toFixed(2));
+      item.y = Number(nextY.toFixed(2));
+      el.style.left = `${item.x}%`;
+      el.style.top = `${item.y}%`;
+    } else if (mode === 'resize') {
+      let nextX = initX, nextY = initY, nextW = initW, nextH = initH;
+      if (corner.includes('e')) nextW = Math.max(10, Math.min(100, initW + dxPct));
+      if (corner.includes('s')) nextH = Math.max(6, Math.min(100, initH + dyPct));
+      if (corner.includes('w') && initW - dxPct >= 10) { nextW = initW - dxPct; nextX = initX + dxPct; }
+      if (corner.includes('n') && initH - dyPct >= 6) { nextH = initH - dyPct; nextY = initY + dyPct; }
+
+      item.x = Number(nextX.toFixed(2));
+      item.y = Number(nextY.toFixed(2));
+      item.w = Number(nextW.toFixed(2));
+      item.h = Number(nextH.toFixed(2));
+      el.style.left = `${item.x}%`;
+      el.style.top = `${item.y}%`;
+      el.style.width = `${item.w}%`;
+      el.style.height = `${item.h}%`;
+    } else if (mode === 'rotate') {
+      const curAngle = Math.atan2(e.clientY - itemTransform.centerY, e.clientX - itemTransform.centerX) * (180 / Math.PI);
+      let nextRotate = Math.round(itemTransform.initRotate + (curAngle - itemTransform.startAngle));
+      if (Math.abs(nextRotate % 360) < 4) nextRotate = 0;
+      item.rotate = nextRotate;
+      el.style.transform = `rotate(${nextRotate}deg)`;
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!itemTransform.active || e.pointerId !== itemTransform.pointerId) return;
+    bookWrapper.querySelectorAll('.snap-guide-v, .snap-guide-h').forEach((g) => (g.style.display = 'none'));
+    itemTransform.active = false;
+    itemTransform.pointerId = null;
+    saveAlbumData(true);
+  });
+
+  bookWrapper.querySelectorAll('.page-canvas').forEach((canvasEl) => {
+    canvasEl.addEventListener('pointerdown', (e) => {
+      if (appMode !== 'edit') return;
+      if (e.target === canvasEl) {
+        setActivePage(canvasEl.dataset.pageId);
+        deselectAllItems();
+      }
+    });
+  });
+
+  /* ========================================================================
+     Selection & Constructor Actions
+     ======================================================================== */
+  function selectItem(itemId) {
+    selectedItemId = itemId;
+    bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
+      el.classList.toggle('is-selected', el.dataset.itemId === itemId);
+    });
+    updateSelectedControlsUI();
+  }
+
+  function deselectAllItems() {
+    selectedItemId = null;
+    bookWrapper.querySelectorAll('.canvas-item').forEach((el) => el.classList.remove('is-selected'));
+    updateSelectedControlsUI();
+  }
+
+  function getSelectedItemContext() {
+    if (!selectedItemId) return null;
+    for (const [pageId, items] of Object.entries(albumData)) {
+      const found = items.find((it) => it.id === selectedItemId);
+      if (found) return { pageId, item: found };
+    }
+    return null;
+  }
+
+  function updateSelectedControlsUI() {
+    const panel = document.getElementById('selected-item-controls');
+    const textControls = document.getElementById('text-style-controls');
+    const photoControls = document.getElementById('photo-style-controls');
+    const ctx = getSelectedItemContext();
+
+    if (!ctx || appMode !== 'edit') {
+      panel.classList.add('is-hidden');
+      return;
+    }
+
+    panel.classList.remove('is-hidden');
+    if (ctx.item.type === 'text') {
+      textControls.classList.remove('is-hidden');
+      photoControls.classList.add('is-hidden');
+      document.getElementById('font-family-select').value = ctx.item.fontFamily || 'font-serif-editorial';
+      document.getElementById('font-size-display').textContent = `${ctx.item.fontSize || 16}px`;
+    } else {
+      photoControls.classList.remove('is-hidden');
+      textControls.classList.add('is-hidden');
+    }
+  }
+
+  function compressImageFile(file, maxDim = 900) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Toolbar event bindings
+  modeViewBtn.addEventListener('click', () => setAppMode('view'));
+  modeEditBtn.addEventListener('click', () => setAppMode('edit'));
+
+  document.getElementById('add-text-btn').addEventListener('click', () => {
+    ensureValidActivePage();
+    const newId = 'txt_' + Date.now();
+    const isEndpaper = activePageId === 'cover-back' || activePageId === 'endpaper-back';
+    if (!albumData[activePageId]) albumData[activePageId] = [];
+    albumData[activePageId].push({
+      id: newId, type: 'text', x: 18, y: 42, w: 64, h: 14, rotate: 0, z: 20,
+      text: 'Подвійний клік для тексту', fontFamily: 'font-serif-editorial', fontSize: 18,
+      color: isEndpaper ? '#e9e3d8' : '#2a2623', align: 'center', italic: false,
+    });
+    selectedItemId = newId;
+    renderPageItems(activePageId);
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+    showToast('Текст додано');
+  });
+
+  document.getElementById('add-photo-input').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    ensureValidActivePage();
+    if (!albumData[activePageId]) albumData[activePageId] = [];
+    for (let i = 0; i < files.length; i++) {
+      const dataUrl = await compressImageFile(files[i]);
+      const newId = 'ph_' + Date.now() + '_' + i;
+      const offset = (i * 5) % 25;
+      albumData[activePageId].push({
+        id: newId, type: 'photo', x: 18 + offset, y: 18 + offset, w: 54, h: 48, rotate: 0, z: 15 + i, src: dataUrl,
+      });
+      selectedItemId = newId;
+    }
+    renderPageItems(activePageId);
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+    showToast(files.length > 1 ? `Додано фото: ${files.length}` : 'Фото додано');
+    e.target.value = '';
+  });
+
+  document.getElementById('replace-photo-input').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const ctx = getSelectedItemContext();
+    if (!file || !ctx || ctx.item.type !== 'photo') return;
+    ctx.item.src = await compressImageFile(file);
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+    showToast('Фото оновлено');
+    e.target.value = '';
+  });
+
+  document.getElementById('layout-preset-select').addEventListener('change', (e) => {
+    const preset = e.target.value;
+    e.target.value = '';
+    if (!preset) return;
+    ensureValidActivePage();
+    const existing = albumData[activePageId] || [];
+    const fallback = [SAMPLE_PHOTOS.p1, SAMPLE_PHOTOS.p2, SAMPLE_PHOTOS.p3];
+    const userPhotos = existing.filter((it) => it.type === 'photo').map((it) => it.src);
+    const getSrc = (i) => userPhotos[i] || fallback[i % fallback.length];
+    const now = Date.now();
+    let nextItems = [];
+
+    if (preset === 'single') {
+      nextItems = [{ id: `pr_${now}_1`, type: 'photo', x: 10, y: 10, w: 80, h: 80, rotate: 0, z: 2, src: getSrc(0) }];
+    } else if (preset === 'two-vertical') {
+      nextItems = [
+        { id: `pr_${now}_1`, type: 'photo', x: 10, y: 8, w: 80, h: 40, rotate: 0, z: 2, src: getSrc(0) },
+        { id: `pr_${now}_2`, type: 'photo', x: 10, y: 52, w: 80, h: 40, rotate: 0, z: 3, src: getSrc(1) },
+      ];
+    } else if (preset === 'collage-3') {
+      nextItems = [
+        { id: `pr_${now}_1`, type: 'photo', x: 7, y: 10, w: 50, h: 78, rotate: 0, z: 2, src: getSrc(0) },
+        { id: `pr_${now}_2`, type: 'photo', x: 60, y: 10, w: 33, h: 37, rotate: 0, z: 3, src: getSrc(1) },
+        { id: `pr_${now}_3`, type: 'photo', x: 60, y: 51, w: 33, h: 37, rotate: 0, z: 4, src: getSrc(2) },
+      ];
+    } else if (preset === 'photo-caption') {
+      nextItems = [
+        { id: `pr_${now}_1`, type: 'photo', x: 10, y: 10, w: 80, h: 56, rotate: 0, z: 2, src: getSrc(0) },
+        { id: `pr_${now}_2`, type: 'text', x: 10, y: 70, w: 80, h: 10, rotate: 0, z: 3, text: 'Заголовок моменту', fontFamily: 'font-serif-editorial', fontSize: 19, color: '#2a2623', align: 'center', italic: false },
+        { id: `pr_${now}_3`, type: 'text', x: 14, y: 81, w: 72, h: 11, rotate: 0, z: 4, text: 'Додайте теплу історію або дату', fontFamily: 'font-sans-modern', fontSize: 11, color: '#6e675e', align: 'center', italic: false },
+      ];
+    }
+
+    albumData[activePageId] = nextItems;
+    selectedItemId = null;
+    renderPageItems(activePageId);
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+    showToast('Шаблон застосовано');
+  });
+
+  document.getElementById('font-family-select').addEventListener('change', (e) => {
+    const ctx = getSelectedItemContext();
+    if (!ctx || ctx.item.type !== 'text') return;
+    ctx.item.fontFamily = e.target.value;
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+  });
+
+  document.getElementById('font-dec-btn').addEventListener('click', () => changeFontSize(-2));
+  document.getElementById('font-inc-btn').addEventListener('click', () => changeFontSize(2));
+  function changeFontSize(delta) {
+    const ctx = getSelectedItemContext();
+    if (!ctx || ctx.item.type !== 'text') return;
+    ctx.item.fontSize = Math.max(10, Math.min(56, (ctx.item.fontSize || 16) + delta));
+    document.getElementById('font-size-display').textContent = `${ctx.item.fontSize}px`;
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+  }
+
+  document.querySelectorAll('.tb-color-dot').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ctx = getSelectedItemContext();
+      if (!ctx || ctx.item.type !== 'text') return;
+      ctx.item.color = btn.dataset.color;
+      renderPageItems(ctx.pageId);
+      saveAlbumData(true);
+    });
+  });
+
+  document.getElementById('scale-down-btn').addEventListener('click', () => scaleSelected(0.9));
+  document.getElementById('scale-up-btn').addEventListener('click', () => scaleSelected(1.1));
+  function scaleSelected(f) {
+    const ctx = getSelectedItemContext();
+    if (!ctx) return;
+    ctx.item.w = Number(Math.max(12, Math.min(96, ctx.item.w * f)).toFixed(2));
+    ctx.item.h = Number(Math.max(8, Math.min(96, ctx.item.h * f)).toFixed(2));
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+  }
+
+  document.getElementById('rot-left-btn').addEventListener('click', () => rotateSelected(-5));
+  document.getElementById('rot-right-btn').addEventListener('click', () => rotateSelected(5));
+  function rotateSelected(deg) {
+    const ctx = getSelectedItemContext();
+    if (!ctx) return;
+    ctx.item.rotate = (ctx.item.rotate || 0) + deg;
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+  }
+
+  document.getElementById('bring-front-btn').addEventListener('click', () => {
+    const ctx = getSelectedItemContext();
+    if (!ctx) return;
+    const maxZ = (albumData[ctx.pageId] || []).reduce((m, it) => Math.max(m, it.z || 2), 2);
+    ctx.item.z = maxZ + 1;
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+    showToast('Шар піднято');
+  });
+
+  document.getElementById('delete-item-btn').addEventListener('click', deleteSelectedItem);
+  function deleteSelectedItem() {
+    const ctx = getSelectedItemContext();
+    if (!ctx) return;
+    albumData[ctx.pageId] = albumData[ctx.pageId].filter((it) => it.id !== ctx.item.id);
+    selectedItemId = null;
+    renderPageItems(ctx.pageId);
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+    showToast('Елемент видалено');
+  }
+
+  document.getElementById('reset-layout-btn').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    if (!resetConfirmPending) {
+      resetConfirmPending = true;
+      btn.textContent = 'Точно скинути?';
+      setTimeout(() => {
+        resetConfirmPending = false;
+        btn.textContent = 'Скинути';
+      }, 3000);
+    } else {
+      resetConfirmPending = false;
+      btn.textContent = 'Скинути';
+      localStorage.removeItem(STORAGE_KEY);
+      albumData = JSON.parse(JSON.stringify(DEFAULT_ALBUM_DATA));
+      selectedItemId = null;
+      renderAllPages();
+      showToast('Макет скинуто');
+    }
+  });
+
+  /* ========================================================================
+     3D Flipping Engine + Web Audio Paper Rustle
+     ======================================================================== */
+  function playPaperFlipSound(intensity = 1) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const duration = 0.24;
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const env = Math.sin((i / bufferSize) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.34 * intensity;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1100, audioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(420, audioCtx.currentTime + duration);
+      filter.Q.value = 1.4;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    } catch (e) {}
+  }
+
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? 'Звук: Увімк' : 'Звук: Вимк';
+    if (soundEnabled) playPaperFlipSound(0.6);
+  });
+
+  function syncAlbumLayout() {
+    const activeLeaves = getActiveLeaves();
+    const total = activeLeaves.length;
+
+    bookWrapper.classList.remove('state-open', 'state-closed-back');
+    if (currentLeaf > 0 && currentLeaf < total) {
+      bookWrapper.classList.add('state-open');
+    } else if (currentLeaf === total) {
+      bookWrapper.classList.add('state-closed-back');
+    }
+
+    activeLeaves.forEach((leaf, idx) => {
+      leaf.classList.remove('is-dragging');
+      leaf.style.transform = '';
+      leaf.querySelectorAll('.fold-shadow').forEach((s) => (s.style.opacity = '0'));
+
+      if (idx < currentLeaf) {
+        leaf.classList.add('is-flipped');
+        leaf.style.zIndex = idx + 1;
+      } else {
+        leaf.classList.remove('is-flipped');
+        leaf.style.zIndex = total - idx + 2;
+      }
+    });
+
+    progressLabel.textContent = getStepTitle(currentLeaf, total);
+    progressBar.style.width = `${(currentLeaf / total) * 100}%`;
+
+    const atStart = currentLeaf === 0;
+    const atEnd = currentLeaf === total;
+    arrowPrev.disabled = atStart;
+    arrowNext.disabled = atEnd;
+    footerPrev.disabled = atStart;
+    footerNext.disabled = atEnd;
+
+    deselectAllItems();
+    ensureValidActivePage();
+  }
+
+  function goToLeaf(target, playSound = true) {
+    const total = getActiveLeaves().length;
+    const clamped = Math.max(0, Math.min(total, target));
+    if (clamped !== currentLeaf) {
+      currentLeaf = clamped;
+      if (playSound) playPaperFlipSound(1);
+      if (navigator.vibrate) {
+        try { navigator.vibrate(8); } catch (e) {}
+      }
+    }
+    syncAlbumLayout();
+  }
+
+  arrowPrev.addEventListener('click', () => goToLeaf(currentLeaf - 1));
+  arrowNext.addEventListener('click', () => goToLeaf(currentLeaf + 1));
+  footerPrev.addEventListener('click', () => goToLeaf(currentLeaf - 1));
+  footerNext.addEventListener('click', () => goToLeaf(currentLeaf + 1));
+
+  // Real-time drag page turning
+  const dragState = {
+    active: false, pointerId: null, startX: 0, startY: 0, startTime: 0,
+    direction: null, targetLeafIndex: -1, progress: 0, hasMoved: false,
+  };
+
+  stage.addEventListener('touchstart', (e) => {
+    if (appMode === 'view' && !e.target.closest('button') && !e.target.closest('label')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (appMode === 'view') e.preventDefault();
+  }, { passive: false });
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (appMode !== 'view') return;
+    if (e.target.closest('button') || e.target.closest('label')) return;
+
+    const activeLeaves = getActiveLeaves();
+    const total = activeLeaves.length;
+    const rect = stage.getBoundingClientRect();
+    const isLeftHalf = (e.clientX - rect.left) < rect.width * 0.44;
+
+    if (currentLeaf === 0) {
+      dragState.direction = 'forward';
+      dragState.targetLeafIndex = 0;
+      dragState.progress = 0;
+    } else if (isLeftHalf && currentLeaf > 0) {
+      dragState.direction = 'backward';
+      dragState.targetLeafIndex = currentLeaf - 1;
+      dragState.progress = 1;
+    } else if (currentLeaf < total) {
+      dragState.direction = 'forward';
+      dragState.targetLeafIndex = currentLeaf;
+      dragState.progress = 0;
+    } else if (currentLeaf === total) {
+      dragState.direction = 'backward';
+      dragState.targetLeafIndex = total - 1;
+      dragState.progress = 1;
+    } else {
+      return;
+    }
+
+    dragState.active = true;
+    dragState.pointerId = e.pointerId;
+    dragState.startX = e.clientX;
+    dragState.startY = e.clientY;
+    dragState.startTime = performance.now();
+    dragState.hasMoved = false;
+
+    stage.setPointerCapture(e.pointerId);
+    const leaf = activeLeaves[dragState.targetLeafIndex];
+    if (leaf) {
+      leaf.classList.add('is-dragging');
+      leaf.style.zIndex = 60;
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    const deltaX = e.clientX - dragState.startX;
+    const deltaY = e.clientY - dragState.startY;
+
+    if (!dragState.hasMoved && Math.abs(deltaY) > Math.abs(deltaX) * 1.3 && Math.abs(deltaY) > 10) {
+      cancelDrag();
+      return;
+    }
+    if (Math.abs(deltaX) > 4) dragState.hasMoved = true;
+
+    const pageWidth = bookWrapper.offsetWidth || 300;
+    const dragSpan = pageWidth * 1.15;
+    const newProgress = dragState.direction === 'forward'
+      ? Math.max(0, Math.min(1, -deltaX / dragSpan))
+      : Math.max(0, Math.min(1, 1 - deltaX / dragSpan));
+
+    dragState.progress = newProgress;
+    const activeLeaves = getActiveLeaves();
+    const leaf = activeLeaves[dragState.targetLeafIndex];
+    if (leaf) {
+      leaf.style.transform = `rotateY(${(-180 * newProgress).toFixed(2)}deg)`;
+      const bend = Math.sin(newProgress * Math.PI);
+      leaf.querySelectorAll('.fold-shadow').forEach((s) => (s.style.opacity = (bend * 0.78).toFixed(2)));
+    }
+  });
+
+  stage.addEventListener('pointerup', (e) => {
+    if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    const elapsed = performance.now() - dragState.startTime;
+    const deltaX = e.clientX - dragState.startX;
+    const velocity = Math.abs(deltaX) / Math.max(elapsed, 1);
+    const isTap = !dragState.hasMoved && elapsed < 260;
+    const isQuickFlick = velocity > 0.45 && Math.abs(deltaX) > 24;
+
+    if (isTap) {
+      dragState.direction === 'forward' ? goToLeaf(currentLeaf + 1, true) : goToLeaf(currentLeaf - 1, true);
+    } else if (dragState.direction === 'forward') {
+      (dragState.progress > 0.3 || (isQuickFlick && deltaX < 0)) ? goToLeaf(currentLeaf + 1, true) : syncAlbumLayout();
+    } else {
+      (dragState.progress < 0.7 || (isQuickFlick && deltaX > 0)) ? goToLeaf(currentLeaf - 1, true) : syncAlbumLayout();
+    }
+
+    dragState.active = false;
+    dragState.pointerId = null;
+    dragState.hasMoved = false;
+  });
+
+  stage.addEventListener('pointercancel', (e) => {
+    if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    cancelDrag();
+  });
+
+  function cancelDrag() {
+    syncAlbumLayout();
+    dragState.active = false;
+    dragState.pointerId = null;
+    dragState.hasMoved = false;
+  }
+
+  // Delete key in editor mode + arrow keys only when Frame 07 is active
+  document.addEventListener('keydown', (e) => {
+    const editorFrame = document.getElementById('frameEditor');
+    if (!editorFrame || !editorFrame.classList.contains('is-active')) return;
+    if (document.activeElement && (document.activeElement.isContentEditable || document.activeElement.tagName === 'INPUT')) return;
+
+    if (e.key === 'ArrowRight') goToLeaf(currentLeaf + 1);
+    if (e.key === 'ArrowLeft') goToLeaf(currentLeaf - 1);
+    if ((e.key === 'Delete' || e.key === 'Backspace') && appMode === 'edit' && selectedItemId) {
+      e.preventDefault();
+      deleteSelectedItem();
+    }
+  });
+
+  renderAllPages();
+  syncAlbumLayout();
+
+  window.ThisPrintBook = {
+    syncConfig,
+    openFirstSpread: () => goToLeaf(0, false),
+  };
+})();

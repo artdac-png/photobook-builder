@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -466,58 +466,216 @@
       </div>
     </section>
 
-    <!-- FRAME 07: МАКЕТ (РЕДАКТОР РОЗВОРОТУ) -->
+    <!-- FRAME 07: МАКЕТ (3D-КНИГА ТА ВІЗУАЛЬНИЙ КОНСТРУКТОР) -->
     <section class="frame frame-editor" data-step="6" id="frameEditor" aria-label="Макет фотокниги">
-      <div class="editor-shell">
-        <div class="editor-meta">
+      <div class="book-app-shell">
+        <!-- Toast notification -->
+        <div id="toast-box" class="book-toast" aria-live="polite">Збережено</div>
+
+        <!-- Top Editor Bar: Back | View/Edit Mode | Summary -->
+        <div class="book-header-bar">
           <button class="btn-ghost" data-prev type="button">← Калька</button>
-          <span class="spread-label">Макет · Розворот 01 (Стор. 1–2)</span>
-          <span class="spread-format-badge" id="editorSummaryBadge">20 × 20 см · SLIMBOOK · З калькою</span>
+
+          <div class="mode-switcher" role="tablist" aria-label="Режим макету">
+            <button id="mode-view-btn" class="mode-btn is-active" type="button">Перегляд 3D</button>
+            <button id="mode-edit-btn" class="mode-btn" type="button">Конструктор</button>
+          </div>
+
+          <span class="spread-format-badge" id="editorSummaryBadge">20 × 20 см · Велюр · SLIMBOOK</span>
         </div>
 
-        <div class="spread-wrapper">
-          <div class="open-spread" id="openSpread">
-            <div class="spread-page page-left">
-              <div class="photo-slot is-large" data-slot="1">
-                <input type="file" accept="image/*" class="slot-input" aria-label="Завантажити фото на ліву сторінку" />
-                <img class="slot-preview" alt="" />
-                <div class="slot-placeholder">
-                  <span class="slot-plus">+</span>
-                  <span class="slot-hint">Додати фото</span>
-                </div>
-              </div>
-              <p class="page-caption" contenteditable="true" spellcheck="false">Ранок, який хочеться памʼятати</p>
+        <!-- Constructor Toolbar (only visible in Конструктор mode) -->
+        <div id="editor-toolbar" class="constructor-toolbar is-hidden">
+          <div class="toolbar-row">
+            <div class="toolbar-group">
+              <label for="add-photo-input" class="tb-btn tb-primary">
+                <span>+ Фото</span>
+              </label>
+              <input type="file" id="add-photo-input" accept="image/*" multiple class="sr-only-input" />
+
+              <button id="add-text-btn" class="tb-btn" type="button">+ Текст</button>
+
+              <select id="layout-preset-select" class="tb-select" aria-label="Шаблон сторінки">
+                <option value="" disabled selected>Шаблон сторінки ▾</option>
+                <option value="single">1 велике фото</option>
+                <option value="two-vertical">2 фото вертикально</option>
+                <option value="collage-3">Колаж · 3 фото</option>
+                <option value="photo-caption">Фото + підпис</option>
+              </select>
             </div>
 
-            <div class="spread-gutter" aria-hidden="true"></div>
+            <div class="toolbar-group">
+              <span id="active-page-badge" class="tb-badge">Обкладинка</span>
+              <button id="reset-layout-btn" class="tb-btn tb-danger" type="button">Скинути</button>
+            </div>
+          </div>
 
-            <div class="spread-page page-right">
-              <div class="right-grid layout-editorial" id="rightPageGrid">
-                <div class="photo-slot" data-slot="2">
-                  <input type="file" accept="image/*" class="slot-input" aria-label="Завантажити перше фото на праву сторінку" />
-                  <img class="slot-preview" alt="" />
-                  <div class="slot-placeholder">
-                    <span class="slot-plus">+</span>
-                    <span class="slot-hint">Фото 2</span>
-                  </div>
+          <!-- Context bar when an item is selected -->
+          <div id="selected-item-controls" class="toolbar-row toolbar-context is-hidden">
+            <div class="toolbar-group">
+              <!-- Text controls -->
+              <div id="text-style-controls" class="toolbar-group is-hidden">
+                <select id="font-family-select" class="tb-select" aria-label="Шрифт">
+                  <option value="font-serif-editorial">Класика (Serif)</option>
+                  <option value="font-script-hand">Рукописний</option>
+                  <option value="font-sans-modern">Сучасний (Sans)</option>
+                </select>
+                <div class="tb-stepper">
+                  <button id="font-dec-btn" type="button">A−</button>
+                  <span id="font-size-display">18px</span>
+                  <button id="font-inc-btn" type="button">A+</button>
                 </div>
-                <div class="photo-slot" data-slot="3">
-                  <input type="file" accept="image/*" class="slot-input" aria-label="Завантажити друге фото на праву сторінку" />
-                  <img class="slot-preview" alt="" />
-                  <div class="slot-placeholder">
-                    <span class="slot-plus">+</span>
-                    <span class="slot-hint">Фото 3</span>
+                <div class="tb-colors">
+                  <button class="tb-color-dot" data-color="#1d1c1a" style="--c:#1d1c1a" title="Графіт" type="button"></button>
+                  <button class="tb-color-dot" data-color="#6e675e" style="--c:#6e675e" title="Теплий сірий" type="button"></button>
+                  <button class="tb-color-dot" data-color="#c9a96e" style="--c:#c9a96e" title="Золото" type="button"></button>
+                  <button class="tb-color-dot" data-color="#fcfaf5" style="--c:#fcfaf5" title="Молочний" type="button"></button>
+                </div>
+              </div>
+
+              <!-- Photo controls -->
+              <div id="photo-style-controls" class="toolbar-group is-hidden">
+                <label for="replace-photo-input" class="tb-btn">Замінити фото</label>
+                <input type="file" id="replace-photo-input" accept="image/*" class="sr-only-input" />
+              </div>
+
+              <!-- Transform controls -->
+              <div class="toolbar-group">
+                <button id="scale-down-btn" class="tb-icon-btn" title="Зменшити" type="button">−</button>
+                <button id="scale-up-btn" class="tb-icon-btn" title="Збільшити" type="button">+</button>
+                <button id="rot-left-btn" class="tb-icon-btn" title="Повернути ліворуч" type="button">↺</button>
+                <button id="rot-right-btn" class="tb-icon-btn" title="Повернути праворуч" type="button">↻</button>
+                <button id="bring-front-btn" class="tb-btn" title="На передній план" type="button">Наверх</button>
+              </div>
+            </div>
+
+            <button id="delete-item-btn" class="tb-btn tb-danger" type="button">Видалити</button>
+          </div>
+        </div>
+
+        <p id="book-hint-text" class="book-hint-text">
+          Гортайте сторінки пальцем або мишкою · Перемкніть на «Конструктор», щоб змінити макет
+        </p>
+
+        <!-- 3D Flipbook Stage -->
+        <div class="book-stage-row">
+          <button id="arrow-prev" class="book-side-arrow" aria-label="Попередня сторінка" type="button">‹</button>
+
+          <div id="album-stage" class="album-stage view-mode">
+            <div id="book-wrapper" class="book-wrapper ratio-20x20" data-swatch="milk" data-cover-type="velour" data-page-type="SLIMBOOK">
+              <div class="hardcover-back"></div>
+              <div class="paper-stack"></div>
+
+              <!-- LEAF 0: COVER & LEFT ENDPAPER -->
+              <div class="leaf" data-leaf-role="cover">
+                <div class="face front tp-cover-face">
+                  <div class="cover-texture" aria-hidden="true"></div>
+                  <div class="cover-spine-hinge" aria-hidden="true"></div>
+                  <div class="page-canvas" data-page-id="cover-front" data-page-title="Обкладинка">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
                   </div>
+                  <div class="fold-shadow"></div>
+                </div>
+                <div class="face back tp-endpaper">
+                  <div class="endpaper-border-decor"></div>
+                  <div class="page-canvas" data-page-id="cover-back" data-page-title="Форзац (лівий)">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+              </div>
+
+              <!-- LEAF VELLUM (OPTIONAL TRANSLUCENT SHEET WHEN "З КАЛЬКОЮ") -->
+              <div class="leaf leaf-vellum" data-leaf-role="vellum" id="vellumLeaf">
+                <div class="face front vellum-face">
+                  <div class="vellum-inner-mark">
+                    <span class="vellum-leaf-title" data-title-mirror>Наша історія</span>
+                    <span class="vellum-leaf-sub">THIS PRINT</span>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+                <div class="face back vellum-face vellum-back">
+                  <div class="fold-shadow"></div>
+                </div>
+              </div>
+
+              <!-- LEAF 1: PAGE 1 & PAGE 2 -->
+              <div class="leaf" data-leaf-role="spread">
+                <div class="face front cotton-paper">
+                  <div class="page-canvas" data-page-id="page-1" data-page-title="Сторінка 1">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+                <div class="face back cotton-paper">
+                  <div class="page-canvas" data-page-id="page-2" data-page-title="Сторінка 2">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+              </div>
+
+              <!-- LEAF 2: PAGE 3 & PAGE 4 -->
+              <div class="leaf" data-leaf-role="spread">
+                <div class="face front cotton-paper">
+                  <div class="page-canvas" data-page-id="page-3" data-page-title="Сторінка 3">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+                <div class="face back cotton-paper">
+                  <div class="page-canvas" data-page-id="page-4" data-page-title="Сторінка 4">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+              </div>
+
+              <!-- LEAF 3: PAGE 5 & BACK ENDPAPER -->
+              <div class="leaf" data-leaf-role="spread">
+                <div class="face front cotton-paper">
+                  <div class="page-canvas" data-page-id="page-5" data-page-title="Сторінка 5">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
+                </div>
+                <div class="face back tp-endpaper">
+                  <div class="endpaper-border-decor"></div>
+                  <div class="page-canvas" data-page-id="endpaper-back" data-page-title="Задній форзац">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
+                  </div>
+                  <div class="fold-shadow"></div>
                 </div>
               </div>
             </div>
           </div>
+
+          <button id="arrow-next" class="book-side-arrow" aria-label="Наступна сторінка" type="button">›</button>
         </div>
 
-        <div class="editor-toolbar">
-          <button class="tool-chip is-active" data-layout="editorial" type="button">Журнальний</button>
-          <button class="tool-chip" data-layout="duo" type="button">2 кадри</button>
-          <button class="tool-chip" data-layout="single" type="button">1 великий</button>
+        <!-- Bottom Book Navigation & Paper Sound -->
+        <div class="book-footer-bar">
+          <div class="book-nav-btns">
+            <button id="footer-prev-btn" class="tb-btn" type="button">← Назад</button>
+            <button id="footer-next-btn" class="tb-btn" type="button">Далі →</button>
+          </div>
+
+          <div class="book-progress-wrap">
+            <span id="progress-label" class="book-progress-label">Обкладинка · 0 / 5</span>
+            <div class="book-progress-track">
+              <div id="progress-bar" class="book-progress-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" class="tb-btn" type="button">Звук: Увімк</button>
         </div>
       </div>
     </section>
@@ -525,7 +683,7 @@
   </main>
 
   <!-- Prototype Design Dock -->
-  <aside class="proto-dock" aria-label="Налаштування прототипу">
+  <aside class="proto-dock" id="protoDock" aria-label="Налаштування прототипу">
     <span class="proto-label">Шрифт:</span>
     <button class="proto-btn is-active" data-font="font-marck" type="button">Marck</button>
     <button class="proto-btn" data-font="font-caveat" type="button">Caveat</button>
@@ -539,6 +697,7 @@
     <button class="proto-btn proto-replay" id="replayIntroBtn" type="button">↻</button>
   </aside>
 
-  <script src="app.js?v=4"></script>
+  <script src="book-engine.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
