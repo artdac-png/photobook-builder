@@ -388,28 +388,41 @@
   if (finishDraggableEmboss && finishCoverFace) {
     let dragging = false;
     let pointerId = null;
+    let startClientX = 0;
+    let startClientY = 0;
+    let initX = 54;
+    let initY = 50;
+    let coverRect = null;
 
     finishDraggableEmboss.addEventListener('pointerdown', (e) => {
       if (config.finish !== 'engraving' && config.finish !== 'film') return;
       e.preventDefault();
+      e.stopPropagation();
       dragging = true;
       pointerId = e.pointerId;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      initX = config.engraveX;
+      initY = config.engraveY;
+      coverRect = finishCoverFace.getBoundingClientRect();
       finishDraggableEmboss.classList.add('is-dragging');
       finishDraggableEmboss.setPointerCapture(e.pointerId);
     });
 
     finishDraggableEmboss.addEventListener('pointermove', (e) => {
-      if (!dragging || e.pointerId !== pointerId) return;
-      const rect = finishCoverFace.getBoundingClientRect();
-      let x = ((e.clientX - rect.left) / rect.width) * 100;
-      let y = ((e.clientY - rect.top) / rect.height) * 100;
+      if (!dragging || e.pointerId !== pointerId || !coverRect) return;
+      const dxPct = ((e.clientX - startClientX) / coverRect.width) * 100;
+      const dyPct = ((e.clientY - startClientY) / coverRect.height) * 100;
+
+      let x = initX + dxPct;
+      let y = initY + dyPct;
 
       // Soft snap to visual center
-      if (Math.abs(x - 54) < 3) x = 54;
-      if (Math.abs(y - 50) < 3) y = 50;
+      if (Math.abs(x - 54) < 2.5) x = 54;
+      if (Math.abs(y - 50) < 2.5) y = 50;
 
-      config.engraveX = Math.max(22, Math.min(86, Number(x.toFixed(1))));
-      config.engraveY = Math.max(14, Math.min(86, Number(y.toFixed(1))));
+      config.engraveX = Math.max(20, Math.min(86, Number(x.toFixed(1))));
+      config.engraveY = Math.max(12, Math.min(88, Number(y.toFixed(1))));
       syncPhysicalOverlays();
     });
 
@@ -417,6 +430,7 @@
       if (!dragging || e.pointerId !== pointerId) return;
       dragging = false;
       pointerId = null;
+      coverRect = null;
       finishDraggableEmboss.classList.remove('is-dragging');
       sync3DBook();
     };
