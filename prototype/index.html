@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Почнемо нашу історію — Конструктор фотокниг</title>
+
+  <!-- Google Fonts with full Ukrainian Cyrillic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500&family=Marck+Script&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-marck" data-mood="milk">
+  <!-- =====================================================
+       MINIMAL EDITORIAL BACKGROUND LAYERS
+       ===================================================== -->
+  <div class="bg-layers" aria-hidden="true">
+    <!-- Archival paper grain -->
+    <div class="paper-grain"></div>
+
+    <!-- Soft warm sunlit wash that subtly adapts to cover mood -->
+    <div class="sunlight-wash"></div>
+
+    <!-- Soft dappled window-light & swaying leaf shadow (top-right) -->
+    <div class="window-shadow">
+      <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#softBlur)">
+          <path d="M460 -20 C420 110, 350 220, 260 320" stroke="#7A6B5D" stroke-width="14" stroke-linecap="round" opacity="0.22"/>
+          <ellipse cx="385" cy="120" rx="58" ry="18" transform="rotate(-38 385 120)" fill="#7A6B5D" opacity="0.18"/>
+          <ellipse cx="435" cy="185" rx="64" ry="20" transform="rotate(14 435 185)" fill="#7A6B5D" opacity="0.15"/>
+          <ellipse cx="325" cy="215" rx="52" ry="16" transform="rotate(-50 325 215)" fill="#7A6B5D" opacity="0.16"/>
+          <ellipse cx="375" cy="275" rx="56" ry="18" transform="rotate(8 375 275)" fill="#7A6B5D" opacity="0.13"/>
+          <ellipse cx="275" cy="305" rx="44" ry="14" transform="rotate(-34 275 305)" fill="#7A6B5D" opacity="0.12"/>
+        </g>
+        <defs>
+          <filter id="softBlur" x="-40" y="-40" width="680" height="680" filterUnits="userSpaceOnUse">
+            <feGaussianBlur stdDeviation="22" />
+          </filter>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- Ultra-delicate botanical line-art accent (bottom-left) -->
+    <svg class="botanical-line" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 335 C45 250, 92 178, 178 96" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/>
+      <path d="M74 226 C54 198, 56 172, 74 156 C86 176, 86 202, 74 226Z" stroke="currentColor" stroke-width="0.8"/>
+      <path d="M98 194 C128 190, 152 172, 162 150 C134 152, 110 168, 98 194Z" stroke="currentColor" stroke-width="0.8"/>
+      <path d="M126 154 C112 128, 116 102, 134 86 C144 106, 142 132, 126 154Z" stroke="currentColor" stroke-width="0.8"/>
+      <path d="M152 124 C178 122, 200 108, 212 90 C186 90, 164 104, 152 124Z" stroke="currentColor" stroke-width="0.8"/>
+      <path d="M178 96 C188 76, 202 64, 218 58 C210 76, 198 88, 178 96Z" stroke="currentColor" stroke-width="0.8"/>
+    </svg>
+
+    <!-- Minimalist editorial film-frame hairline & corner marks -->
+    <div class="editorial-frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       TOP CINEMA CHAPTER BAR
+       ===================================================== -->
+  <header class="top-bar" id="topBar">
+    <button class="brand-mark" id="brandReplayBtn" type="button" title="Повернутися до початку">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ATELIER ALBUM</span>
+    </button>
+
+    <div class="cinema-progress" aria-label="Кадри історії">
+      <span class="frame-counter" id="frameCounter">01 / 05</span>
+      <div class="frame-dots" role="tablist">
+        <button class="frame-dot is-active" data-step="0" aria-label="Кадр 1: Інтро" type="button"></button>
+        <button class="frame-dot" data-step="1" aria-label="Кадр 2: Формат" type="button"></button>
+        <button class="frame-dot" data-step="2" aria-label="Кадр 3: Тканина" type="button"></button>
+        <button class="frame-dot" data-step="3" aria-label="Кадр 4: Назва" type="button"></button>
+        <button class="frame-dot" data-step="4" aria-label="Кадр 5: Розворот" type="button"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       STORYBOARD STAGE (5 CINEMATIC FRAMES)
+       ===================================================== -->
+  <main class="stage" id="stage">
+
+    <!-- FRAME 01: CINEMATIC INTRO -->
+    <section class="frame frame-intro is-active" data-step="0" id="frameIntro" aria-label="Кадр 1: Вступ">
+      <div class="frame-inner centered">
+        <h1 class="intro-headline" aria-label="Почнемо нашу історію">
+          <span class="ink-word" style="--delay: 0.2s">Почнемо</span>
+          <span class="ink-word" style="--delay: 0.8s">нашу</span>
+          <span class="ink-word" style="--delay: 1.35s">історію</span>
+        </h1>
+
+        <svg class="intro-flourish" viewBox="0 0 320 26" fill="none" aria-hidden="true">
+          <path class="flourish-path" d="M12 18C68 8 148 4 218 11C256 15 288 12 308 7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+          <path class="flourish-accent" d="M142 20C165 18 188 18 206 20" stroke="currentColor" stroke-width="0.95" stroke-linecap="round"/>
+        </svg>
+
+        <p class="intro-subtitle">
+          Крок за кроком збережіть моменти, до яких хочеться повертатись
+        </p>
+
+        <div class="intro-actions">
+          <button class="btn-hero style-hairline" id="heroStartBtn" data-next type="button" aria-label="Почати створення альбому">
+            <span class="vf-corner tl" aria-hidden="true"></span>
+            <span class="vf-corner tr" aria-hidden="true"></span>
+            <span class="vf-corner bl" aria-hidden="true"></span>
+            <span class="vf-corner br" aria-hidden="true"></span>
+
+            <span class="hero-content">
+              <span class="hero-dot" aria-hidden="true"></span>
+              <span class="hero-text">Почати</span>
+              <span class="hero-line" aria-hidden="true"></span>
+              <span class="hero-arrow" aria-hidden="true">
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none">
+                  <path d="M1 5H16.5M16.5 5L12.5 1.5M16.5 5L12.5 8.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 02: FORMAT SELECTION -->
+    <section class="frame frame-format" data-step="1" id="frameFormat" aria-label="Кадр 2: Формат">
+      <div class="frame-inner centered">
+        <p class="eyebrow">КАДР 02 · ФОРМА</p>
+        <h2 class="frame-title">Якою буде форма вашої історії?</h2>
+
+        <div class="book-stage">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk">
+            <div class="book-spine" aria-hidden="true"></div>
+            <div class="book-cover-face">
+              <div class="linen-texture" aria-hidden="true"></div>
+              <div class="book-crease" aria-hidden="true"></div>
+              <div class="book-emboss">
+                <span class="book-emboss-year">2026</span>
+                <span class="book-emboss-title" data-title-mirror>Наша історія</span>
+                <span class="book-emboss-line"></span>
+              </div>
+            </div>
+            <div class="book-pages-edge" aria-hidden="true"></div>
+            <div class="book-ribbon" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="choice-pills format-options" role="radiogroup" aria-label="Формат фотокниги">
+          <button class="choice-pill format-btn is-selected" data-format="square" data-label="Квадрат · 20 × 20 см" data-short="20 × 20 см" type="button">
+            <span class="format-icon icon-square"></span>
+            <span class="choice-text">
+              <strong>Квадрат</strong>
+              <small>20 × 20 см</small>
+            </span>
+          </button>
+          <button class="choice-pill format-btn" data-format="landscape" data-label="Альбомний · 25 × 20 см" data-short="25 × 20 см" type="button">
+            <span class="format-icon icon-landscape"></span>
+            <span class="choice-text">
+              <strong>Альбомний</strong>
+              <small>25 × 20 см</small>
+            </span>
+          </button>
+          <button class="choice-pill format-btn" data-format="portrait" data-label="Портретний · 20 × 25 см" data-short="20 × 25 см" type="button">
+            <span class="format-icon icon-portrait"></span>
+            <span class="choice-text">
+              <strong>Портретний</strong>
+              <small>20 × 25 см</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Назад</button>
+          <button class="btn-primary" data-next type="button">
+            <span>Далі · Тканина</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 03: LINEN COLOR / MOOD -->
+    <section class="frame frame-swatch" data-step="2" id="frameSwatch" aria-label="Кадр 3: Відтінок льону">
+      <div class="frame-inner centered">
+        <p class="eyebrow">КАДР 03 · ТАКТИЛЬНІСТЬ</p>
+        <h2 class="frame-title">Оберіть відтінок льону</h2>
+
+        <div class="book-stage">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk">
+            <div class="book-spine" aria-hidden="true"></div>
+            <div class="book-cover-face">
+              <div class="linen-texture" aria-hidden="true"></div>
+              <div class="book-crease" aria-hidden="true"></div>
+              <div class="book-emboss">
+                <span class="book-emboss-year">2026</span>
+                <span class="book-emboss-title" data-title-mirror>Наша історія</span>
+                <span class="book-emboss-line"></span>
+              </div>
+            </div>
+            <div class="book-pages-edge" aria-hidden="true"></div>
+            <div class="book-ribbon" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <p class="swatch-active-name" id="swatchName">Молочний льон</p>
+
+        <div class="swatch-row" role="radiogroup" aria-label="Колір обкладинки">
+          <button class="swatch-btn is-selected" data-swatch="milk" data-name="Молочний льон" style="--swatch: #EAE3D5" aria-label="Молочний льон" type="button"></button>
+          <button class="swatch-btn" data-swatch="sand" data-name="Теплий пісок" style="--swatch: #D8CBB8" aria-label="Теплий пісок" type="button"></button>
+          <button class="swatch-btn" data-swatch="sage" data-name="Оливковий шалфей" style="--swatch: #9BA18F" aria-label="Оливковий шалфей" type="button"></button>
+          <button class="swatch-btn" data-swatch="clay" data-name="Теракотова глина" style="--swatch: #B98B73" aria-label="Теракотова глина" type="button"></button>
+          <button class="swatch-btn" data-swatch="graphite" data-name="Глибокий графіт" style="--swatch: #3C3A38" aria-label="Глибокий графіт" type="button"></button>
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Формат</button>
+          <button class="btn-primary" data-next type="button">
+            <span>Далі · Назва</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 04: CLOSE-UP EMBOSSED TITLE -->
+    <section class="frame frame-title-step" data-step="3" id="frameTitle" aria-label="Кадр 4: Назва на обкладинці">
+      <div class="frame-inner centered">
+        <p class="eyebrow">КАДР 04 · ТИСНЕННЯ</p>
+        <h2 class="frame-title">Як назвемо цю книгу?</h2>
+
+        <div class="book-stage is-closeup">
+          <div class="photobook format-square" id="closeupBook" data-book-mirror data-swatch="milk">
+            <div class="book-spine" aria-hidden="true"></div>
+            <div class="book-cover-face">
+              <div class="linen-texture" aria-hidden="true"></div>
+              <div class="book-crease" aria-hidden="true"></div>
+              <div class="book-emboss">
+                <span class="book-emboss-year">2026</span>
+                <span class="book-emboss-title" data-title-mirror>Наша історія</span>
+                <span class="book-emboss-line"></span>
+              </div>
+            </div>
+            <div class="book-pages-edge" aria-hidden="true"></div>
+            <div class="book-ribbon" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="title-input-wrap">
+          <input
+            id="coverTitleInput"
+            class="paper-input-minimal"
+            type="text"
+            maxlength="28"
+            value="Наша історія"
+            placeholder="Введіть назву для тиснення..."
+            aria-label="Назва книги на обкладинці"
+          />
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Тканина</button>
+          <button class="btn-primary" id="openBookBtn" type="button">
+            <span>Відкрити книгу</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 05: OPEN SPREAD EDITOR -->
+    <section class="frame frame-editor" data-step="4" id="frameEditor" aria-label="Кадр 5: Перший розворот">
+      <div class="editor-shell">
+        <div class="editor-meta">
+          <button class="btn-ghost" data-prev type="button">← Обкладинка</button>
+          <span class="spread-label">Кадр 05 · Розворот 01 (Стор. 1–2)</span>
+          <span class="spread-format-badge" id="editorFormatBadge">20 × 20 см</span>
+        </div>
+
+        <div class="spread-wrapper">
+          <div class="open-spread" id="openSpread">
+            <div class="spread-page page-left">
+              <div class="photo-slot is-large" data-slot="1">
+                <input type="file" accept="image/*" class="slot-input" aria-label="Завантажити фото на ліву сторінку" />
+                <img class="slot-preview" alt="" />
+                <div class="slot-placeholder">
+                  <span class="slot-plus">+</span>
+                  <span class="slot-hint">Додати фото</span>
+                </div>
+              </div>
+              <p class="page-caption" contenteditable="true" spellcheck="false">Ранок, який хочеться памʼятати</p>
+            </div>
+
+            <div class="spread-gutter" aria-hidden="true"></div>
+
+            <div class="spread-page page-right">
+              <div class="right-grid layout-editorial" id="rightPageGrid">
+                <div class="photo-slot" data-slot="2">
+                  <input type="file" accept="image/*" class="slot-input" aria-label="Завантажити перше фото на праву сторінку" />
+                  <img class="slot-preview" alt="" />
+                  <div class="slot-placeholder">
+                    <span class="slot-plus">+</span>
+                    <span class="slot-hint">Фото 2</span>
+                  </div>
+                </div>
+                <div class="photo-slot" data-slot="3">
+                  <input type="file" accept="image/*" class="slot-input" aria-label="Завантажити друге фото на праву сторінку" />
+                  <img class="slot-preview" alt="" />
+                  <div class="slot-placeholder">
+                    <span class="slot-plus">+</span>
+                    <span class="slot-hint">Фото 3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-toolbar">
+          <button class="tool-chip is-active" data-layout="editorial" type="button">Журнальний</button>
+          <button class="tool-chip" data-layout="duo" type="button">2 кадри</button>
+          <button class="tool-chip" data-layout="single" type="button">1 великий</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Prototype Design Dock -->
+  <aside class="proto-dock" aria-label="Налаштування прототипу">
+    <span class="proto-label">Шрифт:</span>
+    <button class="proto-btn is-active" data-font="font-marck" type="button">Marck</button>
+    <button class="proto-btn" data-font="font-caveat" type="button">Caveat</button>
+    <button class="proto-btn" data-font="font-bad" type="button">Bad Script</button>
+    <span class="proto-sep"></span>
+    <span class="proto-label">Кнопка:</span>
+    <button class="proto-btn is-active" data-btn-style="style-hairline" type="button">Лінія</button>
+    <button class="proto-btn" data-btn-style="style-viewfinder" type="button">Кадр</button>
+    <button class="proto-btn" data-btn-style="style-chamfer" type="button">Зріз</button>
+    <span class="proto-sep"></span>
+    <button class="proto-btn proto-replay" id="replayIntroBtn" type="button">↻</button>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
