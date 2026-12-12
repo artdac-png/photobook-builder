@@ -107,6 +107,7 @@
   let soundEnabled = true;
   let audioCtx = null;
   let hasVellum = true;
+  let pageColor = 'white';
   let resetConfirmPending = false;
   let toastTimer = null;
 
@@ -166,12 +167,31 @@
     bookWrapper.classList.remove(...RATIO_CLASSES);
     bookWrapper.classList.add(ratioKey);
 
-    // 2. Cover type, swatch, finish, shield, page thickness
+    // 2. Cover type, swatch, finish, shield, page thickness, page background color
     bookWrapper.dataset.coverType = cfg.coverType || 'velour';
     bookWrapper.dataset.swatch = cfg.swatch || 'milk';
     bookWrapper.dataset.finish = cfg.finish || 'engraving';
     bookWrapper.dataset.shield = cfg.shieldColor || 'gold';
     bookWrapper.dataset.pageType = cfg.pageType || 'SLIMBOOK';
+    const nextPageColor = cfg.pageColor === 'black' ? 'black' : 'white';
+    bookWrapper.dataset.pageColor = nextPageColor;
+
+    // Auto-adapt text legibility on inner pages when toggling White <-> Black pages
+    if (nextPageColor !== pageColor) {
+      pageColor = nextPageColor;
+      const innerPageIds = ['page-1', 'page-2', 'page-3', 'page-4', 'page-5'];
+      innerPageIds.forEach((pid) => {
+        (albumData[pid] || []).forEach((it) => {
+          if (it.type !== 'text') return;
+          if (pageColor === 'black' && ['#2a2623', '#57534e', '#44403c', '#6e675e', '#78716c', '#1d1c1a'].includes(it.color)) {
+            it.color = '#f2ece2';
+          } else if (pageColor === 'white' && ['#f2ece2', '#fcfaf5', '#e9e3d8'].includes(it.color)) {
+            it.color = '#2a2623';
+          }
+        });
+        renderPageItems(pid);
+      });
+    }
 
     // 3. Cover title synced to cover-front primary text items
     // Note: blind engraving & film lettering stay editable/draggable/resizable on cover-front!
@@ -600,12 +620,12 @@
   document.getElementById('add-text-btn').addEventListener('click', () => {
     ensureValidActivePage();
     const newId = 'txt_' + Date.now();
-    const isEndpaper = activePageId === 'cover-back' || activePageId === 'endpaper-back';
+    const isDarkPage = activePageId === 'cover-back' || activePageId === 'endpaper-back' || pageColor === 'black';
     if (!albumData[activePageId]) albumData[activePageId] = [];
     albumData[activePageId].push({
       id: newId, type: 'text', x: 18, y: 42, w: 64, h: 14, rotate: 0, z: 20,
       text: 'Подвійний клік для тексту', fontFamily: 'font-serif-editorial', fontSize: 18,
-      color: isEndpaper ? '#e9e3d8' : '#2a2623', align: 'center', italic: false,
+      color: isDarkPage ? '#f2ece2' : '#2a2623', align: 'center', italic: false,
     });
     selectedItemId = newId;
     renderPageItems(activePageId);

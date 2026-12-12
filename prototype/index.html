@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -70,7 +70,7 @@
     </button>
 
     <div class="cinema-progress" aria-label="Етапи створення фотокниги">
-      <span class="frame-counter" id="frameCounter">01 / 07</span>
+      <span class="frame-counter" id="frameCounter">01 / 08</span>
       <div class="frame-dots" role="tablist">
         <button class="frame-dot is-active" data-step="0" aria-label="1. Вступ" type="button"></button>
         <button class="frame-dot" data-step="1" aria-label="2. Розмір книги" type="button"></button>
@@ -78,7 +78,8 @@
         <button class="frame-dot" data-step="3" aria-label="4. Оздоблення обкладинки" type="button"></button>
         <button class="frame-dot" data-step="4" aria-label="5. Прошарок сторінок" type="button"></button>
         <button class="frame-dot" data-step="5" aria-label="6. Калька" type="button"></button>
-        <button class="frame-dot" data-step="6" aria-label="7. Макет" type="button"></button>
+        <button class="frame-dot" data-step="6" aria-label="7. Колір сторінок" type="button"></button>
+        <button class="frame-dot" data-step="7" aria-label="8. Макет" type="button"></button>
       </div>
     </div>
   </header>
@@ -545,6 +546,73 @@
 
         <div class="frame-nav">
           <button class="btn-ghost" data-prev type="button">← Прошарок</button>
+          <button class="btn-primary" data-next type="button">
+            <span>Далі · Колір сторінок</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 07: КОЛІР СТОРІНОК (БІЛІ / ЧОРНІ) -->
+    <section class="frame frame-page-color" data-step="6" id="framePageColor" aria-label="Колір сторінок">
+      <div class="frame-inner centered wide">
+        <p class="eyebrow">КРОК 06 · КОЛІР СТОРІНОК</p>
+        <h2 class="frame-title">Оберіть фон сторінок</h2>
+        <p class="frame-lead">
+          Світла класика паперу або глибокий чорний фон у стилі фотогалереї
+        </p>
+
+        <div class="compare-grid" role="radiogroup" aria-label="Колір сторінок">
+          <!-- WHITE PAGES -->
+          <button class="compare-card page-color-btn is-selected" data-page-color="white" data-label="Білі стор." type="button">
+            <div class="page-color-preview preview-white" aria-hidden="true">
+              <div class="mini-spread">
+                <span class="mini-page">
+                  <span class="mini-photo"></span>
+                  <span class="mini-line"></span>
+                </span>
+                <span class="mini-page">
+                  <span class="mini-photo tall"></span>
+                </span>
+              </div>
+            </div>
+            <div class="compare-body">
+              <div class="compare-head">
+                <strong>БІЛІ СТОРІНКИ</strong>
+                <span class="compare-tag">Класика</span>
+              </div>
+              <p>Ніжний світлий фон — багато повітря, легкість та класична естетика.</p>
+            </div>
+          </button>
+
+          <!-- BLACK PAGES -->
+          <button class="compare-card page-color-btn" data-page-color="black" data-label="Чорні стор." type="button">
+            <div class="page-color-preview preview-black" aria-hidden="true">
+              <div class="mini-spread">
+                <span class="mini-page">
+                  <span class="mini-photo"></span>
+                  <span class="mini-line"></span>
+                </span>
+                <span class="mini-page">
+                  <span class="mini-photo tall"></span>
+                </span>
+              </div>
+            </div>
+            <div class="compare-body">
+              <div class="compare-head">
+                <strong>ЧОРНІ СТОРІНКИ</strong>
+                <span class="compare-tag">Галерея</span>
+              </div>
+              <p>Глибокий матовий чорний — акцент на кожному кадрі, фото буквально світяться.</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Калька</button>
           <button class="btn-primary" id="openBookBtn" type="button">
             <span>Перейти до макету</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -555,15 +623,15 @@
       </div>
     </section>
 
-    <!-- FRAME 07: МАКЕТ (3D-КНИГА ТА ВІЗУАЛЬНИЙ КОНСТРУКТОР) -->
-    <section class="frame frame-editor" data-step="6" id="frameEditor" aria-label="Макет фотокниги">
+    <!-- FRAME 08: МАКЕТ (3D-КНИГА ТА ВІЗУАЛЬНИЙ КОНСТРУКТОР) -->
+    <section class="frame frame-editor" data-step="7" id="frameEditor" aria-label="Макет фотокниги">
       <div class="book-app-shell">
         <!-- Toast notification -->
         <div id="toast-box" class="book-toast" aria-live="polite">Збережено</div>
 
         <!-- Top Editor Bar: Back | View/Edit Mode | Summary -->
         <div class="book-header-bar">
-          <button class="btn-ghost" data-prev type="button">← Калька</button>
+          <button class="btn-ghost" data-prev type="button">← Колір сторінок</button>
 
           <div class="mode-switcher" role="tablist" aria-label="Режим макету">
             <button id="mode-view-btn" class="mode-btn is-active" type="button">Перегляд 3D</button>
@@ -782,7 +850,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="book-engine.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

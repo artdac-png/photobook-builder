@@ -32,6 +32,7 @@
   const presetChips = document.querySelectorAll('.preset-chip');
   const pageTypeBtns = document.querySelectorAll('.page-type-btn');
   const vellumBtns = document.querySelectorAll('.vellum-btn');
+  const pageColorBtns = document.querySelectorAll('.page-color-btn');
 
   const swatchNameEl = document.getElementById('swatchName');
   const velourSwatchesWrap = document.getElementById('velourSwatchesWrap');
@@ -125,6 +126,8 @@
     pageType: 'SLIMBOOK',
     hasVellum: true,
     vellum: 'З калькою',
+    pageColor: 'white',
+    pageColorLabel: 'Білі стор.',
   };
 
   function syncPhysicalOverlays() {
@@ -200,7 +203,7 @@
     backFromPagesBtn.textContent = isVelour ? '← Оздоблення' : '← Покриття';
 
     const coverShort = isVelour ? `Велюр (${config.finishLabel})` : config.coverLabel;
-    editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum}`;
+    editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum} · ${config.pageColorLabel}`;
     syncPhysicalOverlays();
     sync3DBook();
   }
@@ -231,7 +234,7 @@
       playIntroAnimation();
     }
 
-    if (currentStep === 6) {
+    if (currentStep === totalSteps - 1) {
       sync3DBook();
     }
   }
@@ -271,7 +274,7 @@
   });
 
   brandReplayBtn.addEventListener('click', () => goToStep(0));
-  openBookBtn.addEventListener('click', () => goToStep(6));
+  openBookBtn.addEventListener('click', () => goToStep(totalSteps - 1));
 
   // Step 1: Book size (6 real THIS PRINT sizes)
   const sizeClasses = ['format-square', 'size-20x20', 'size-20x26', 'size-20x30', 'size-30x20', 'size-26x26', 'size-30x30'];
@@ -539,9 +542,20 @@
     });
   });
 
-  // Keyboard arrows step frames on Frames 01-06 (Frame 07 handles its own page turning)
+  // Step 6: Page color (White vs Black)
+  pageColorBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pageColorBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.pageColor = btn.dataset.pageColor;
+      config.pageColorLabel = btn.dataset.label;
+      updateSummary();
+    });
+  });
+
+  // Keyboard arrows step frames on Frames 01-07 (last frame handles its own 3D page turning)
   window.addEventListener('keydown', (e) => {
-    if (currentStep === 6) return;
+    if (currentStep === totalSteps - 1) return;
     const tag = document.activeElement && document.activeElement.tagName;
     const isEditing = tag === 'INPUT' || (document.activeElement && document.activeElement.isContentEditable);
     if (isEditing) return;
