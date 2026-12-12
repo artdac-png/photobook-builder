@@ -12,13 +12,14 @@
 
   const bookMirrors = Array.from(document.querySelectorAll('[data-book-mirror]'));
   const titleMirrors = Array.from(document.querySelectorAll('[data-title-mirror]'));
-  const finishTags = Array.from(document.querySelectorAll('[data-finish-tag]'));
   const photoCoverLabels = Array.from(document.querySelectorAll('[data-photocover-label]'));
+  const windowImgs = Array.from(document.querySelectorAll('[data-window-img]'));
 
   const formatBtns = document.querySelectorAll('.format-btn');
   const coverTypeBtns = document.querySelectorAll('.cover-type-btn');
   const swatchBtns = document.querySelectorAll('.swatch-btn');
   const finishBtns = document.querySelectorAll('.finish-btn');
+  const shieldDots = document.querySelectorAll('.shield-dot');
   const filmDots = document.querySelectorAll('.film-dot');
   const presetChips = document.querySelectorAll('.preset-chip');
   const pageTypeBtns = document.querySelectorAll('.page-type-btn');
@@ -27,9 +28,13 @@
   const swatchNameEl = document.getElementById('swatchName');
   const velourSwatchesWrap = document.getElementById('velourSwatchesWrap');
   const photoCoverNote = document.getElementById('photoCoverNote');
+  const finishMetaHint = document.getElementById('finishMetaHint');
   const coverTitleInput = document.getElementById('coverTitleInput');
   const customTextPanel = document.getElementById('customTextPanel');
+  const shieldColorPicker = document.getElementById('shieldColorPicker');
   const filmColorPicker = document.getElementById('filmColorPicker');
+  const photoWindowPanel = document.getElementById('photoWindowPanel');
+  const coverPhotoWindowInput = document.getElementById('coverPhotoWindowInput');
   const catalogPresetsPanel = document.getElementById('catalogPresetsPanel');
   const vellumPreview = document.getElementById('vellumPreview');
   const editorSummaryBadge = document.getElementById('editorSummaryBadge');
@@ -43,6 +48,7 @@
     swatchName: 'Молочний',
     finish: 'engraving',
     finishLabel: 'Гравіювання',
+    shieldColor: 'gold',
     filmColor: 'gold',
     customText: 'Наша історія',
     catalogPreset: 'Our Story',
@@ -206,13 +212,7 @@
     });
   });
 
-  // Step 3: Velour finish
-  const finishTagLabels = {
-    engraving: 'ГРАВІЮВАННЯ',
-    film: 'НАПИС ПЛІВКОЮ',
-    catalog: 'ТИСНЕННЯ',
-  };
-
+  // Step 3: Velour finish (Engraving, Shield, Photo Inset, Film, Catalog, Clean)
   finishBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       finishBtns.forEach((b) => b.classList.remove('is-selected'));
@@ -223,13 +223,15 @@
       config.finishLabel = btn.dataset.label;
 
       bookMirrors.forEach((book) => { book.dataset.finish = finish; });
-      finishTags.forEach((el) => {
-        el.textContent = finishTagLabels[finish] || '';
-      });
+      if (finishMetaHint && btn.dataset.hint) {
+        finishMetaHint.textContent = btn.dataset.hint;
+      }
 
-      const showCustomText = finish === 'engraving' || finish === 'film';
+      const showCustomText = finish === 'engraving' || finish === 'shield' || finish === 'film';
       customTextPanel.classList.toggle('is-hidden', !showCustomText);
+      shieldColorPicker.classList.toggle('is-hidden', finish !== 'shield');
       filmColorPicker.classList.toggle('is-hidden', finish !== 'film');
+      photoWindowPanel.classList.toggle('is-hidden', finish !== 'photo');
       catalogPresetsPanel.classList.toggle('is-hidden', finish !== 'catalog');
 
       syncBookText();
@@ -242,6 +244,16 @@
     syncBookText();
   });
 
+  shieldDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      shieldDots.forEach((d) => d.classList.remove('is-selected'));
+      dot.classList.add('is-selected');
+      config.shieldColor = dot.dataset.shield;
+      bookMirrors.forEach((book) => { book.dataset.shield = dot.dataset.shield; });
+      sync3DBook();
+    });
+  });
+
   filmDots.forEach((dot) => {
     dot.addEventListener('click', () => {
       filmDots.forEach((d) => d.classList.remove('is-selected'));
@@ -251,6 +263,21 @@
       sync3DBook();
     });
   });
+
+  if (coverPhotoWindowInput) {
+    coverPhotoWindowInput.addEventListener('change', () => {
+      const file = coverPhotoWindowInput.files && coverPhotoWindowInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        windowImgs.forEach((img) => {
+          img.src = ev.target.result;
+          if (img.parentElement) img.parentElement.classList.add('has-img');
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   presetChips.forEach((chip) => {
     chip.addEventListener('click', () => {

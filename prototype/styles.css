@@ -430,11 +430,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 276px;
-  padding: 14px 0 20px;
+  min-height: 278px;
+  padding: 14px 0 36px;
 }
 
-.book-stage.is-closeup { min-height: 292px; }
+.book-stage.is-closeup {
+  min-height: 300px;
+  padding: 16px 0 42px;
+}
 
 .photobook {
   --book-bg: #eae3d5;
@@ -476,11 +479,11 @@ body {
 .photobook.size-26x26 { width: 230px; height: 230px; }
 .photobook.size-30x30 { width: 256px; height: 256px; }
 
-.photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); }
-.photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); }
-.photobook[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-ink: rgba(250, 247, 240, 0.9); }
-.photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); }
-.photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); }
+.photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); --engrave-ink: #b6aa96; --engrave-hi: rgba(255, 255, 255, 0.55); }
+.photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); --engrave-ink: #9c8a72; --engrave-hi: rgba(255, 255, 255, 0.42); }
+.photobook[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #676e5c; --engrave-hi: rgba(255, 255, 255, 0.25); }
+.photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); --engrave-ink: #7d523d; --engrave-hi: rgba(255, 255, 255, 0.22); }
+.photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); --engrave-ink: #1e1d1c; --engrave-hi: rgba(255, 255, 255, 0.14); }
 
 .book-spine {
   position: absolute;
@@ -576,7 +579,9 @@ body {
 .photobook[data-cover-type="matte"] .book-emboss,
 .photobook[data-cover-type="gloss"] .book-emboss,
 .photobook[data-cover-type="matte"] .book-photo-window,
-.photobook[data-cover-type="gloss"] .book-photo-window {
+.photobook[data-cover-type="gloss"] .book-photo-window,
+.photobook[data-cover-type="matte"] .book-shield-plate,
+.photobook[data-cover-type="gloss"] .book-shield-plate {
   display: none !important;
 }
 
@@ -585,18 +590,195 @@ body {
   display: flex;
 }
 
-/* Film lettering colors */
-.photobook[data-finish="film"][data-film="gold"] .book-emboss { color: #c9a96e; }
-.photobook[data-finish="film"][data-film="silver"] .book-emboss { color: #d4d7dc; }
-.photobook[data-finish="film"][data-film="white"] .book-emboss { color: #fcfaf6; }
-.photobook[data-finish="film"][data-film="black"] .book-emboss { color: #1f1d1b; }
+/* ==========================================================================
+   AUTHENTIC VISUAL FINISHES ON VELOUR COVER
+   ========================================================================== */
 
-.photobook[data-finish="catalog"] .book-emboss-title {
-  font-style: normal;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 18px;
+/* 1. Blind Laser Engraving (Гравіювання - сліпе: 1 tone darker than velour) */
+.photobook[data-finish="engraving"] .book-emboss {
+  color: var(--engrave-ink);
 }
+.photobook[data-finish="engraving"] .book-emboss-title {
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 27px;
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 0 var(--engrave-hi);
+}
+
+/* 2. Catalog Blind Embossing (Тиснення з каталогу: deep soft deboss + cliché frame) */
+.photobook[data-finish="catalog"] .book-emboss {
+  color: var(--engrave-ink);
+  padding: 10px 14px;
+  border: 1px solid var(--engrave-ink);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    0 1px 0 var(--engrave-hi);
+}
+.photobook[data-finish="catalog"] .book-emboss-title {
+  font-family: var(--font-serif);
+  font-style: normal;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 16px;
+  text-shadow:
+    0 -1px 1px rgba(0, 0, 0, 0.3),
+    0 1px 0 var(--engrave-hi);
+}
+.photobook[data-finish="catalog"] .book-emboss-line {
+  display: none;
+}
+
+/* 3. Film Lettering (Напис плівкою: vivid glossy/metallic shimmer) */
+@keyframes foilShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.photobook[data-finish="film"] .book-emboss-title {
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 26px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.24));
+}
+
+.photobook[data-finish="film"][data-film="gold"] .book-emboss-title {
+  background: linear-gradient(110deg, #b88c3a 15%, #f5dfa2 45%, #c89d4c 65%, #f8e5b0 85%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilShimmer 4.5s linear infinite;
+}
+.photobook[data-finish="film"][data-film="gold"] .book-emboss-line { background: #dfc078; }
+
+.photobook[data-finish="film"][data-film="silver"] .book-emboss-title {
+  background: linear-gradient(110deg, #9ca2aa 15%, #ffffff 45%, #b8bec6 65%, #f7f9fb 85%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilShimmer 4.5s linear infinite;
+}
+.photobook[data-finish="film"][data-film="silver"] .book-emboss-line { background: #d4d8de; }
+
+.photobook[data-finish="film"][data-film="red"] .book-emboss { color: #c83737; }
+.photobook[data-finish="film"][data-film="blue"] .book-emboss { color: #5896cf; }
+.photobook[data-finish="film"][data-film="orange"] .book-emboss { color: #e07830; }
+
+/* 4. Metallic Shield Plate (Шильд: золото або срібло) */
+.book-shield-plate,
+.tp-cover-shield {
+  display: none;
+  position: relative;
+  z-index: 6;
+  min-width: 118px;
+  max-width: 74%;
+  padding: 12px 16px 10px;
+  border-radius: 2px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  color: #2b2419;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.photobook[data-shield="gold"] .book-shield-plate,
+.book-wrapper[data-shield="gold"] .tp-cover-shield {
+  background: linear-gradient(135deg, #e9cd83 0%, #c69a47 48%, #efd797 78%, #b68836 100%);
+  border: 1px solid rgba(138, 100, 34, 0.55);
+}
+
+.photobook[data-shield="silver"] .book-shield-plate,
+.book-wrapper[data-shield="silver"] .tp-cover-shield {
+  background: linear-gradient(135deg, #f3f5f8 0%, #c4c9d0 48%, #f8f9fb 78%, #adb3bc 100%);
+  border: 1px solid rgba(110, 116, 125, 0.5);
+  color: #22252a;
+}
+
+.shield-sprig { width: 44px; height: auto; opacity: 0.7; }
+.shield-title {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.shield-year {
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  opacity: 0.72;
+}
+
+.photobook[data-finish="shield"] .book-emboss { display: none; }
+.photobook[data-finish="shield"] .book-shield-plate { display: flex; }
+
+/* 5. Deep Recessed Photo Inset Window (Фотовставка) */
+.book-photo-window,
+.tp-cover-window {
+  display: none;
+  position: relative;
+  z-index: 6;
+  width: 54%;
+  aspect-ratio: 1 / 1.05;
+  background: linear-gradient(145deg, #d7cfc2, #b4aa9a);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.24);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.photo-window-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.book-photo-window.has-img .photo-window-img,
+.tp-cover-window.has-img .photo-window-img {
+  display: block;
+}
+
+.book-photo-window.has-img .photo-window-placeholder,
+.tp-cover-window.has-img .photo-window-placeholder {
+  display: none;
+}
+
+.photo-window-placeholder {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: rgba(42, 38, 35, 0.58);
+}
+
+.photobook[data-finish="photo"] .book-emboss { display: none; }
+.photobook[data-finish="photo"] .book-photo-window { display: flex; }
+.photobook[data-finish="clean"] .book-emboss { opacity: 0; }
+
+/* 3D Book Cover Overlays for Shield & Photo Window */
+.tp-cover-shield,
+.tp-cover-window {
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.book-wrapper[data-cover-type="velour"][data-finish="shield"] .tp-cover-shield { display: flex; }
+.book-wrapper[data-cover-type="velour"][data-finish="photo"] .tp-cover-window { display: flex; }
 
 .book-crease {
   position: absolute;
@@ -641,26 +823,7 @@ body {
   margin: 12px auto 0;
 }
 
-/* Cover finish modes (emboss / photo window / clean) */
-.book-photo-window {
-  display: none;
-  position: relative;
-  z-index: 2;
-  width: 56%;
-  aspect-ratio: 1 / 1.1;
-  border: 4px solid rgba(255, 255, 255, 0.65);
-  background: linear-gradient(145deg, #dcd5c9, #b9b0a1);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18);
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  color: rgba(42, 38, 35, 0.55);
-}
-
-.photobook[data-finish="photo"] .book-emboss { display: none; }
-.photobook[data-finish="photo"] .book-photo-window { display: flex; }
-.photobook[data-finish="clean"] .book-emboss { opacity: 0; }
+/* Cover finish modes handled above */
 
 .book-pages-edge {
   position: absolute;
@@ -858,17 +1021,27 @@ body {
   letter-spacing: 0.06em;
 }
 
-.film-dot {
-  width: 22px;
-  height: 22px;
+.finish-meta-hint {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-secondary);
+  margin: -6px 0 14px;
+}
+
+.film-dot,
+.shield-dot {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--dot);
-  border: 1px solid rgba(42, 38, 35, 0.22);
+  border: 1px solid rgba(42, 38, 35, 0.24);
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.film-dot.is-selected {
+.film-dot.is-selected,
+.shield-dot.is-selected {
   box-shadow: 0 0 0 2.5px var(--bg-paper), 0 0 0 4px var(--ink-primary);
 }
 
@@ -1313,6 +1486,10 @@ body {
   font-size: 11px;
   color: var(--ink-secondary);
   background: rgba(251, 249, 245, 0.78);
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
 }
 
 /* Constructor Toolbar */

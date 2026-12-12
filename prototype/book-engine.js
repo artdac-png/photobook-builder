@@ -144,10 +144,18 @@
      ======================================================================== */
   const RATIO_CLASSES = ['ratio-20x20', 'ratio-20x26', 'ratio-20x30', 'ratio-30x20', 'ratio-26x26', 'ratio-30x30'];
   const FILM_COLOR_MAP = {
-    gold: '#c9a96e',
-    silver: '#d4d7dc',
-    white: '#fcfaf6',
-    black: '#1f1d1b',
+    gold: '#dfc078',
+    silver: '#e2e5ea',
+    red: '#c83737',
+    blue: '#5896cf',
+    orange: '#e07830',
+  };
+  const ENGRAVE_TONE_MAP = {
+    milk: '#b6aa96',
+    sand: '#9c8a72',
+    sage: '#676e5c',
+    clay: '#7d523d',
+    graphite: '#1d1c1b',
   };
 
   function syncConfig(cfg) {
@@ -158,25 +166,39 @@
     bookWrapper.classList.remove(...RATIO_CLASSES);
     bookWrapper.classList.add(ratioKey);
 
-    // 2. Cover type, swatch, page thickness
+    // 2. Cover type, swatch, finish, shield, page thickness
     bookWrapper.dataset.coverType = cfg.coverType || 'velour';
     bookWrapper.dataset.swatch = cfg.swatch || 'milk';
+    bookWrapper.dataset.finish = cfg.finish || 'engraving';
+    bookWrapper.dataset.shield = cfg.shieldColor || 'gold';
     bookWrapper.dataset.pageType = cfg.pageType || 'SLIMBOOK';
 
-    // 3. Cover title synced to cover-front primary text item (if still exists)
+    // 3. Cover title synced to cover-front primary text items
     const coverItems = albumData['cover-front'] || [];
     const mainTitleItem = coverItems.find((it) => it.id === 'c1');
+    const yearItem = coverItems.find((it) => it.id === 'c2');
+    const hideCanvasTitle = cfg.coverType === 'velour' && (cfg.finish === 'clean' || cfg.finish === 'shield' || cfg.finish === 'photo');
+
     if (mainTitleItem) {
       const displayTitle = cfg.finish === 'catalog' ? cfg.catalogPreset : (cfg.customText || 'Наша історія');
-      mainTitleItem.text = cfg.finish === 'clean' && cfg.coverType === 'velour' ? '' : displayTitle;
-      const darkCover = cfg.coverType === 'velour' && (cfg.swatch === 'graphite' || cfg.swatch === 'clay' || cfg.swatch === 'sage');
+      mainTitleItem.text = hideCanvasTitle ? '' : displayTitle;
+
       if (cfg.coverType === 'velour' && cfg.finish === 'film' && cfg.filmColor) {
-        mainTitleItem.color = FILM_COLOR_MAP[cfg.filmColor] || '#c9a96e';
+        mainTitleItem.color = FILM_COLOR_MAP[cfg.filmColor] || '#dfc078';
+        mainTitleItem.fontFamily = 'font-script-hand';
+      } else if (cfg.coverType === 'velour' && (cfg.finish === 'engraving' || cfg.finish === 'catalog')) {
+        mainTitleItem.color = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8a72';
+        mainTitleItem.fontFamily = cfg.finish === 'engraving' ? 'font-script-hand' : 'font-serif-editorial';
       } else {
-        mainTitleItem.color = darkCover ? '#f5efe6' : '#2a2623';
+        mainTitleItem.color = '#2a2623';
+        mainTitleItem.fontFamily = 'font-serif-editorial';
       }
-      renderPageItems('cover-front');
     }
+    if (yearItem) {
+      yearItem.text = hideCanvasTitle ? '' : '2026';
+      yearItem.color = cfg.coverType === 'velour' ? (ENGRAVE_TONE_MAP[cfg.swatch] || '#6e675e') : '#6e675e';
+    }
+    renderPageItems('cover-front');
 
     // 4. Optional translucent Vellum leaf
     const nextVellum = cfg.hasVellum !== false;
