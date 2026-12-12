@@ -109,8 +109,70 @@
   let audioCtx = null;
   let hasVellum = true;
   let pageColor = 'white';
+  let currentPageCount = 20;
   let resetConfirmPending = false;
   let toastTimer = null;
+
+  function buildSpreadLeaves(pageCount) {
+    const count = Math.max(10, Math.min(140, Math.round(pageCount / 2) * 2));
+    currentPageCount = count;
+
+    // Remove existing spread leaves (keep cover and vellum)
+    bookWrapper.querySelectorAll('.leaf[data-leaf-role="spread"]').forEach((el) => el.remove());
+
+    const totalInnerLeaves = count / 2;
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < totalInnerLeaves; i++) {
+      const frontNum = i * 2 + 1;
+      const backNum = i * 2 + 2;
+      const isLast = i === totalInnerLeaves - 1;
+
+      const leaf = document.createElement('div');
+      leaf.className = 'leaf';
+      leaf.dataset.leafRole = 'spread';
+
+      const frontPageId = `page-${frontNum}`;
+      const backPageId = isLast ? 'endpaper-back' : `page-${backNum}`;
+      const backFaceClass = isLast ? 'face back tp-endpaper' : 'face back cotton-paper';
+      const backTitle = isLast ? 'Задній форзац' : `Сторінка ${backNum}`;
+      const backDecor = isLast ? '<div class="endpaper-border-decor"></div>' : '';
+
+      leaf.innerHTML = `
+        <div class="face front cotton-paper">
+          <div class="page-canvas" data-page-id="${frontPageId}" data-page-title="Сторінка ${frontNum}">
+            <div class="snap-guide-v"></div>
+            <div class="snap-guide-h"></div>
+          </div>
+          <div class="fold-shadow"></div>
+        </div>
+        <div class="${backFaceClass}">
+          ${backDecor}
+          <div class="page-canvas" data-page-id="${backPageId}" data-page-title="${backTitle}">
+            <div class="snap-guide-v"></div>
+            <div class="snap-guide-h"></div>
+          </div>
+          <div class="fold-shadow"></div>
+        </div>
+      `;
+
+      // Bind empty-page click listener on each new canvas
+      leaf.querySelectorAll('.page-canvas').forEach((canvasEl) => {
+        canvasEl.addEventListener('pointerdown', (e) => {
+          if (appMode !== 'edit') return;
+          if (e.target === canvasEl) {
+            setActivePage(canvasEl.dataset.pageId);
+            deselectAllItems();
+          }
+        });
+      });
+
+      frag.appendChild(leaf);
+    }
+
+    bookWrapper.appendChild(frag);
+    renderAllPages();
+  }
 
   function getActiveLeaves() {
     return Array.from(bookWrapper.querySelectorAll('.leaf')).filter((leaf) => !leaf.classList.contains('is-removed'));
@@ -234,14 +296,21 @@
     }
     renderPageItems('cover-front');
 
-    // 4. Optional translucent Vellum leaf
+    // 4. Dynamic page count (10–140 pages)
+    const nextCount = Math.max(10, Math.min(140, Math.round((cfg.pageCount || 20) / 2) * 2));
+    if (nextCount !== currentPageCount || bookWrapper.querySelectorAll('.leaf[data-leaf-role="spread"]').length !== nextCount / 2) {
+      buildSpreadLeaves(nextCount);
+    }
+
+    // 5. Optional translucent Vellum leaf
     const nextVellum = cfg.hasVellum !== false;
     if (nextVellum !== hasVellum) {
       hasVellum = nextVellum;
       vellumLeaf.classList.toggle('is-removed', !hasVellum);
-      const maxLeaves = getActiveLeaves().length;
-      if (currentLeaf > maxLeaves) currentLeaf = maxLeaves;
     }
+
+    const maxLeaves = getActiveLeaves().length;
+    if (currentLeaf > maxLeaves) currentLeaf = maxLeaves;
 
     syncAlbumLayout();
   }
@@ -271,28 +340,28 @@
   }
 
   function getVisiblePageIds() {
-    if (hasVellum) {
-      if (currentLeaf === 0) return ['cover-front'];
-      if (currentLeaf === 1) return ['cover-back', 'vellum-front'];
-      if (currentLeaf === 2) return ['page-1'];
-      if (currentLeaf === 3) return ['page-2', 'page-3'];
-      if (currentLeaf === 4) return ['page-4', 'page-5'];
-      return ['endpaper-back'];
-    } else {
-      if (currentLeaf === 0) return ['cover-front'];
-      if (currentLeaf === 1) return ['cover-back', 'page-1'];
-      if (currentLeaf === 2) return ['page-2', 'page-3'];
-      if (currentLeaf === 3) return ['page-4', 'page-5'];
-      return ['endpaper-back'];
+    const activeLeaves = getActiveLeaves();
+    const ids = [];
+    const leftLeaf = activeLeaves[currentLeaf - 1];
+    const rightLeaf = activeLeaves[currentLeaf];
+    if (leftLeaf) {
+      const c = leftLeaf.querySelector('.face.back .page-canvas');
+      if (c && c.dataset.pageId) ids.push(c.dataset.pageId);
     }
+    if (rightLeaf) {
+      const c = rightLeaf.querySelector('.face.front .page-canvas');
+      if (c && c.dataset.pageId) ids.push(c.dataset.pageId);
+    }
+    return ids.length ? ids : ['cover-front'];
   }
 
   function getStepTitle(leafIdx, total) {
-    if (leafIdx === 0) return `Обкладинка · 0 / ${total}`;
-    if (leafIdx === total) return `Задня обкладинка · ${total} / ${total}`;
+    if (leafIdx === 0) return `Обкладинка · ${currentPageCount} стор.`;
+    if (leafIdx === total) return `Задня обкладинка · ${currentPageCount} стор.`;
     if (hasVellum && leafIdx === 1) return `Калька · 1 / ${total}`;
     const spreadNum = hasVellum ? leafIdx - 1 : leafIdx;
-    return `Розворот ${spreadNum} · ${leafIdx} / ${total}`;
+    const totalSpreads = currentPageCount / 2;
+    return `Розворот ${spreadNum} з ${totalSpreads} · ${currentPageCount} стор.`;
   }
 
   function ensureValidActivePage() {
@@ -896,7 +965,9 @@
 
       const isTopLeft = idx === currentLeaf - 1;
       const isTopRight = idx === currentLeaf;
+      const isNear = Math.abs(idx - currentLeaf) <= 2;
       leaf.classList.toggle('is-buried', !isTopLeft && !isTopRight);
+      leaf.classList.toggle('is-far', !isNear);
 
       if (idx < currentLeaf) {
         leaf.classList.add('is-flipped');
@@ -1073,7 +1144,7 @@
     }
   });
 
-  renderAllPages();
+  buildSpreadLeaves(currentPageCount);
   syncAlbumLayout();
 
   window.ThisPrintBook = {

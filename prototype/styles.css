@@ -1338,6 +1338,121 @@ body {
 }
 
 /* ==========================================================================
+   FRAME 08: PAGE COUNT (10–140)
+   ========================================================================== */
+
+.page-count-stage {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.count-number-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.count-step-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(251, 249, 245, 0.85);
+  color: var(--ink-primary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.count-step-btn:hover {
+  background: var(--ink-primary);
+  color: var(--bg-paper);
+  border-color: var(--ink-primary);
+}
+
+.count-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 140px;
+}
+
+.count-readout strong {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 7vw, 4.2rem);
+  line-height: 1;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.count-readout span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+/* Tactile book side-profile thickness bar */
+.book-thickness-preview {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.thickness-cover {
+  width: 100%;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--ink-primary);
+  opacity: 0.78;
+}
+
+.thickness-pages {
+  width: 96%;
+  height: 14px;
+  background: repeating-linear-gradient(
+    180deg,
+    #fcfaf5 0 2px,
+    #dfd7c8 2px 3px
+  );
+  border-left: 1px solid rgba(42, 38, 35, 0.16);
+  border-right: 1px solid rgba(42, 38, 35, 0.16);
+  transition: height 0.35s var(--ease-cinema);
+}
+
+.count-slider-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-bound {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 22px;
+}
+
+.paper-range.wide-range {
+  flex: 1;
+  width: auto;
+}
+
+.leaf.is-far {
+  display: none !important;
+}
+
+/* ==========================================================================
    FRAME 07: PAGE COLOR PREVIEW (WHITE vs BLACK)
    ========================================================================== */
 

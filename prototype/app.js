@@ -33,6 +33,13 @@
   const pageTypeBtns = document.querySelectorAll('.page-type-btn');
   const vellumBtns = document.querySelectorAll('.vellum-btn');
   const pageColorBtns = document.querySelectorAll('.page-color-btn');
+  const pageCountSlider = document.getElementById('pageCountSlider');
+  const pageCountNumber = document.getElementById('pageCountNumber');
+  const pageCountSpreads = document.getElementById('pageCountSpreads');
+  const pageCountDecBtn = document.getElementById('pageCountDecBtn');
+  const pageCountIncBtn = document.getElementById('pageCountIncBtn');
+  const thicknessPagesBar = document.getElementById('thicknessPagesBar');
+  const countPresetBtns = document.querySelectorAll('.count-preset-btn');
 
   const swatchNameEl = document.getElementById('swatchName');
   const velourSwatchesWrap = document.getElementById('velourSwatchesWrap');
@@ -128,6 +135,7 @@
     vellum: 'З калькою',
     pageColor: 'white',
     pageColorLabel: 'Білі стор.',
+    pageCount: 20,
   };
 
   function syncPhysicalOverlays() {
@@ -203,7 +211,7 @@
     backFromPagesBtn.textContent = isVelour ? '← Оздоблення' : '← Покриття';
 
     const coverShort = isVelour ? `Велюр (${config.finishLabel})` : config.coverLabel;
-    editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum} · ${config.pageColorLabel}`;
+    editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum} · ${config.pageColorLabel} · ${config.pageCount} стор.`;
     syncPhysicalOverlays();
     sync3DBook();
   }
@@ -565,6 +573,42 @@
       config.pageColorLabel = btn.dataset.label;
       updateSummary();
     });
+  });
+
+  // Step 7: Page count (10–140, even steps of 2)
+  function setPageCount(val) {
+    let clamped = Math.max(10, Math.min(140, Math.round(Number(val) / 2) * 2));
+    if (Number.isNaN(clamped)) clamped = 20;
+    config.pageCount = clamped;
+
+    if (pageCountSlider) pageCountSlider.value = String(clamped);
+    if (pageCountNumber) pageCountNumber.textContent = String(clamped);
+    if (pageCountSpreads) {
+      const spreads = clamped / 2;
+      pageCountSpreads.textContent = `сторінок · ${spreads} розворотів`;
+    }
+    if (thicknessPagesBar) {
+      const factor = config.pageType === 'PREMIUM' ? 1.25 : 1;
+      const px = Math.round((8 + ((clamped - 10) / 130) * 44) * factor);
+      thicknessPagesBar.style.height = `${px}px`;
+    }
+    countPresetBtns.forEach((b) => {
+      b.classList.toggle('is-selected', Number(b.dataset.pages) === clamped);
+    });
+    updateSummary();
+  }
+
+  if (pageCountSlider) {
+    pageCountSlider.addEventListener('input', (e) => setPageCount(e.target.value));
+  }
+  if (pageCountDecBtn) {
+    pageCountDecBtn.addEventListener('click', () => setPageCount(config.pageCount - 2));
+  }
+  if (pageCountIncBtn) {
+    pageCountIncBtn.addEventListener('click', () => setPageCount(config.pageCount + 2));
+  }
+  countPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setPageCount(btn.dataset.pages));
   });
 
   // Keyboard arrows step frames on Frames 01-07 (last frame handles its own 3D page turning)

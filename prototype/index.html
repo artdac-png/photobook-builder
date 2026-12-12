@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -70,7 +70,7 @@
     </button>
 
     <div class="cinema-progress" aria-label="Етапи створення фотокниги">
-      <span class="frame-counter" id="frameCounter">01 / 08</span>
+      <span class="frame-counter" id="frameCounter">01 / 09</span>
       <div class="frame-dots" role="tablist">
         <button class="frame-dot is-active" data-step="0" aria-label="1. Вступ" type="button"></button>
         <button class="frame-dot" data-step="1" aria-label="2. Розмір книги" type="button"></button>
@@ -79,7 +79,8 @@
         <button class="frame-dot" data-step="4" aria-label="5. Прошарок сторінок" type="button"></button>
         <button class="frame-dot" data-step="5" aria-label="6. Калька" type="button"></button>
         <button class="frame-dot" data-step="6" aria-label="7. Колір сторінок" type="button"></button>
-        <button class="frame-dot" data-step="7" aria-label="8. Макет" type="button"></button>
+        <button class="frame-dot" data-step="7" aria-label="8. Кількість сторінок" type="button"></button>
+        <button class="frame-dot" data-step="8" aria-label="9. Макет" type="button"></button>
       </div>
     </div>
   </header>
@@ -608,6 +609,62 @@
 
         <div class="frame-nav">
           <button class="btn-ghost" data-prev type="button">← Калька</button>
+          <button class="btn-primary" data-next type="button">
+            <span>Далі · Кількість сторінок</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 08: КІЛЬКІСТЬ СТОРІНОК (10–140) -->
+    <section class="frame frame-page-count" data-step="7" id="framePageCount" aria-label="Кількість сторінок">
+      <div class="frame-inner centered">
+        <p class="eyebrow">КРОК 07 · ОБСЯГ КНИГИ</p>
+        <h2 class="frame-title">Скільки сторінок буде у книзі?</h2>
+        <p class="frame-lead">
+          Від 10 до 140 сторінок — обирайте обсяг під вашу історію
+        </p>
+
+        <!-- Tactile thickness & page count display -->
+        <div class="page-count-stage">
+          <div class="count-number-row">
+            <button class="count-step-btn" id="pageCountDecBtn" type="button" aria-label="Менше сторінок">−</button>
+            <div class="count-readout">
+              <strong id="pageCountNumber">20</strong>
+              <span id="pageCountSpreads">сторінок · 10 розворотів</span>
+            </div>
+            <button class="count-step-btn" id="pageCountIncBtn" type="button" aria-label="Більше сторінок">+</button>
+          </div>
+
+          <!-- Visual side-profile thickness bar of the book -->
+          <div class="book-thickness-preview" aria-hidden="true">
+            <div class="thickness-cover top"></div>
+            <div class="thickness-pages" id="thicknessPagesBar"></div>
+            <div class="thickness-cover bottom"></div>
+          </div>
+
+          <div class="count-slider-wrap">
+            <span class="slider-bound">10</span>
+            <input id="pageCountSlider" class="paper-range wide-range" type="range" min="10" max="140" step="2" value="20" aria-label="Кількість сторінок від 10 до 140" />
+            <span class="slider-bound">140</span>
+          </div>
+
+          <div class="mini-option-row count-presets">
+            <button class="mini-pill count-preset-btn" data-pages="10" type="button">10</button>
+            <button class="mini-pill count-preset-btn is-selected" data-pages="20" type="button">20</button>
+            <button class="mini-pill count-preset-btn" data-pages="40" type="button">40</button>
+            <button class="mini-pill count-preset-btn" data-pages="60" type="button">60</button>
+            <button class="mini-pill count-preset-btn" data-pages="80" type="button">80</button>
+            <button class="mini-pill count-preset-btn" data-pages="100" type="button">100</button>
+            <button class="mini-pill count-preset-btn" data-pages="140" type="button">140</button>
+          </div>
+        </div>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Колір сторінок</button>
           <button class="btn-primary" id="openBookBtn" type="button">
             <span>Перейти до макету</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -618,15 +675,15 @@
       </div>
     </section>
 
-    <!-- FRAME 08: МАКЕТ (3D-КНИГА ТА ВІЗУАЛЬНИЙ КОНСТРУКТОР) -->
-    <section class="frame frame-editor" data-step="7" id="frameEditor" aria-label="Макет фотокниги">
+    <!-- FRAME 09: МАКЕТ (3D-КНИГА ТА ВІЗУАЛЬНИЙ КОНСТРУКТОР) -->
+    <section class="frame frame-editor" data-step="8" id="frameEditor" aria-label="Макет фотокниги">
       <div class="book-app-shell">
         <!-- Toast notification -->
         <div id="toast-box" class="book-toast" aria-live="polite">Збережено</div>
 
         <!-- Top Editor Bar: Back | View/Edit Mode | Summary -->
         <div class="book-header-bar">
-          <button class="btn-ghost" data-prev type="button">← Колір сторінок</button>
+          <button class="btn-ghost" data-prev type="button">← Кількість сторінок</button>
 
           <div class="mode-switcher" role="tablist" aria-label="Режим макету">
             <button id="mode-view-btn" class="mode-btn is-active" type="button">Перегляд 3D</button>
@@ -846,7 +903,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="book-engine.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>
