@@ -94,8 +94,11 @@
 
   const arrowPrev = document.getElementById('arrow-prev');
   const arrowNext = document.getElementById('arrow-next');
+  const footerFirst = document.getElementById('footer-first-btn');
   const footerPrev = document.getElementById('footer-prev-btn');
   const footerNext = document.getElementById('footer-next-btn');
+  const footerLast = document.getElementById('footer-last-btn');
+  const progressTrack = document.getElementById('bookProgressTrack');
   const progressLabel = document.getElementById('progress-label');
   const progressBar = document.getElementById('progress-bar');
   const soundToggle = document.getElementById('sound-toggle');
@@ -987,6 +990,8 @@
     arrowNext.disabled = atEnd;
     footerPrev.disabled = atStart;
     footerNext.disabled = atEnd;
+    if (footerFirst) footerFirst.disabled = atStart;
+    if (footerLast) footerLast.disabled = atEnd;
 
     deselectAllItems();
     ensureValidActivePage();
@@ -1009,6 +1014,16 @@
   arrowNext.addEventListener('click', () => goToLeaf(currentLeaf + 1));
   footerPrev.addEventListener('click', () => goToLeaf(currentLeaf - 1));
   footerNext.addEventListener('click', () => goToLeaf(currentLeaf + 1));
+  if (footerFirst) footerFirst.addEventListener('click', () => goToLeaf(0));
+  if (footerLast) footerLast.addEventListener('click', () => goToLeaf(getActiveLeaves().length));
+  if (progressTrack) {
+    progressTrack.addEventListener('click', (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const total = getActiveLeaves().length;
+      goToLeaf(Math.round(ratio * total));
+    });
+  }
 
   // Real-time drag page turning
   const dragState = {

@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -885,13 +885,15 @@
         <!-- Bottom Book Navigation & Paper Sound -->
         <div class="book-footer-bar">
           <div class="book-nav-btns">
+            <button id="footer-first-btn" class="tb-btn tb-jump" title="На початок книги" aria-label="На початок книги" type="button">«</button>
             <button id="footer-prev-btn" class="tb-btn" type="button">← Назад</button>
             <button id="footer-next-btn" class="tb-btn" type="button">Далі →</button>
+            <button id="footer-last-btn" class="tb-btn tb-jump" title="В кінець книги" aria-label="В кінець книги" type="button">»</button>
           </div>
 
           <div class="book-progress-wrap">
-            <span id="progress-label" class="book-progress-label">Обкладинка · 0 / 5</span>
-            <div class="book-progress-track">
+            <span id="progress-label" class="book-progress-label">Обкладинка · 20 стор.</span>
+            <div class="book-progress-track" id="bookProgressTrack" title="Натисніть, щоб перейти до потрібного розвороту">
               <div id="progress-bar" class="book-progress-fill"></div>
             </div>
           </div>
@@ -903,7 +905,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="book-engine.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
