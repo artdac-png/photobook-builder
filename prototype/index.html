@@ -135,17 +135,21 @@
         <h2 class="frame-title">Оберіть формат вашої книги</h2>
 
         <div class="book-stage">
-          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-material="linen" data-finish="emboss">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold">
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover-face">
               <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
+              <div class="book-photocover-art" aria-hidden="true">
+                <span class="photocover-badge" data-photocover-label>МАТОВА ФОТООБКЛАДИНКА</span>
+                <span class="photocover-title" data-title-mirror>Наша історія</span>
+              </div>
               <div class="book-emboss" data-finish-display>
-                <span class="book-emboss-year">2026</span>
+                <span class="book-emboss-year" data-finish-tag>ГРАВІЮВАННЯ</span>
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
-              <div class="book-photo-window" aria-hidden="true"><span>ФОТО</span></div>
+              <div class="book-photo-window" aria-hidden="true"><span>ФОТОВСТАВКА</span></div>
             </div>
             <div class="book-pages-edge" aria-hidden="true"></div>
             <div class="book-ribbon" aria-hidden="true"></div>
@@ -192,47 +196,63 @@
     <section class="frame frame-cover" data-step="2" id="frameCover" aria-label="Покриття книги">
       <div class="frame-inner centered">
         <p class="eyebrow">КРОК 02 · ПОКРИТТЯ КНИГИ</p>
-        <h2 class="frame-title">Оберіть матеріал та відтінок</h2>
+        <h2 class="frame-title">Оберіть покриття обкладинки</h2>
 
         <div class="book-stage">
-          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-material="linen" data-finish="emboss">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold">
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover-face">
               <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
+
+              <!-- Photo cover preview (Matte / Glossy) -->
+              <div class="book-photocover-art" aria-hidden="true">
+                <span class="photocover-badge" data-photocover-label>МАТОВА ФОТООБКЛАДИНКА</span>
+                <span class="photocover-title" data-title-mirror>Наша історія</span>
+              </div>
+
+              <!-- Velour finishes -->
               <div class="book-emboss" data-finish-display>
-                <span class="book-emboss-year">2026</span>
+                <span class="book-emboss-year" data-finish-tag>ГРАВІЮВАННЯ</span>
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
-              <div class="book-photo-window" aria-hidden="true"><span>ФОТО</span></div>
+              <div class="book-photo-window" aria-hidden="true"><span>ФОТОВСТАВКА</span></div>
             </div>
             <div class="book-pages-edge" aria-hidden="true"></div>
             <div class="book-ribbon" aria-hidden="true"></div>
           </div>
         </div>
 
-        <!-- Material tabs -->
+        <!-- Cover type selector: Matte / Glossy / Velour -->
         <div class="segmented-tabs" role="radiogroup" aria-label="Тип покриття">
-          <button class="seg-tab material-btn is-selected" data-material="linen" data-label="Льон" type="button">Льон</button>
-          <button class="seg-tab material-btn" data-material="velour" data-label="Велюр" type="button">Велюр</button>
-          <button class="seg-tab material-btn" data-material="leather" data-label="Екошкіра" type="button">Екошкіра</button>
+          <button class="seg-tab cover-type-btn" data-cover-type="matte" data-label="Фотообкладинка · Мат" type="button">Мат</button>
+          <button class="seg-tab cover-type-btn" data-cover-type="gloss" data-label="Фотообкладинка · Глянець" type="button">Глянець</button>
+          <button class="seg-tab cover-type-btn is-selected" data-cover-type="velour" data-label="Велюр" type="button">Велюр</button>
         </div>
 
-        <p class="swatch-active-name" id="swatchName">Льон · Молочний</p>
+        <p class="swatch-active-name" id="swatchName">Велюр · Молочний</p>
 
-        <div class="swatch-row" role="radiogroup" aria-label="Колір обкладинки">
-          <button class="swatch-btn is-selected" data-swatch="milk" data-name="Молочний" style="--swatch: #EAE3D5" aria-label="Молочний" type="button"></button>
-          <button class="swatch-btn" data-swatch="sand" data-name="Теплий пісок" style="--swatch: #D8CBB8" aria-label="Теплий пісок" type="button"></button>
-          <button class="swatch-btn" data-swatch="sage" data-name="Оливковий шалфей" style="--swatch: #9BA18F" aria-label="Оливковий шалфей" type="button"></button>
-          <button class="swatch-btn" data-swatch="clay" data-name="Теракота" style="--swatch: #B98B73" aria-label="Теракота" type="button"></button>
-          <button class="swatch-btn" data-swatch="graphite" data-name="Графіт" style="--swatch: #3C3A38" aria-label="Графіт" type="button"></button>
+        <!-- Velour color swatches (visible when Velour is active) -->
+        <div class="velour-swatches-wrap" id="velourSwatchesWrap">
+          <div class="swatch-row" role="radiogroup" aria-label="Колір велюру">
+            <button class="swatch-btn is-selected" data-swatch="milk" data-name="Молочний" style="--swatch: #EAE3D5" aria-label="Молочний" type="button"></button>
+            <button class="swatch-btn" data-swatch="sand" data-name="Теплий пісок" style="--swatch: #D8CBB8" aria-label="Теплий пісок" type="button"></button>
+            <button class="swatch-btn" data-swatch="sage" data-name="Оливковий шалфей" style="--swatch: #9BA18F" aria-label="Оливковий шалфей" type="button"></button>
+            <button class="swatch-btn" data-swatch="clay" data-name="Теракота" style="--swatch: #B98B73" aria-label="Теракота" type="button"></button>
+            <button class="swatch-btn" data-swatch="graphite" data-name="Графіт" style="--swatch: #3C3A38" aria-label="Графіт" type="button"></button>
+          </div>
         </div>
+
+        <!-- Subtle note for Matte / Glossy -->
+        <p class="cover-type-note is-hidden" id="photoCoverNote">
+          Ваше фото та напис друкуються безпосередньо на обкладинці — налаштуєте в макеті
+        </p>
 
         <div class="frame-nav">
           <button class="btn-ghost" data-prev type="button">← Розмір</button>
-          <button class="btn-primary" data-next type="button">
-            <span>Далі · Оздоблення</span>
+          <button class="btn-primary" id="afterCoverNextBtn" type="button">
+            <span id="afterCoverNextText">Далі · Оздоблення</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -241,46 +261,72 @@
       </div>
     </section>
 
-    <!-- FRAME 04: ОЗДОБЛЕННЯ ОБКЛАДИНКИ -->
-    <section class="frame frame-finish" data-step="3" id="frameFinish" aria-label="Оздоблення обкладинки">
+    <!-- FRAME 04: ОЗДОБЛЕННЯ ОБКЛАДИНКИ (ТІЛЬКИ ДЛЯ ВЕЛЮРУ) -->
+    <section class="frame frame-finish" data-step="3" id="frameFinish" aria-label="Оздоблення велюрової обкладинки">
       <div class="frame-inner centered">
-        <p class="eyebrow">КРОК 03 · ОЗДОБЛЕННЯ ОБКЛАДИНКИ</p>
-        <h2 class="frame-title">Як оформимо обкладинку?</h2>
+        <p class="eyebrow">КРОК 03 · ОЗДОБЛЕННЯ ВЕЛЮРУ</p>
+        <h2 class="frame-title">Як оздобимо обкладинку?</h2>
 
         <div class="book-stage is-closeup">
-          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-material="linen" data-finish="emboss">
+          <div class="photobook format-square" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold">
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover-face">
               <div class="cover-texture" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
+              <div class="book-photocover-art" aria-hidden="true">
+                <span class="photocover-badge" data-photocover-label>МАТОВА ФОТООБКЛАДИНКА</span>
+                <span class="photocover-title" data-title-mirror>Наша історія</span>
+              </div>
               <div class="book-emboss" data-finish-display>
-                <span class="book-emboss-year">2026</span>
+                <span class="book-emboss-year" data-finish-tag>ГРАВІЮВАННЯ</span>
                 <span class="book-emboss-title" data-title-mirror>Наша історія</span>
                 <span class="book-emboss-line"></span>
               </div>
-              <div class="book-photo-window" aria-hidden="true"><span>ФОТО</span></div>
+              <div class="book-photo-window" aria-hidden="true"><span>ФОТОВСТАВКА</span></div>
             </div>
             <div class="book-pages-edge" aria-hidden="true"></div>
             <div class="book-ribbon" aria-hidden="true"></div>
           </div>
         </div>
 
-        <div class="segmented-tabs" role="radiogroup" aria-label="Оздоблення обкладинки">
-          <button class="seg-tab finish-btn is-selected" data-finish="emboss" type="button">Тиснення</button>
-          <button class="seg-tab finish-btn" data-finish="photo" type="button">Фотовставка</button>
-          <button class="seg-tab finish-btn" data-finish="clean" type="button">Мінімалізм (без)</button>
+        <!-- 4 Real Velour Finishes + Clean -->
+        <div class="finish-grid" role="radiogroup" aria-label="Варіанти оздоблення велюру">
+          <button class="finish-chip finish-btn" data-finish="photo" data-label="Фотовставка" type="button">Фотовставка</button>
+          <button class="finish-chip finish-btn" data-finish="catalog" data-label="Тиснення з каталогу" type="button">Тиснення з каталогу</button>
+          <button class="finish-chip finish-btn is-selected" data-finish="engraving" data-label="Гравіювання" type="button">Гравіювання</button>
+          <button class="finish-chip finish-btn" data-finish="film" data-label="Напис плівкою" type="button">Напис плівкою</button>
+          <button class="finish-chip finish-btn" data-finish="clean" data-label="Без оздоблення" type="button">Без оздоблення</button>
         </div>
 
-        <div class="title-input-wrap" id="titleInputWrap">
+        <!-- Sub-panel A: Custom text input (for Engraving & Film) -->
+        <div class="finish-subpanel" id="customTextPanel">
           <input
             id="coverTitleInput"
             class="paper-input-minimal"
             type="text"
-            maxlength="28"
+            maxlength="32"
             value="Наша історія"
-            placeholder="Введіть напис для тиснення..."
-            aria-label="Напис на обкладинці"
+            placeholder="Будь-який ваш напис..."
+            aria-label="Ваш напис на обкладинці"
           />
+          <!-- Film color mini-picker (only when Напис плівкою is active) -->
+          <div class="film-colors is-hidden" id="filmColorPicker">
+            <span class="film-label">Колір плівки:</span>
+            <button class="film-dot is-selected" data-film="gold" style="--dot: #C9A96E" title="Золото" type="button"></button>
+            <button class="film-dot" data-film="silver" style="--dot: #C5C7CA" title="Срібло" type="button"></button>
+            <button class="film-dot" data-film="white" style="--dot: #FAF8F4" title="Білий" type="button"></button>
+            <button class="film-dot" data-film="black" style="--dot: #262321" title="Чорний" type="button"></button>
+          </div>
+        </div>
+
+        <!-- Sub-panel B: Catalog embossing presets (for Тиснення з каталогу) -->
+        <div class="finish-subpanel is-hidden" id="catalogPresetsPanel">
+          <div class="catalog-presets">
+            <button class="preset-chip is-selected" data-preset="Our Story" type="button">Our Story</button>
+            <button class="preset-chip" data-preset="Любов" type="button">Любов</button>
+            <button class="preset-chip" data-preset="Спогади" type="button">Спогади</button>
+            <button class="preset-chip" data-preset="Family" type="button">Family</button>
+          </div>
         </div>
 
         <div class="frame-nav">
@@ -350,7 +396,7 @@
         </div>
 
         <div class="frame-nav">
-          <button class="btn-ghost" data-prev type="button">← Оздоблення</button>
+          <button class="btn-ghost" id="backFromPagesBtn" type="button">← Оздоблення</button>
           <button class="btn-primary" data-next type="button">
             <span>Далі · Калька</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">

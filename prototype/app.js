@@ -7,20 +7,31 @@
   const brandReplayBtn = document.getElementById('brandReplayBtn');
   const replayIntroBtn = document.getElementById('replayIntroBtn');
   const openBookBtn = document.getElementById('openBookBtn');
+  const afterCoverNextBtn = document.getElementById('afterCoverNextBtn');
+  const afterCoverNextText = document.getElementById('afterCoverNextText');
+  const backFromPagesBtn = document.getElementById('backFromPagesBtn');
 
   const bookMirrors = Array.from(document.querySelectorAll('[data-book-mirror]'));
   const titleMirrors = Array.from(document.querySelectorAll('[data-title-mirror]'));
+  const finishTags = Array.from(document.querySelectorAll('[data-finish-tag]'));
+  const photoCoverLabels = Array.from(document.querySelectorAll('[data-photocover-label]'));
 
   const formatBtns = document.querySelectorAll('.format-btn');
-  const materialBtns = document.querySelectorAll('.material-btn');
+  const coverTypeBtns = document.querySelectorAll('.cover-type-btn');
   const swatchBtns = document.querySelectorAll('.swatch-btn');
   const finishBtns = document.querySelectorAll('.finish-btn');
+  const filmDots = document.querySelectorAll('.film-dot');
+  const presetChips = document.querySelectorAll('.preset-chip');
   const pageTypeBtns = document.querySelectorAll('.page-type-btn');
   const vellumBtns = document.querySelectorAll('.vellum-btn');
 
   const swatchNameEl = document.getElementById('swatchName');
+  const velourSwatchesWrap = document.getElementById('velourSwatchesWrap');
+  const photoCoverNote = document.getElementById('photoCoverNote');
   const coverTitleInput = document.getElementById('coverTitleInput');
-  const titleInputWrap = document.getElementById('titleInputWrap');
+  const customTextPanel = document.getElementById('customTextPanel');
+  const filmColorPicker = document.getElementById('filmColorPicker');
+  const catalogPresetsPanel = document.getElementById('catalogPresetsPanel');
   const vellumPreview = document.getElementById('vellumPreview');
   const editorSummaryBadge = document.getElementById('editorSummaryBadge');
 
@@ -34,8 +45,13 @@
 
   const config = {
     size: '20 × 20 см',
-    material: 'Льон',
+    coverType: 'velour',
+    coverLabel: 'Велюр',
     swatchName: 'Молочний',
+    finish: 'engraving',
+    finishLabel: 'Гравіювання',
+    customText: 'Наша історія',
+    catalogPreset: 'Our Story',
     pageType: 'SLIMBOOK',
     vellum: 'З калькою',
   };
@@ -43,9 +59,26 @@
   let currentStep = 0;
   const totalSteps = frames.length;
 
+  function syncBookText() {
+    const text = config.finish === 'catalog' ? config.catalogPreset : (config.customText || 'Наша історія');
+    titleMirrors.forEach((el) => { el.textContent = text; });
+  }
+
   function updateSummary() {
-    swatchNameEl.textContent = `${config.material} · ${config.swatchName}`;
-    editorSummaryBadge.textContent = `${config.size} · ${config.pageType} · ${config.vellum}`;
+    const isVelour = config.coverType === 'velour';
+
+    swatchNameEl.textContent = isVelour
+      ? `Велюр · ${config.swatchName}`
+      : config.coverLabel;
+
+    velourSwatchesWrap.classList.toggle('is-hidden', !isVelour);
+    photoCoverNote.classList.toggle('is-hidden', isVelour);
+
+    afterCoverNextText.textContent = isVelour ? 'Далі · Оздоблення' : 'Далі · Прошарок';
+    backFromPagesBtn.textContent = isVelour ? '← Оздоблення' : '← Покриття';
+
+    const coverShort = isVelour ? `Велюр (${config.finishLabel})` : config.coverLabel;
+    editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum}`;
   }
 
   function playIntroAnimation() {
@@ -78,6 +111,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     playIntroAnimation();
     updateSummary();
+    syncBookText();
     setTimeout(() => topBar.classList.add('is-visible'), 1500);
   });
 
@@ -89,8 +123,24 @@
     btn.addEventListener('click', () => goToStep(currentStep - 1));
   });
 
+  // Conditional navigation: skip Velour Finish (step 3) if Matte or Glossy photo cover
+  afterCoverNextBtn.addEventListener('click', () => {
+    goToStep(config.coverType === 'velour' ? 3 : 4);
+  });
+
+  backFromPagesBtn.addEventListener('click', () => {
+    goToStep(config.coverType === 'velour' ? 3 : 2);
+  });
+
   dots.forEach((dot) => {
-    dot.addEventListener('click', () => goToStep(Number(dot.dataset.step)));
+    dot.addEventListener('click', () => {
+      const target = Number(dot.dataset.step);
+      if (target === 3 && config.coverType !== 'velour') {
+        goToStep(4);
+        return;
+      }
+      goToStep(target);
+    });
   });
 
   brandReplayBtn.addEventListener('click', () => goToStep(0));
@@ -114,20 +164,26 @@
     });
   });
 
-  // Step 2: Cover material & swatch
-  materialBtns.forEach((btn) => {
+  // Step 2: Cover type (Matte / Glossy / Velour)
+  coverTypeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      materialBtns.forEach((b) => b.classList.remove('is-selected'));
+      coverTypeBtns.forEach((b) => b.classList.remove('is-selected'));
       btn.classList.add('is-selected');
 
-      const mat = btn.dataset.material;
-      bookMirrors.forEach((book) => { book.dataset.material = mat; });
+      const type = btn.dataset.coverType;
+      config.coverType = type;
+      config.coverLabel = btn.dataset.label;
 
-      config.material = btn.dataset.label;
+      bookMirrors.forEach((book) => { book.dataset.coverType = type; });
+      photoCoverLabels.forEach((el) => {
+        el.textContent = type === 'gloss' ? 'ГЛЯНЦЕВА ФОТООБКЛАДИНКА' : 'МАТОВА ФОТООБКЛАДИНКА';
+      });
+
       updateSummary();
     });
   });
 
+  // Velour swatch
   swatchBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       swatchBtns.forEach((b) => b.classList.remove('is-selected'));
@@ -142,21 +198,57 @@
     });
   });
 
-  // Step 3: Cover finish (emboss / photo / clean)
+  // Step 3: Velour finish (4 real options + clean)
+  const finishTagLabels = {
+    engraving: 'ГРАВІЮВАННЯ',
+    film: 'НАПИС ПЛІВКОЮ',
+    catalog: 'ТИСНЕННЯ',
+  };
+
   finishBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       finishBtns.forEach((b) => b.classList.remove('is-selected'));
       btn.classList.add('is-selected');
 
       const finish = btn.dataset.finish;
+      config.finish = finish;
+      config.finishLabel = btn.dataset.label;
+
       bookMirrors.forEach((book) => { book.dataset.finish = finish; });
-      titleInputWrap.classList.toggle('is-hidden', finish !== 'emboss');
+      finishTags.forEach((el) => {
+        el.textContent = finishTagLabels[finish] || '';
+      });
+
+      const showCustomText = finish === 'engraving' || finish === 'film';
+      customTextPanel.classList.toggle('is-hidden', !showCustomText);
+      filmColorPicker.classList.toggle('is-hidden', finish !== 'film');
+      catalogPresetsPanel.classList.toggle('is-hidden', finish !== 'catalog');
+
+      syncBookText();
+      updateSummary();
     });
   });
 
   coverTitleInput.addEventListener('input', (e) => {
-    const val = e.target.value.trim() || 'Наша історія';
-    titleMirrors.forEach((el) => { el.textContent = val; });
+    config.customText = e.target.value.trim() || 'Наша історія';
+    syncBookText();
+  });
+
+  filmDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      filmDots.forEach((d) => d.classList.remove('is-selected'));
+      dot.classList.add('is-selected');
+      bookMirrors.forEach((book) => { book.dataset.film = dot.dataset.film; });
+    });
+  });
+
+  presetChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      presetChips.forEach((c) => c.classList.remove('is-selected'));
+      chip.classList.add('is-selected');
+      config.catalogPreset = chip.dataset.preset;
+      syncBookText();
+    });
   });
 
   // Step 4: Page core (SLIMBOOK vs PREMIUM)
@@ -232,7 +324,13 @@
     const tag = document.activeElement && document.activeElement.tagName;
     const isEditing = tag === 'INPUT' || (document.activeElement && document.activeElement.isContentEditable);
     if (isEditing) return;
-    if (e.key === 'ArrowRight') goToStep(currentStep + 1);
-    if (e.key === 'ArrowLeft') goToStep(currentStep - 1);
+    if (e.key === 'ArrowRight') {
+      if (currentStep === 2 && config.coverType !== 'velour') goToStep(4);
+      else goToStep(currentStep + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      if (currentStep === 4 && config.coverType !== 'velour') goToStep(2);
+      else goToStep(currentStep - 1);
+    }
   });
 })();

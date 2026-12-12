@@ -499,33 +499,99 @@ body {
   padding: 24px 20px 24px 34px;
 }
 
-/* Cover material textures */
+/* Cover material textures: Velour, Matte Photo Cover, Glossy Photo Cover */
 .cover-texture {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.45s ease, background 0.45s ease;
 }
 
-.photobook[data-material="linen"] .cover-texture {
-  opacity: 0.24;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 3px);
+.photobook[data-cover-type="velour"] .cover-texture {
+  opacity: 0.44;
+  background:
+    radial-gradient(circle at 26% 22%, rgba(255, 255, 255, 0.34), transparent 60%),
+    linear-gradient(135deg, rgba(0, 0, 0, 0.08), transparent 50%, rgba(255, 255, 255, 0.14));
 }
 
-.photobook[data-material="velour"] .cover-texture {
-  opacity: 0.42;
-  background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.34), transparent 60%),
-              linear-gradient(135deg, rgba(0, 0, 0, 0.08), transparent 50%, rgba(255, 255, 255, 0.12));
+.photobook[data-cover-type="matte"] {
+  --book-bg: #cfc7ba;
+  --book-spine: #bfb6a7;
 }
 
-.photobook[data-material="leather"] .cover-texture {
-  opacity: 0.22;
-  background-image:
-    radial-gradient(rgba(0, 0, 0, 0.16) 0.7px, transparent 0.7px),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, transparent 48%, rgba(0, 0, 0, 0.12) 100%);
-  background-size: 6px 6px, 100% 100%;
+.photobook[data-cover-type="matte"] .cover-texture {
+  opacity: 0.25;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.08));
+}
+
+.photobook[data-cover-type="gloss"] {
+  --book-bg: #cbc2b4;
+  --book-spine: #b9af9f;
+}
+
+.photobook[data-cover-type="gloss"] .cover-texture {
+  opacity: 0.65;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.48) 38%,
+    rgba(255, 255, 255, 0.1) 46%,
+    transparent 62%
+  );
+}
+
+.book-photocover-art {
+  display: none;
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  height: 74%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.26), rgba(42, 38, 35, 0.16));
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  text-align: center;
+  color: rgba(42, 38, 35, 0.78);
+}
+
+.photocover-badge {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  opacity: 0.72;
+}
+
+.photocover-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+}
+
+.photobook[data-cover-type="matte"] .book-emboss,
+.photobook[data-cover-type="gloss"] .book-emboss,
+.photobook[data-cover-type="matte"] .book-photo-window,
+.photobook[data-cover-type="gloss"] .book-photo-window {
+  display: none !important;
+}
+
+.photobook[data-cover-type="matte"] .book-photocover-art,
+.photobook[data-cover-type="gloss"] .book-photocover-art {
+  display: flex;
+}
+
+/* Film lettering colors */
+.photobook[data-finish="film"][data-film="gold"] .book-emboss { color: #c9a96e; }
+.photobook[data-finish="film"][data-film="silver"] .book-emboss { color: #d4d7dc; }
+.photobook[data-finish="film"][data-film="white"] .book-emboss { color: #fcfaf6; }
+.photobook[data-finish="film"][data-film="black"] .book-emboss { color: #1f1d1b; }
+
+.photobook[data-finish="catalog"] .book-emboss-title {
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 18px;
 }
 
 .book-crease {
@@ -710,19 +776,109 @@ body {
   box-shadow: 0 0 0 3.5px var(--bg-paper), 0 0 0 5px var(--ink-primary);
 }
 
-.title-input-wrap {
-  width: 100%;
-  max-width: 340px;
-  margin: 4px 0 26px;
-  transition: opacity 0.3s ease, max-height 0.35s ease;
+.velour-swatches-wrap.is-hidden,
+.cover-type-note.is-hidden,
+.finish-subpanel.is-hidden,
+.film-colors.is-hidden {
+  display: none;
 }
 
-.title-input-wrap.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  max-height: 0;
-  margin: 0 0 12px;
-  overflow: hidden;
+.cover-type-note {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-secondary);
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.finish-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  max-width: 560px;
+}
+
+.finish-chip {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(251, 249, 245, 0.76);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.finish-chip:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+.finish-chip.is-selected {
+  border-color: var(--ink-primary);
+  background: var(--ink-primary);
+  color: var(--bg-paper);
+}
+
+.finish-subpanel {
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.film-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.film-label {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+.film-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dot);
+  border: 1px solid rgba(42, 38, 35, 0.22);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.film-dot.is-selected {
+  box-shadow: 0 0 0 2.5px var(--bg-paper), 0 0 0 4px var(--ink-primary);
+}
+
+.catalog-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preset-chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.preset-chip.is-selected {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+  background: rgba(251, 249, 245, 0.9);
 }
 
 .paper-input-minimal {
