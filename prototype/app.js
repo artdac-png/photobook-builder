@@ -3,10 +3,8 @@
   const dots = Array.from(document.querySelectorAll('.frame-dot'));
   const frameCounter = document.getElementById('frameCounter');
   const topBar = document.getElementById('topBar');
-  const protoDock = document.getElementById('protoDock');
 
   const brandReplayBtn = document.getElementById('brandReplayBtn');
-  const replayIntroBtn = document.getElementById('replayIntroBtn');
   const openBookBtn = document.getElementById('openBookBtn');
   const afterCoverNextBtn = document.getElementById('afterCoverNextBtn');
   const afterCoverNextText = document.getElementById('afterCoverNextText');
@@ -35,10 +33,6 @@
   const catalogPresetsPanel = document.getElementById('catalogPresetsPanel');
   const vellumPreview = document.getElementById('vellumPreview');
   const editorSummaryBadge = document.getElementById('editorSummaryBadge');
-
-  const fontBtns = document.querySelectorAll('.proto-btn[data-font]');
-  const btnStyleBtns = document.querySelectorAll('.proto-btn[data-btn-style]');
-  const heroStartBtn = document.getElementById('heroStartBtn');
 
   const config = {
     sizeKey: 'size-20x20',
@@ -112,11 +106,6 @@
 
     frameCounter.textContent = `0${currentStep + 1} / 0${totalSteps}`;
 
-    // Hide prototype dock on Frame 07 (3D book has its own bottom bar)
-    if (protoDock) {
-      protoDock.classList.toggle('is-hidden', currentStep === 6);
-    }
-
     if (currentStep === 0) {
       playIntroAnimation();
     }
@@ -161,7 +150,6 @@
   });
 
   brandReplayBtn.addEventListener('click', () => goToStep(0));
-  replayIntroBtn.addEventListener('click', () => goToStep(0));
   openBookBtn.addEventListener('click', () => goToStep(6));
 
   // Step 1: Book size (6 real THIS PRINT sizes)
@@ -294,27 +282,6 @@
       config.hasVellum = hasVellum;
       config.vellum = hasVellum ? 'З калькою' : 'Без кальки';
       updateSummary();
-    });
-  });
-
-  // Prototype controls
-  fontBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      fontBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      document.body.classList.remove('font-marck', 'font-caveat', 'font-bad');
-      document.body.classList.add(btn.dataset.font);
-      if (currentStep === 0) playIntroAnimation();
-    });
-  });
-
-  btnStyleBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      btnStyleBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      heroStartBtn.classList.remove('style-viewfinder', 'style-hairline', 'style-chamfer');
-      heroStartBtn.classList.add(btn.dataset.btnStyle);
-      if (currentStep !== 0) goToStep(0);
     });
   });
 
