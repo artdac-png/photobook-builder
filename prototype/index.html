@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -156,26 +156,47 @@
           </div>
         </div>
 
-        <div class="choice-pills format-options" role="radiogroup" aria-label="Розмір фотокниги">
-          <button class="choice-pill format-btn is-selected" data-format="square" data-short="20 × 20 см" type="button">
-            <span class="format-icon icon-square"></span>
+        <div class="choice-pills format-options size-grid" role="radiogroup" aria-label="Розмір фотокниги">
+          <button class="choice-pill format-btn is-selected" data-format="size-20x20" data-short="20 × 20 см" type="button">
+            <span class="format-icon icon-sq-sm"></span>
             <span class="choice-text">
-              <strong>Квадрат</strong>
-              <small>20 × 20 см</small>
+              <strong>20 × 20</strong>
+              <small>Квадрат</small>
             </span>
           </button>
-          <button class="choice-pill format-btn" data-format="landscape" data-short="25 × 20 см" type="button">
-            <span class="format-icon icon-landscape"></span>
+          <button class="choice-pill format-btn" data-format="size-20x26" data-short="20 × 26 см" type="button">
+            <span class="format-icon icon-pt-md"></span>
             <span class="choice-text">
-              <strong>Альбомний</strong>
-              <small>25 × 20 см</small>
+              <strong>20 × 26</strong>
+              <small>Портретний</small>
             </span>
           </button>
-          <button class="choice-pill format-btn" data-format="portrait" data-short="20 × 25 см" type="button">
-            <span class="format-icon icon-portrait"></span>
+          <button class="choice-pill format-btn" data-format="size-20x30" data-short="20 × 30 см" type="button">
+            <span class="format-icon icon-pt-lg"></span>
             <span class="choice-text">
-              <strong>Портретний</strong>
-              <small>20 × 25 см</small>
+              <strong>20 × 30</strong>
+              <small>Портретний</small>
+            </span>
+          </button>
+          <button class="choice-pill format-btn" data-format="size-30x20" data-short="30 × 20 см" type="button">
+            <span class="format-icon icon-ls-lg"></span>
+            <span class="choice-text">
+              <strong>30 × 20</strong>
+              <small>Альбомний</small>
+            </span>
+          </button>
+          <button class="choice-pill format-btn" data-format="size-26x26" data-short="26 × 26 см" type="button">
+            <span class="format-icon icon-sq-md"></span>
+            <span class="choice-text">
+              <strong>26 × 26</strong>
+              <small>Квадрат</small>
+            </span>
+          </button>
+          <button class="choice-pill format-btn" data-format="size-30x30" data-short="30 × 30 см" type="button">
+            <span class="format-icon icon-sq-lg"></span>
+            <span class="choice-text">
+              <strong>30 × 30</strong>
+              <small>Квадрат</small>
             </span>
           </button>
         </div>
@@ -518,6 +539,6 @@
     <button class="proto-btn proto-replay" id="replayIntroBtn" type="button">↻</button>
   </aside>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

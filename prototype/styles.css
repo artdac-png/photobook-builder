@@ -468,9 +468,13 @@ body {
   transform: rotateY(-4deg) rotateX(2deg) translateY(-4px);
 }
 
-.photobook.format-square    { width: 236px; height: 236px; }
-.photobook.format-landscape { width: 274px; height: 214px; }
-.photobook.format-portrait  { width: 210px; height: 264px; }
+.photobook.format-square,
+.photobook.size-20x20 { width: 196px; height: 196px; }
+.photobook.size-20x26 { width: 184px; height: 238px; }
+.photobook.size-20x30 { width: 174px; height: 260px; }
+.photobook.size-30x20 { width: 268px; height: 180px; }
+.photobook.size-26x26 { width: 230px; height: 230px; }
+.photobook.size-30x30 { width: 256px; height: 256px; }
 
 .photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); }
 .photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); }
@@ -713,10 +717,22 @@ body {
 .choice-text strong { font-size: 13px; font-weight: 500; }
 .choice-text small { font-size: 11px; color: var(--ink-muted); }
 
-.format-icon { border: 1.4px solid currentColor; border-radius: 2px; opacity: 0.78; }
-.icon-square    { width: 18px; height: 18px; }
-.icon-landscape { width: 24px; height: 16px; }
-.icon-portrait  { width: 16px; height: 22px; }
+.choice-pills.size-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(126px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+.format-icon { border: 1.4px solid currentColor; border-radius: 2px; opacity: 0.78; flex-shrink: 0; }
+.icon-sq-sm { width: 14px; height: 14px; }
+.icon-sq-md { width: 17px; height: 17px; }
+.icon-sq-lg { width: 20px; height: 20px; }
+.icon-pt-md { width: 15px; height: 19px; }
+.icon-pt-lg { width: 14px; height: 21px; }
+.icon-ls-lg { width: 22px; height: 15px; }
 
 .segmented-tabs {
   display: inline-flex;
@@ -1389,9 +1405,19 @@ body {
 
   .book-stage { min-height: 214px; padding: 8px 0 14px; }
   .book-stage.is-closeup { min-height: 224px; }
-  .photobook.format-square    { width: 184px; height: 184px; }
-  .photobook.format-landscape { width: 214px; height: 168px; }
-  .photobook.format-portrait  { width: 168px; height: 212px; }
+  .photobook.format-square,
+  .photobook.size-20x20 { width: 154px; height: 154px; }
+  .photobook.size-20x26 { width: 146px; height: 190px; }
+  .photobook.size-20x30 { width: 138px; height: 206px; }
+  .photobook.size-30x20 { width: 212px; height: 142px; }
+  .photobook.size-26x26 { width: 182px; height: 182px; }
+  .photobook.size-30x30 { width: 202px; height: 202px; }
+
+  .choice-pills.size-grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 320px;
+    gap: 8px;
+  }
   .book-emboss-title { font-size: 18px; }
 
   .compare-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }

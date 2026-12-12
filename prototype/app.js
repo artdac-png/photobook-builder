@@ -148,15 +148,16 @@
   openBookBtn.addEventListener('click', () => goToStep(6));
 
   // Step 1: Book size
+  const sizeClasses = ['format-square', 'size-20x20', 'size-20x26', 'size-20x30', 'size-30x20', 'size-26x26', 'size-30x30'];
   formatBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       formatBtns.forEach((b) => b.classList.remove('is-selected'));
       btn.classList.add('is-selected');
 
-      const fmt = btn.dataset.format;
+      const sizeClass = btn.dataset.format;
       bookMirrors.forEach((book) => {
-        book.classList.remove('format-square', 'format-landscape', 'format-portrait');
-        book.classList.add(`format-${fmt}`);
+        book.classList.remove(...sizeClasses);
+        book.classList.add(sizeClass);
       });
 
       config.size = btn.dataset.short;
