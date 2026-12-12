@@ -2061,14 +2061,22 @@ body {
 }
 
 .tp-endpaper {
-  background: var(--book-endpaper) !important;
+  background: #fcfaf5 !important;
 }
 
 .endpaper-border-decor {
   position: absolute;
   inset: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(42, 38, 35, 0.09);
   pointer-events: none;
+}
+
+.book-wrapper[data-page-color="black"] .tp-endpaper {
+  background: #191817 !important;
+}
+
+.book-wrapper[data-page-color="black"] .endpaper-border-decor {
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .cotton-paper {

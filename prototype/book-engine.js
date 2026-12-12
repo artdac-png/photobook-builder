@@ -8,7 +8,7 @@
    ========================================================================== */
 
 (() => {
-  const STORAGE_KEY = 'thisprint_album_layout_v1';
+  const STORAGE_KEY = 'thisprint_album_layout_v2';
 
   function makeEditorialPhotoSVG(bgTop, bgBot, accent, title, subtitle, variant = 1) {
     const motif = variant === 1
@@ -50,7 +50,7 @@
       { id: 'c2', type: 'text', x: 26, y: 58, w: 48, h: 9, rotate: 0, z: 6, text: '2026', fontFamily: 'font-sans-modern', fontSize: 12, color: '#6e675e', align: 'center', italic: false },
     ],
     'cover-back': [
-      { id: 'cb1', type: 'text', x: 14, y: 38, w: 72, h: 24, rotate: 0, z: 2, text: '«Найтепліші спогади зберігаються на папері, до якого хочеться торкатись знову і знову.»', fontFamily: 'font-serif-editorial', fontSize: 15, color: '#e9e3d8', align: 'center', italic: true },
+      { id: 'cb1', type: 'text', x: 14, y: 38, w: 72, h: 24, rotate: 0, z: 2, text: '«Найтепліші спогади зберігаються на папері, до якого хочеться торкатись знову і знову.»', fontFamily: 'font-serif-editorial', fontSize: 15, color: '#2a2623', align: 'center', italic: true },
     ],
     'page-1': [
       { id: 'p1_1', type: 'photo', x: 7, y: 10, w: 50, h: 72, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p1 },
@@ -77,7 +77,7 @@
       { id: 'p5_3', type: 'text', x: 14, y: 78, w: 72, h: 12, rotate: 0, z: 4, text: 'THIS PRINT · Ручна робота', fontFamily: 'font-sans-modern', fontSize: 10, color: '#78716c', align: 'center', italic: false },
     ],
     'endpaper-back': [
-      { id: 'eb1', type: 'text', x: 20, y: 42, w: 60, h: 16, rotate: 0, z: 2, text: 'THIS PRINT\n2026', fontFamily: 'font-serif-editorial', fontSize: 16, color: '#e9e3d8', align: 'center', italic: true },
+      { id: 'eb1', type: 'text', x: 20, y: 42, w: 60, h: 16, rotate: 0, z: 2, text: 'THIS PRINT\n2026', fontFamily: 'font-serif-editorial', fontSize: 16, color: '#2a2623', align: 'center', italic: true },
     ],
   };
 
@@ -176,10 +176,10 @@
     const nextPageColor = cfg.pageColor === 'black' ? 'black' : 'white';
     bookWrapper.dataset.pageColor = nextPageColor;
 
-    // Auto-adapt text legibility on inner pages when toggling White <-> Black pages
+    // Auto-adapt text legibility on inner pages & endpapers when toggling White <-> Black pages
     if (nextPageColor !== pageColor) {
       pageColor = nextPageColor;
-      const innerPageIds = ['page-1', 'page-2', 'page-3', 'page-4', 'page-5'];
+      const innerPageIds = ['cover-back', 'page-1', 'page-2', 'page-3', 'page-4', 'page-5', 'endpaper-back'];
       innerPageIds.forEach((pid) => {
         (albumData[pid] || []).forEach((it) => {
           if (it.type !== 'text') return;
@@ -620,7 +620,7 @@
   document.getElementById('add-text-btn').addEventListener('click', () => {
     ensureValidActivePage();
     const newId = 'txt_' + Date.now();
-    const isDarkPage = activePageId === 'cover-back' || activePageId === 'endpaper-back' || pageColor === 'black';
+    const isDarkPage = pageColor === 'black';
     if (!albumData[activePageId]) albumData[activePageId] = [];
     albumData[activePageId].push({
       id: newId, type: 'text', x: 18, y: 42, w: 64, h: 14, rotate: 0, z: 20,
