@@ -8,7 +8,7 @@
    ========================================================================== */
 
 (() => {
-  const STORAGE_KEY = 'thisprint_album_layout_v2';
+  const STORAGE_KEY = 'thisprint_album_layout_v3';
 
   function makeEditorialPhotoSVG(bgTop, bgBot, accent, title, subtitle, variant = 1) {
     const motif = variant === 1
@@ -51,6 +51,10 @@
     ],
     'cover-back': [
       { id: 'cb1', type: 'text', x: 14, y: 38, w: 72, h: 24, rotate: 0, z: 2, text: '«Найтепліші спогади зберігаються на папері, до якого хочеться торкатись знову і знову.»', fontFamily: 'font-serif-editorial', fontSize: 15, color: '#2a2623', align: 'center', italic: true },
+    ],
+    'vellum-front': [
+      { id: 'vf1', type: 'text', x: 14, y: 42, w: 72, h: 14, rotate: 0, z: 4, text: 'Наша історія', fontFamily: 'font-serif-editorial', fontSize: 23, color: '#3b3632', align: 'center', italic: true },
+      { id: 'vf2', type: 'text', x: 24, y: 56, w: 52, h: 8, rotate: 0, z: 5, text: 'THIS PRINT', fontFamily: 'font-sans-modern', fontSize: 10, color: '#6e675e', align: 'center', italic: false },
     ],
     'page-1': [
       { id: 'p1_1', type: 'photo', x: 7, y: 10, w: 50, h: 72, rotate: 0, z: 2, src: SAMPLE_PHOTOS.p1 },
@@ -272,7 +276,7 @@
   function getVisiblePageIds() {
     if (hasVellum) {
       if (currentLeaf === 0) return ['cover-front'];
-      if (currentLeaf === 1) return ['cover-back']; // Vellum sits on right
+      if (currentLeaf === 1) return ['cover-back', 'vellum-front'];
       if (currentLeaf === 2) return ['page-1'];
       if (currentLeaf === 3) return ['page-2', 'page-3'];
       if (currentLeaf === 4) return ['page-4', 'page-5'];
@@ -338,6 +342,19 @@
     });
   }
 
+  function startEditingTextBox(textBox) {
+    if (!textBox) return;
+    textBox.contentEditable = 'true';
+    textBox.focus();
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(textBox);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
   function createItemDOM(pageId, item) {
     const wrapper = document.createElement('div');
     wrapper.className = 'canvas-item';
@@ -372,8 +389,11 @@
       textBox.addEventListener('dblclick', (e) => {
         if (appMode !== 'edit') return;
         e.stopPropagation();
-        textBox.contentEditable = 'true';
-        textBox.focus();
+        startEditingTextBox(textBox);
+      });
+
+      textBox.addEventListener('input', () => {
+        item.text = textBox.innerText;
       });
 
       textBox.addEventListener('blur', () => {
@@ -409,7 +429,7 @@
      Drag / Resize / Rotate + Snap Guides
      ======================================================================== */
   const itemTransform = {
-    active: false, mode: null, corner: null, pointerId: null,
+    active: false, captured: false, mode: null, corner: null, pointerId: null,
     pageId: null, item: null, el: null, canvasRect: null,
     startX: 0, startY: 0, initX: 0, initY: 0, initW: 0, initH: 0,
     centerX: 0, centerY: 0, startAngle: 0, initRotate: 0,
@@ -417,6 +437,8 @@
 
   function handleItemPointerDown(e, pageId, item, el) {
     if (appMode !== 'edit') return;
+    const textBox = el.querySelector('.text-item-box');
+    if (textBox && textBox.contentEditable === 'true') return;
     e.stopPropagation();
 
     setActivePage(pageId);
@@ -428,6 +450,7 @@
 
     Object.assign(itemTransform, {
       active: true,
+      captured: false,
       pointerId: e.pointerId,
       pageId,
       item,
@@ -454,14 +477,17 @@
     } else {
       itemTransform.mode = 'move';
     }
-
-    el.setPointerCapture(e.pointerId);
   }
 
   window.addEventListener('pointermove', (e) => {
     if (!itemTransform.active || e.pointerId !== itemTransform.pointerId) return;
 
     const { mode, corner, item, el, canvasRect, startX, startY, initX, initY, initW, initH } = itemTransform;
+    if (!itemTransform.captured) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) < 3) return;
+      itemTransform.captured = true;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    }
     const dxPct = ((e.clientX - startX) / canvasRect.width) * 100;
     const dyPct = ((e.clientY - startY) / canvasRect.height) * 100;
     const canvasEl = el.closest('.page-canvas');
@@ -616,6 +642,16 @@
   // Toolbar event bindings
   modeViewBtn.addEventListener('click', () => setAppMode('view'));
   modeEditBtn.addEventListener('click', () => setAppMode('edit'));
+
+  const editTextBtn = document.getElementById('edit-text-btn');
+  if (editTextBtn) {
+    editTextBtn.addEventListener('click', () => {
+      const ctx = getSelectedItemContext();
+      if (!ctx || ctx.item.type !== 'text') return;
+      const el = bookWrapper.querySelector(`.canvas-item[data-item-id="${ctx.item.id}"] .text-item-box`);
+      startEditingTextBox(el);
+    });
+  }
 
   document.getElementById('add-text-btn').addEventListener('click', () => {
     ensureValidActivePage();

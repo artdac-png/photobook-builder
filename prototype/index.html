@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -669,6 +669,7 @@
             <div class="toolbar-group">
               <!-- Text controls -->
               <div id="text-style-controls" class="toolbar-group is-hidden">
+                <button id="edit-text-btn" class="tb-btn tb-primary" type="button">Змінити текст</button>
                 <select id="font-family-select" class="tb-select" aria-label="Шрифт">
                   <option value="font-serif-editorial">Класика (Serif)</option>
                   <option value="font-script-hand">Рукописний</option>
@@ -755,9 +756,9 @@
               <!-- LEAF VELLUM (OPTIONAL TRANSLUCENT SHEET WHEN "З КАЛЬКОЮ") -->
               <div class="leaf leaf-vellum" data-leaf-role="vellum" id="vellumLeaf">
                 <div class="face front vellum-face">
-                  <div class="vellum-inner-mark">
-                    <span class="vellum-leaf-title" data-title-mirror>Наша історія</span>
-                    <span class="vellum-leaf-sub">THIS PRINT</span>
+                  <div class="page-canvas" data-page-id="vellum-front" data-page-title="Калька">
+                    <div class="snap-guide-v"></div>
+                    <div class="snap-guide-h"></div>
                   </div>
                   <div class="fold-shadow"></div>
                 </div>
@@ -847,7 +848,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="book-engine.js?v=17"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
