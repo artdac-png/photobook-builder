@@ -335,12 +335,18 @@
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
+  function initApp() {
     playIntroAnimation();
     updateSummary();
     syncBookText();
     setTimeout(() => topBar.classList.add('is-visible'), 1500);
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
 
   document.querySelectorAll('[data-next]').forEach((btn) => {
     btn.addEventListener('click', () => goToStep(currentStep + 1));
