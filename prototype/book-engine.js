@@ -460,6 +460,7 @@
 
     canvasEl.querySelectorAll('.canvas-item').forEach((node) => node.remove());
     const items = albumData[pageId] || [];
+    items.forEach((it) => clampItemToSafe(it, pageId, 'move'));
     if (pageId === 'cover-front' && coverLocked) return;
     items.forEach((item) => {
       canvasEl.appendChild(createItemDOM(pageId, item));
@@ -664,6 +665,14 @@
       if (Math.abs(nextRotate % 360) < 4) nextRotate = 0;
       item.rotate = nextRotate;
       el.style.transform = `rotate(${nextRotate}deg)`;
+    }
+
+    // Ніщо не виходить за безпечне поле (1 см) внутрішніх сторінок
+    if (clampItemToSafe(item, itemTransform.pageId, mode === 'resize' ? 'fit' : 'move')) {
+      el.style.left = `${item.x}%`;
+      el.style.top = `${item.y}%`;
+      el.style.width = `${item.w}%`;
+      el.style.height = `${item.h}%`;
     }
   });
 
@@ -1310,6 +1319,7 @@
      Редактор розвороту: безпечні поля, бібліотека фото, шаблони розвороту,
      стрічка мініатюр розворотів
      ======================================================================== */
+  var currentDimCm = null;
   var stripQueued = false;
   var photoLibrary = []; // у межах сесії (щоб не забивати localStorage)
   const BOOK_DIM_CM = {
@@ -1321,6 +1331,7 @@
   function updateGeometryVars(sizeKey) {
     const key = (sizeKey || 'size-20x20').replace('size-', '');
     const d = BOOK_DIM_CM[key] || [20, 20];
+    currentDimCm = d;
     bookWrapper.style.setProperty('--safe-x', `${(SAFE_CM / d[0]) * 100}%`);
     bookWrapper.style.setProperty('--safe-y', `${(SAFE_CM / d[1]) * 100}%`);
     const strip = document.getElementById('spread-strip');
@@ -1329,6 +1340,47 @@
 
   function isEditablePageId(id) {
     return !!id && (id === 'cover-back' || /^page-\d+$/.test(id));
+  }
+
+  /* Тримає елемент у межах безпечного поля (1 см від країв сторінки).
+     mode 'move' — зсуває (і лише за потреби зменшує); 'fit' — обрізає край, що тягнуть.
+     Повертає true, якщо щось змінилось. Обкладинка не обмежується. */
+  function clampItemToSafe(item, pageId, mode) {
+    if (!currentDimCm || !item || pageId === 'cover-front' || pageId === 'endpaper-back') return false;
+    const W = currentDimCm[0], H = currentDimCm[1];
+    const sx = (1 / W) * 100, sy = (1 / H) * 100;
+    const before = [item.x, item.y, item.w, item.h].join();
+    const rot = (((item.rotate || 0) % 180) + 180) % 180;
+    const round = (v) => Number(v.toFixed(2));
+
+    if (rot === 0) {
+      if (mode === 'fit') {
+        const l = Math.max(item.x, sx), r = Math.min(item.x + item.w, 100 - sx);
+        const t = Math.max(item.y, sy), b = Math.min(item.y + item.h, 100 - sy);
+        if (r - l >= 4 && b - t >= 4) {
+          item.x = round(l); item.w = round(r - l); item.y = round(t); item.h = round(b - t);
+          return [item.x, item.y, item.w, item.h].join() !== before;
+        }
+      }
+      item.w = round(Math.min(item.w, 100 - 2 * sx));
+      item.h = round(Math.min(item.h, 100 - 2 * sy));
+      item.x = round(Math.max(sx, Math.min(100 - sx - item.w, item.x)));
+      item.y = round(Math.max(sy, Math.min(100 - sy - item.h, item.y)));
+    } else {
+      // Повернутий елемент: рахуємо габарит у см і тримаємо його в полі
+      const th = (item.rotate * Math.PI) / 180;
+      const c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
+      let w = (item.w / 100) * W, h = (item.h / 100) * H;
+      let bw = w * c + h * s, bh = w * s + h * c;
+      const k = Math.min(1, (W - 2) / bw, (H - 2) / bh);
+      if (k < 1) { w *= k; h *= k; bw *= k; bh *= k; }
+      let cx = ((item.x + item.w / 2) / 100) * W, cy = ((item.y + item.h / 2) / 100) * H;
+      cx = Math.max(1 + bw / 2, Math.min(W - 1 - bw / 2, cx));
+      cy = Math.max(1 + bh / 2, Math.min(H - 1 - bh / 2, cy));
+      item.w = round((w / W) * 100); item.h = round((h / H) * 100);
+      item.x = round((cx / W) * 100 - item.w / 2); item.y = round((cy / H) * 100 - item.h / 2);
+    }
+    return [item.x, item.y, item.w, item.h].join() !== before;
   }
 
   function getSpreadIds(leafState = currentLeaf) {
