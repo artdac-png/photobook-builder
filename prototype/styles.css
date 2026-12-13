@@ -3099,3 +3099,127 @@ body.is-step-editor .book-toast {
   .pfb-btn { min-width: 42px; padding: 4px 5px; }
   .pfb-range { width: 96px; }
 }
+/* ===== Повноекранний альбом (максимальний розмір книги на весь екран) ===== */
+body.is-step-editor {
+  overflow: hidden;
+}
+body.is-step-editor .frame-editor {
+  padding: 6px 14px 8px !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+body.is-step-editor .book-app-shell {
+  height: 100%;
+  min-height: 0;
+  gap: 6px;
+  position: relative;
+}
+body.is-step-editor .book-hint-text {
+  display: none !important;
+}
+body.is-step-editor .book-header-bar {
+  flex: none;
+  gap: 8px;
+}
+body.is-step-editor .constructor-toolbar {
+  flex: none;
+  max-width: 100%;
+  padding: 5px 10px;
+  gap: 5px;
+  border-radius: 10px;
+}
+body.is-step-editor .page-side-row {
+  gap: 8px;
+}
+body.is-step-editor .side-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+body.is-step-editor .book-footer-bar {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+  padding: 4px 4px 0;
+}
+.footer-right-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.editor-only-btn {
+  display: none;
+}
+body.is-editor-mode .editor-only-btn {
+  display: inline-flex;
+}
+.editor-only-btn.is-active {
+  background: var(--ink-primary);
+  color: var(--bg-paper);
+  border-color: var(--ink-primary);
+}
+
+/* Висувні панелі «Мої фото» та «Розвороти» поверх низу екрана — не крадуть висоту альбому */
+body.is-step-editor .editor-extras {
+  position: fixed;
+  left: 50%;
+  bottom: 54px;
+  transform: translateX(-50%);
+  width: min(980px, calc(100vw - 24px));
+  z-index: 85;
+  pointer-events: none;
+  margin: 0;
+}
+body.is-step-editor .editor-extras .photo-tray,
+body.is-step-editor .editor-extras .spread-strip {
+  display: none;
+  pointer-events: auto;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(42, 38, 35, 0.14);
+  box-shadow: 0 12px 32px rgba(42, 38, 35, 0.2);
+}
+body.is-step-editor .editor-extras .photo-tray.is-open,
+body.is-step-editor .editor-extras .spread-strip.is-open {
+  display: flex;
+}
+
+/* Максимальний розмір книги під весь екран (дві сторінки поруч у відкритому стані) */
+@media (min-width: 768px) {
+  body.is-step-editor {
+    --fs-w: calc(46vw - 44px);
+    --fs-h: calc(100dvh - 118px);
+  }
+  body.is-step-editor.is-editor-mode {
+    --fs-h: calc(100dvh - 196px);
+  }
+  body.is-step-editor .book-wrapper.ratio-20x20,
+  body.is-step-editor .book-wrapper.ratio-26x26,
+  body.is-step-editor .book-wrapper.ratio-30x30 {
+    --bw: min(var(--fs-w), var(--fs-h));
+    --bh: min(var(--fs-w), var(--fs-h));
+  }
+  body.is-step-editor .book-wrapper.ratio-20x26 {
+    --bh: min(var(--fs-h), calc(var(--fs-w) * 1.3));
+    --bw: calc(var(--bh) * 0.7692);
+  }
+  body.is-step-editor .book-wrapper.ratio-20x30 {
+    --bh: min(var(--fs-h), calc(var(--fs-w) * 1.5));
+    --bw: calc(var(--bh) * 0.6667);
+  }
+  body.is-step-editor .book-wrapper.ratio-30x20 {
+    --bw: min(var(--fs-w), calc(var(--fs-h) * 1.5));
+    --bh: calc(var(--bw) * 0.6667);
+  }
+}
+@media (max-width: 767px) {
+  body.is-step-editor .frame-editor {
+    overflow-y: auto;
+    max-height: none;
+  }
+  body.is-step-editor .spread-format-badge {
+    display: none;
+  }
+}

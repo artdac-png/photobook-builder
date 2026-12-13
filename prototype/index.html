@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -790,9 +790,9 @@
           </div>
         </div>
 
-        <!-- Панель фото + стрічка розворотів (тільки в режимі Конструктор) -->
+        <!-- Панель фото + стрічка розворотів (висувні шухляди, щоб альбом був на весь екран) -->
         <div id="editor-extras" class="editor-extras">
-          <div class="photo-tray">
+          <div id="photo-tray-box" class="photo-tray">
             <label for="tray-photo-input" class="tb-btn">+ У бібліотеку</label>
             <input type="file" id="tray-photo-input" accept="image/*" multiple class="sr-only-input" />
             <div id="photo-tray-list" class="photo-tray-list">
@@ -938,7 +938,11 @@
             </div>
           </div>
 
-          <button id="sound-toggle" class="tb-btn" type="button">Звук: Увімк</button>
+          <div class="footer-right-tools">
+            <button id="toggle-tray-btn" class="tb-btn editor-only-btn" type="button">Мої фото</button>
+            <button id="toggle-strip-btn" class="tb-btn editor-only-btn" type="button">Розвороти</button>
+            <button id="sound-toggle" class="tb-btn" type="button">Звук: Увімк</button>
+          </div>
         </div>
       </div>
 
@@ -1123,7 +1127,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=30"></script>
-  <script src="app.js?v=30"></script>
+  <script src="book-engine.js?v=31"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>

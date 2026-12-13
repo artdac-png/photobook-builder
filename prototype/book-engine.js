@@ -1323,8 +1323,7 @@
     }
   });
 
-  buildSpreadLeaves(currentPageCount);
-  syncAlbumLayout();
+  /* Init is executed at the bottom of the IIFE after all modules are declared */
 
   /* ========================================================================
      Редактор розвороту: безпечні поля, бібліотека фото, шаблони розвороту,
@@ -1964,6 +1963,39 @@
     window.addEventListener('resize', () => positionPhotoFloatBar());
     window.addEventListener('scroll', () => positionPhotoFloatBar(), true);
   }
+
+  // Collapsible drawers for Photo Library & Spread Strip so the album fills the whole screen
+  const toggleTrayBtn = document.getElementById('toggle-tray-btn');
+  const toggleStripBtn = document.getElementById('toggle-strip-btn');
+  const photoTrayBox = document.getElementById('photo-tray-box');
+  const spreadStripBox = document.getElementById('spread-strip');
+  if (toggleTrayBtn && photoTrayBox) {
+    toggleTrayBtn.addEventListener('click', () => {
+      const open = photoTrayBox.classList.toggle('is-open');
+      toggleTrayBtn.classList.toggle('is-active', open);
+      if (open && spreadStripBox) {
+        spreadStripBox.classList.remove('is-open');
+        if (toggleStripBtn) toggleStripBtn.classList.remove('is-active');
+      }
+      setTimeout(() => positionPhotoFloatBar(), 60);
+    });
+  }
+  if (toggleStripBtn && spreadStripBox) {
+    toggleStripBtn.addEventListener('click', () => {
+      const open = spreadStripBox.classList.toggle('is-open');
+      toggleStripBtn.classList.toggle('is-active', open);
+      if (open && photoTrayBox) {
+        photoTrayBox.classList.remove('is-open');
+        if (toggleTrayBtn) toggleTrayBtn.classList.remove('is-active');
+      }
+      if (open) renderSpreadStrip();
+      setTimeout(() => positionPhotoFloatBar(), 60);
+    });
+  }
+
+  // Run initial render & layout AFTER all helpers and DOM refs are initialized
+  buildSpreadLeaves(currentPageCount);
+  syncAlbumLayout();
 
   window.ThisPrintBook = {
     syncConfig,
