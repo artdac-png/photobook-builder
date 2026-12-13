@@ -1036,9 +1036,71 @@
     ensureValidActivePage();
   }
 
-  function goToLeaf(target, playSound = true) {
+  /* ---- Physical page-turn animation (rAF-driven, with lift, curl & shading) ---- */
+  let flipRaf = 0;
+  let flipDone = null;
+
+  function applyLeafPose(leaf, p, dir) {
+    const bend = Math.sin(p * Math.PI);
+    const angle = -180 * p;
+    // lift off the stack + gentle tilt, like a page held by a finger
+    leaf.style.transform =
+      `translateZ(${(bend * 7).toFixed(2)}px) rotateY(${angle.toFixed(2)}deg) rotateX(${(bend * dir * 1.6).toFixed(2)}deg) skewY(${(bend * dir * -0.9).toFixed(2)}deg)`;
+    const shade = (bend * 0.82).toFixed(2);
+    leaf.querySelectorAll('.fold-shadow').forEach((sh) => {
+      sh.style.transition = 'none';
+      sh.style.opacity = shade;
+    });
+  }
+
+  function cancelFlipAnim() {
+    if (flipRaf) cancelAnimationFrame(flipRaf);
+    flipRaf = 0;
+    const d = flipDone;
+    flipDone = null;
+    if (d) d();
+  }
+
+  function animateLeaf(leaf, from, to, duration) {
+    const dir = to > from ? 1 : -1;
+    const savedZ = leaf.style.zIndex;
+    leaf.classList.add('is-dragging');
+    leaf.style.zIndex = 60;
+    applyLeafPose(leaf, from, dir);
+    const t0 = performance.now();
+    // soft start, long gentle landing (easeInOutSine blended with easeOutQuart)
+    const ease = (t) => {
+      const sine = -(Math.cos(Math.PI * t) - 1) / 2;
+      const out = 1 - Math.pow(1 - t, 4);
+      return sine * 0.4 + out * 0.6;
+    };
+
+    flipDone = () => {
+      leaf.style.transform = '';
+      leaf.style.zIndex = savedZ;
+      leaf.querySelectorAll('.fold-shadow').forEach((sh) => { sh.style.opacity = '0'; sh.style.transition = ''; });
+      leaf.classList.remove('is-dragging');
+    };
+
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      applyLeafPose(leaf, from + (to - from) * ease(t), dir);
+      if (t < 1) {
+        flipRaf = requestAnimationFrame(step);
+      } else {
+        flipRaf = 0;
+        cancelFlipAnim();
+      }
+    };
+    flipRaf = requestAnimationFrame(step);
+  }
+
+  function goToLeaf(target, playSound = true, startProgress = null) {
     const total = getActiveLeaves().length;
     const clamped = Math.max(0, Math.min(total, target));
+    cancelFlipAnim();
+
+    const prev = currentLeaf;
     if (clamped !== currentLeaf) {
       currentLeaf = clamped;
       if (playSound) playPaperFlipSound(1);
@@ -1047,6 +1109,18 @@
       }
     }
     syncAlbumLayout();
+
+    if (Math.abs(clamped - prev) === 1) {
+      const forward = clamped > prev;
+      const leaf = getActiveLeaves()[forward ? prev : clamped];
+      if (leaf) {
+        const from = startProgress != null ? startProgress : (forward ? 0 : 1);
+        const to = forward ? 1 : 0;
+        const remaining = Math.abs(to - from);
+        const duration = Math.max(420, 1050 * Math.pow(remaining, 0.8));
+        animateLeaf(leaf, from, to, duration);
+      }
+    }
   }
 
   arrowPrev.addEventListener('click', () => goToLeaf(currentLeaf - 1));
@@ -1145,9 +1219,7 @@
     const activeLeaves = getActiveLeaves();
     const leaf = activeLeaves[dragState.targetLeafIndex];
     if (leaf) {
-      leaf.style.transform = `rotateY(${(-180 * newProgress).toFixed(2)}deg)`;
-      const bend = Math.sin(newProgress * Math.PI);
-      leaf.querySelectorAll('.fold-shadow').forEach((s) => (s.style.opacity = (bend * 0.78).toFixed(2)));
+      applyLeafPose(leaf, newProgress, dragState.direction === 'forward' ? 1 : -1);
     }
   });
 
@@ -1160,11 +1232,11 @@
     const isQuickFlick = velocity > 0.45 && Math.abs(deltaX) > 24;
 
     if (isTap) {
-      dragState.direction === 'forward' ? goToLeaf(currentLeaf + 1, true) : goToLeaf(currentLeaf - 1, true);
+      dragState.direction === 'forward' ? goToLeaf(currentLeaf + 1, true, 0) : goToLeaf(currentLeaf - 1, true, 1);
     } else if (dragState.direction === 'forward') {
-      (dragState.progress > 0.3 || (isQuickFlick && deltaX < 0)) ? goToLeaf(currentLeaf + 1, true) : syncAlbumLayout();
+      (dragState.progress > 0.3 || (isQuickFlick && deltaX < 0)) ? goToLeaf(currentLeaf + 1, true, dragState.progress) : syncAlbumLayout();
     } else {
-      (dragState.progress < 0.7 || (isQuickFlick && deltaX > 0)) ? goToLeaf(currentLeaf - 1, true) : syncAlbumLayout();
+      (dragState.progress < 0.7 || (isQuickFlick && deltaX > 0)) ? goToLeaf(currentLeaf - 1, true, dragState.progress) : syncAlbumLayout();
     }
 
     dragState.active = false;

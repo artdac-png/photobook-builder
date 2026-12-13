@@ -2263,6 +2263,9 @@ body {
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.06) 28%, transparent 65%);
   transition: opacity 0.2s ease;
 }
+.face.back .fold-shadow {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.06) 28%, transparent 65%);
+}
 
 /* Constructor Canvas Items */
 .page-canvas {
