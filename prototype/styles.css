@@ -2875,3 +2875,227 @@ body.is-editor-mode .page-canvas.active-target-page { box-shadow: inset 0 0 0 3p
 .box-price-note strong {
   color: var(--ink-primary);
 }
+/* ===== Повноекранний режим кроку «Макет» (3D + Конструктор) ===== */
+body.is-step-editor .top-bar,
+body.is-step-editor .editorial-frame {
+  display: none !important;
+}
+body.is-step-editor .frame-editor {
+  padding: 10px 18px 12px !important;
+  min-height: 100dvh;
+  align-items: stretch;
+}
+body.is-step-editor .book-app-shell {
+  max-width: 100%;
+  min-height: calc(100dvh - 22px);
+  justify-content: space-between;
+  gap: 8px;
+}
+body.is-step-editor .book-header-bar {
+  padding: 0 4px;
+}
+body.is-step-editor .constructor-toolbar {
+  max-width: 1120px;
+  padding: 7px 12px;
+  gap: 6px;
+}
+body.is-step-editor .editor-extras {
+  max-width: 1120px;
+  margin: 0 auto;
+  gap: 6px;
+}
+body.is-step-editor .book-hint-text {
+  margin: 0;
+  font-size: 11px;
+}
+body.is-step-editor .book-stage-row {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0;
+}
+body.is-step-editor .album-stage {
+  min-height: 0;
+  height: 100%;
+}
+body.is-step-editor .book-toast {
+  top: 14px;
+}
+@media (min-width: 900px) {
+  body.is-step-editor .book-wrapper.ratio-20x20 { --bw: min(41vw, 56vh); --bh: min(41vw, 56vh); }
+  body.is-step-editor .book-wrapper.ratio-20x26 { --bw: min(36vw, 46vh); --bh: calc(min(36vw, 46vh) * 1.3); }
+  body.is-step-editor .book-wrapper.ratio-20x30 { --bw: min(33vw, 40vh); --bh: calc(min(33vw, 40vh) * 1.5); }
+  body.is-step-editor .book-wrapper.ratio-30x20 { --bw: min(43vw, 66vh); --bh: calc(min(43vw, 66vh) * 0.667); }
+  body.is-step-editor .book-wrapper.ratio-26x26 { --bw: min(41vw, 58vh); --bh: min(41vw, 58vh); }
+  body.is-step-editor .book-wrapper.ratio-30x30 { --bw: min(42vw, 60vh); --bh: min(42vw, 60vh); }
+
+  body.is-step-editor.is-editor-mode .book-wrapper.ratio-20x20 { --bw: min(38vw, 48vh); --bh: min(38vw, 48vh); }
+  body.is-step-editor.is-editor-mode .book-wrapper.ratio-20x26 { --bw: min(34vw, 40vh); --bh: calc(min(34vw, 40vh) * 1.3); }
+  body.is-step-editor.is-editor-mode .book-wrapper.ratio-20x30 { --bw: min(31vw, 36vh); --bh: calc(min(31vw, 36vh) * 1.5); }
+  body.is-step-editor.is-editor-mode .book-wrapper.ratio-30x20 { --bw: min(41vw, 56vh); --bh: calc(min(41vw, 56vh) * 0.667); }
+  body.is-step-editor.is-editor-mode .book-wrapper.ratio-26x26 { --bw: min(38vw, 49vh); --bh: min(38vw, 49vh); }
+  body.is-step-editor.is-editor-mode .book-wrapper.ratio-30x30 { --bw: min(39vw, 50vh); --bh: min(39vw, 50vh); }
+}
+
+/* ===== Плаваюча панель інструментів під виділеним фото ===== */
+.photo-float-bar {
+  position: fixed;
+  z-index: 120;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  max-width: calc(100vw - 16px);
+}
+.photo-float-bar.is-hidden {
+  display: none !important;
+}
+.pfb-main {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: 14px;
+  background: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(42, 38, 35, 0.14);
+  box-shadow: 0 10px 28px rgba(42, 38, 35, 0.2), 0 2px 6px rgba(42, 38, 35, 0.08);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.pfb-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background 0.18s ease, color 0.18s ease;
+  flex-shrink: 0;
+}
+.pfb-btn span {
+  font-size: 15px;
+  line-height: 1;
+}
+.pfb-btn em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.pfb-btn:hover {
+  background: rgba(42, 38, 35, 0.07);
+}
+.pfb-btn.is-active {
+  background: var(--ink-primary);
+  color: #fbf9f5;
+}
+.pfb-btn.is-active em {
+  color: rgba(251, 249, 245, 0.85);
+}
+.pfb-btn.pfb-danger:hover {
+  background: rgba(196, 59, 59, 0.12);
+  color: #b42b2b;
+}
+.pfb-btn.pfb-danger:hover em {
+  color: #b42b2b;
+}
+.pfb-pop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(42, 38, 35, 0.14);
+  box-shadow: 0 8px 22px rgba(42, 38, 35, 0.18);
+  max-width: 100%;
+}
+.pfb-pop.is-hidden {
+  display: none !important;
+}
+.pfb-pop-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.pfb-pop-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pfb-pop-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  min-width: 58px;
+}
+.pfb-range {
+  width: 120px;
+  accent-color: var(--ink-primary);
+  cursor: pointer;
+}
+.pfb-val {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+  min-width: 34px;
+  text-align: right;
+}
+.pfb-mini-btn {
+  border: 1px solid rgba(42, 38, 35, 0.18);
+  background: #ffffff;
+  color: var(--ink-primary);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.pfb-mini-btn:hover {
+  background: var(--bg-paper);
+  border-color: var(--ink-primary);
+}
+.pfb-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pfb-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(42, 38, 35, 0.25);
+  background: var(--c);
+  cursor: pointer;
+  padding: 0;
+}
+.pfb-color-dot.is-active {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink-primary);
+}
+.pfb-color-picker {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .pfb-btn { min-width: 42px; padding: 4px 5px; }
+  .pfb-range { width: 96px; }
+}

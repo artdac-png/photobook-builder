@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -941,6 +941,78 @@
           <button id="sound-toggle" class="tb-btn" type="button">Звук: Увімк</button>
         </div>
       </div>
+
+      <!-- Floating Photo Action Bar (rendered above 3D scene directly under selected photo) -->
+      <div id="photo-float-bar" class="photo-float-bar is-hidden" role="toolbar" aria-label="Інструменти фото">
+        <div class="pfb-pop is-hidden" id="pfb-pop-scale" data-pop="scale">
+          <span class="pfb-pop-label">Масштаб</span>
+          <button class="pfb-mini-btn" data-pfb="scale-down" type="button" title="Зменшити">−</button>
+          <input type="range" id="pfb-scale-range" class="pfb-range" min="15" max="100" step="1" value="54" aria-label="Масштаб фото" />
+          <button class="pfb-mini-btn" data-pfb="scale-up" type="button" title="Збільшити">+</button>
+          <span class="pfb-val" id="pfb-scale-val">54%</span>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="pfb-pop-rotate" data-pop="rotate">
+          <span class="pfb-pop-label">Поворот</span>
+          <button class="pfb-mini-btn" data-pfb="rot-m90" type="button" title="−90°">−90°</button>
+          <button class="pfb-mini-btn" data-pfb="rot-m5" type="button" title="−5°">−5°</button>
+          <input type="range" id="pfb-rotate-range" class="pfb-range" min="-180" max="180" step="1" value="0" aria-label="Кут повороту" />
+          <button class="pfb-mini-btn" data-pfb="rot-p5" type="button" title="+5°">+5°</button>
+          <button class="pfb-mini-btn" data-pfb="rot-p90" type="button" title="+90°">+90°</button>
+          <button class="pfb-mini-btn" data-pfb="rot-reset" type="button" title="Скинути">0°</button>
+          <span class="pfb-val" id="pfb-rotate-val">0°</span>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="pfb-pop-opacity" data-pop="opacity">
+          <span class="pfb-pop-label">Прозорість</span>
+          <input type="range" id="pfb-opacity-range" class="pfb-range" min="10" max="100" step="1" value="100" aria-label="Прозорість фото" />
+          <span class="pfb-val" id="pfb-opacity-val">100%</span>
+        </div>
+
+        <div class="pfb-pop pfb-pop-col is-hidden" id="pfb-pop-border" data-pop="border">
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Товщина</span>
+            <input type="range" id="pfb-border-width" class="pfb-range" min="0" max="24" step="1" value="4" aria-label="Товщина рамки" />
+            <span class="pfb-val" id="pfb-border-width-val">4px</span>
+          </div>
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Кути</span>
+            <input type="range" id="pfb-border-radius" class="pfb-range" min="0" max="32" step="1" value="2" aria-label="Заокруглення кутів" />
+            <span class="pfb-val" id="pfb-border-radius-val">2px</span>
+          </div>
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Колір</span>
+            <div class="pfb-colors">
+              <button class="pfb-color-dot" data-pfb-color="#ffffff" style="--c:#ffffff" title="Білий" type="button"></button>
+              <button class="pfb-color-dot" data-pfb-color="#f6f2eb" style="--c:#f6f2eb" title="Молочний" type="button"></button>
+              <button class="pfb-color-dot" data-pfb-color="#2a2623" style="--c:#2a2623" title="Графіт" type="button"></button>
+              <button class="pfb-color-dot" data-pfb-color="#c9a96e" style="--c:#c9a96e" title="Золото" type="button"></button>
+              <button class="pfb-color-dot" data-pfb-color="#b98b73" style="--c:#b98b73" title="Теракота" type="button"></button>
+              <input type="color" id="pfb-border-color" class="pfb-color-picker" value="#ffffff" title="Свій колір" aria-label="Свій колір рамки" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="pfb-pop-layer" data-pop="layer">
+          <span class="pfb-pop-label">Шар</span>
+          <button class="pfb-mini-btn" data-pfb="layer-up" type="button" title="На крок вперед">↑ Вперед</button>
+          <button class="pfb-mini-btn" data-pfb="layer-down" type="button" title="На крок назад">↓ Назад</button>
+          <button class="pfb-mini-btn" data-pfb="layer-top" type="button" title="Поверх усіх">⤒ Верх</button>
+          <button class="pfb-mini-btn" data-pfb="layer-bottom" type="button" title="Позаду всіх">⤓ Низ</button>
+        </div>
+
+        <div class="pfb-main">
+          <button class="pfb-btn" data-pfb="copy" type="button" title="Копіювати фото"><span>❐</span><em>Копія</em></button>
+          <button class="pfb-btn" data-pfb="fit" type="button" title="На всю сторінку"><span>⤢</span><em>На стор.</em></button>
+          <button class="pfb-btn" data-pfb-pop="scale" type="button" title="Масштаб"><span>⊕</span><em>Масштаб</em></button>
+          <button class="pfb-btn" data-pfb-pop="rotate" type="button" title="Повернути"><span>↻</span><em>Поворот</em></button>
+          <button class="pfb-btn" data-pfb-pop="opacity" type="button" title="Прозорість"><span>◐</span><em>Прозор.</em></button>
+          <button class="pfb-btn" data-pfb-pop="border" type="button" title="Рамка"><span>▢</span><em>Рамка</em></button>
+          <button class="pfb-btn" data-pfb-pop="layer" type="button" title="Шар (вперед / назад)"><span>⧉</span><em>Шар</em></button>
+          <label class="pfb-btn" for="replace-photo-input" title="Замінити фото"><span>⇄</span><em>Заміна</em></label>
+          <button class="pfb-btn pfb-danger" data-pfb="delete" type="button" title="Видалити"><span>✕</span><em>Видал.</em></button>
+        </div>
+      </div>
     </section>
 
     <!-- FRAME 10: ПАКУВАННЯ (КОРОБ / МІШЕЧОК / БЕЗ ПАКУВАННЯ) -->
@@ -1051,7 +1123,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=29"></script>
-  <script src="app.js?v=29"></script>
+  <script src="book-engine.js?v=30"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
 - **Платформы:** Mobile + Desktop responsive (vanilla HTML/CSS/JS, без сборщиков и фреймворков)
 - **Live-деплой (GitHub Pages):** https://artdac-png.github.io/photobook-builder/
 - **Репозиторий:** https://github.com/artdac-png/photobook-builder.git (ветка `main`)
-- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=29`
+- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=30`
 - **Текущий последний коммит:** `fafa9f9` (2026-12-13)
 - **Не смешивать с другими проектами** (это отдельный клиентский проект, не связанный с Artmar Beauty).
 
@@ -79,13 +79,17 @@ d:\photobook-builder\
 - **Хит-тестинг 3D-листов:** `.leaf:not(.is-flipped) > .face.back`, `.leaf.is-flipped > .face.front` и `.leaf.is-buried` имеют `pointer-events: none`, чтобы перевёрнутые левые страницы корректно кликались в режиме Конструктора.
 
 ### Деплой и кеширование
-- После изменений в `prototype/styles.css`, `prototype/book-engine.js` или `prototype/app.js` **обязательно** увеличивать `?v=N` в `prototype/index.html` (сейчас `?v=29`), чтобы GitHub Pages и мобильные браузеры не отдавали старый кеш.
+- После изменений в `prototype/styles.css`, `prototype/book-engine.js` или `prototype/app.js` **обязательно** увеличивать `?v=N` в `prototype/index.html` (сейчас `?v=30`), чтобы GitHub Pages и мобильные браузеры не отдавали старый кеш.
 - Деплой автоматический через GitHub Actions (`pages build and deployment`) при `git push` в `main`.
 - Проверка синтаксиса JS перед коммитом: `node --check prototype\book-engine.js` и `node --check prototype\app.js`.
 
 ---
 
 ## 5. Журнал изменений (от новых к старым)
+
+- **2026-12-13 (`?v=30`):**
+  1. Полноэкранный режим всего шага «Макет» (`body.is-step-editor` в `app.js` + `styles.css`): скрываются `topBar` и `.editorial-frame`, книга увеличена под `100dvh`.
+  2. Плавающая панель инструментов прямо под выделенным фото (`#photo-float-bar` поверх 3D-сцены через `position: fixed`, авто-переворот над фото у нижнего края): **Копіювати**, **На всю сторінку** (по безопасному полю 1 см), **Масштаб** (ползунок + `−`/`+`), **Поворот** (`−90°`, `−5°`, ползунок `-180°..+180°`, `+5°`, `+90°`, `0°`), **Прозорість** (ползунок `10%–100%`), **Рамка** (ползунки товщини `0–24px` і кутів `0–32px` + колір), **Шар** (`Вперед ↑` / `Назад ↓` / `Верх` / `Низ`), **Заміна**, **Видалити**.
 
 - **2026-12-13 (`?v=29`):** Добавлен `.nojekyll` в корень репозитория (Jekyll на GitHub Pages обнулял `book-engine.js`), исправлена инициализация `app.js` (вызов `initApp()` сразу, если `document.readyState !== 'loading'`, чтобы интро не зависало на пустом фоне), кеш поднят до `?v=29`.
 

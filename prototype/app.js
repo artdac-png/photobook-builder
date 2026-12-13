@@ -326,6 +326,8 @@
     const pad = (n) => String(n).padStart(2, '0');
     frameCounter.textContent = `${pad(currentStep + 1)} / ${pad(totalSteps)}`;
 
+    document.body.classList.toggle('is-step-editor', currentStep === 8);
+
     if (currentStep === 0) {
       playIntroAnimation();
     }

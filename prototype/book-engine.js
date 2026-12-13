@@ -501,6 +501,7 @@
       const img = document.createElement('img');
       img.src = item.src;
       img.alt = 'Фото альбому';
+      applyPhotoVisualStyle(frame, img, item);
       frame.appendChild(img);
       wrapper.appendChild(frame);
     } else if (item.type === 'text') {
@@ -675,6 +676,10 @@
       el.style.width = `${item.w}%`;
       el.style.height = `${item.h}%`;
     }
+    if (item.type === 'photo') {
+      positionPhotoFloatBar();
+      syncPhotoFloatValues(item);
+    }
   });
 
   window.addEventListener('pointerup', (e) => {
@@ -729,18 +734,23 @@
 
     if (!ctx || appMode !== 'edit') {
       panel.classList.add('is-hidden');
+      hidePhotoFloatBar();
       return;
     }
 
-    panel.classList.remove('is-hidden');
     if (ctx.item.type === 'text') {
+      hidePhotoFloatBar();
+      panel.classList.remove('is-hidden');
       textControls.classList.remove('is-hidden');
       photoControls.classList.add('is-hidden');
       document.getElementById('font-family-select').value = ctx.item.fontFamily || 'font-serif-editorial';
       document.getElementById('font-size-display').textContent = `${ctx.item.fontSize || 16}px`;
     } else {
-      photoControls.classList.remove('is-hidden');
+      // Photo controls live in the floating toolbar directly under the selected photo
+      panel.classList.add('is-hidden');
       textControls.classList.add('is-hidden');
+      photoControls.classList.add('is-hidden');
+      showPhotoFloatBar(ctx.item);
     }
   }
 
@@ -1610,6 +1620,351 @@
   }
 
   renderPhotoTray();
+  /* ========================================================================
+     Floating Photo Action Bar (under selected photo, rendered above 3D scene)
+     ======================================================================== */
+  const photoFloatBar = document.getElementById('photo-float-bar');
+  const pfbScaleRange = document.getElementById('pfb-scale-range');
+  const pfbScaleVal = document.getElementById('pfb-scale-val');
+  const pfbRotateRange = document.getElementById('pfb-rotate-range');
+  const pfbRotateVal = document.getElementById('pfb-rotate-val');
+  const pfbOpacityRange = document.getElementById('pfb-opacity-range');
+  const pfbOpacityVal = document.getElementById('pfb-opacity-val');
+  const pfbBorderWidth = document.getElementById('pfb-border-width');
+  const pfbBorderWidthVal = document.getElementById('pfb-border-width-val');
+  const pfbBorderRadius = document.getElementById('pfb-border-radius');
+  const pfbBorderRadiusVal = document.getElementById('pfb-border-radius-val');
+  const pfbBorderColor = document.getElementById('pfb-border-color');
+  let activePfbPop = null;
+
+  function applyPhotoVisualStyle(frame, img, item) {
+    if (!frame || !item) return;
+    const opacity = typeof item.opacity === 'number' ? item.opacity : 100;
+    const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 4;
+    const br = typeof item.borderRadius === 'number' ? item.borderRadius : 2;
+    const bc = item.borderColor || '#ffffff';
+
+    frame.style.opacity = String(Math.max(0.1, Math.min(1, opacity / 100)));
+    frame.style.padding = `${bw}px`;
+    frame.style.background = bw > 0 ? bc : 'transparent';
+    frame.style.borderRadius = `${br}px`;
+    frame.style.boxShadow = bw > 0 ? '0 3px 10px rgba(0, 0, 0, 0.09)' : 'none';
+    if (img) {
+      img.style.borderRadius = `${Math.max(0, br - Math.min(bw, 2))}px`;
+    }
+  }
+
+  function setActivePfbPop(popName) {
+    activePfbPop = activePfbPop === popName ? null : popName;
+    if (!photoFloatBar) return;
+    photoFloatBar.querySelectorAll('.pfb-pop').forEach((p) => {
+      p.classList.toggle('is-hidden', p.dataset.pop !== activePfbPop);
+    });
+    photoFloatBar.querySelectorAll('[data-pfb-pop]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.pfbPop === activePfbPop);
+    });
+    positionPhotoFloatBar();
+  }
+
+  function syncPhotoFloatValues(item) {
+    if (!item || !photoFloatBar) return;
+    const wPct = Math.round(item.w || 50);
+    if (pfbScaleRange) pfbScaleRange.value = String(Math.max(15, Math.min(100, wPct)));
+    if (pfbScaleVal) pfbScaleVal.textContent = `${wPct}%`;
+
+    const rot = Math.round(item.rotate || 0);
+    const normRot = ((rot + 180) % 360 + 360) % 360 - 180;
+    if (pfbRotateRange) pfbRotateRange.value = String(normRot);
+    if (pfbRotateVal) pfbRotateVal.textContent = `${normRot}°`;
+
+    const op = typeof item.opacity === 'number' ? item.opacity : 100;
+    if (pfbOpacityRange) pfbOpacityRange.value = String(op);
+    if (pfbOpacityVal) pfbOpacityVal.textContent = `${op}%`;
+
+    const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 4;
+    if (pfbBorderWidth) pfbBorderWidth.value = String(bw);
+    if (pfbBorderWidthVal) pfbBorderWidthVal.textContent = `${bw}px`;
+
+    const br = typeof item.borderRadius === 'number' ? item.borderRadius : 2;
+    if (pfbBorderRadius) pfbBorderRadius.value = String(br);
+    if (pfbBorderRadiusVal) pfbBorderRadiusVal.textContent = `${br}px`;
+
+    const bc = (item.borderColor || '#ffffff').toLowerCase();
+    if (pfbBorderColor) pfbBorderColor.value = bc;
+    photoFloatBar.querySelectorAll('.pfb-color-dot').forEach((d) => {
+      d.classList.toggle('is-active', (d.dataset.pfbColor || '').toLowerCase() === bc);
+    });
+  }
+
+  function positionPhotoFloatBar() {
+    if (!photoFloatBar || photoFloatBar.classList.contains('is-hidden')) return;
+    const el = bookWrapper.querySelector('.canvas-item.is-selected');
+    if (!el) {
+      hidePhotoFloatBar();
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+
+    const barRect = photoFloatBar.getBoundingClientRect();
+    const barW = barRect.width || 440;
+    const barH = barRect.height || 56;
+    const pad = 10;
+
+    let left = rect.left + rect.width / 2;
+    left = Math.max(barW / 2 + pad, Math.min(window.innerWidth - barW / 2 - pad, left));
+
+    let top = rect.bottom + 12;
+    if (top + barH > window.innerHeight - pad) {
+      top = Math.max(pad, rect.top - barH - 12);
+    }
+
+    photoFloatBar.style.left = `${Math.round(left)}px`;
+    photoFloatBar.style.top = `${Math.round(top)}px`;
+  }
+
+  function showPhotoFloatBar(item) {
+    if (!photoFloatBar) return;
+    photoFloatBar.classList.remove('is-hidden');
+    syncPhotoFloatValues(item);
+    requestAnimationFrame(() => positionPhotoFloatBar());
+  }
+
+  function hidePhotoFloatBar() {
+    if (!photoFloatBar) return;
+    photoFloatBar.classList.add('is-hidden');
+    activePfbPop = null;
+    photoFloatBar.querySelectorAll('.pfb-pop').forEach((p) => p.classList.add('is-hidden'));
+    photoFloatBar.querySelectorAll('[data-pfb-pop]').forEach((b) => b.classList.remove('is-active'));
+  }
+
+  function getSelectedPhotoDOM() {
+    const ctx = getSelectedItemContext();
+    if (!ctx || ctx.item.type !== 'photo') return null;
+    const el = bookWrapper.querySelector(`.canvas-item[data-item-id="${ctx.item.id}"]`);
+    const frame = el ? el.querySelector('.photo-frame-box') : null;
+    const img = frame ? frame.querySelector('img') : null;
+    return { ctx, el, frame, img };
+  }
+
+  function applyPhotoScale(targetW) {
+    const info = getSelectedPhotoDOM();
+    if (!info) return;
+    const { ctx, el } = info;
+    const item = ctx.item;
+    const prevW = item.w || 50;
+    const prevH = item.h || 50;
+    const aspect = prevH / prevW;
+    const cx = item.x + prevW / 2;
+    const cy = item.y + prevH / 2;
+
+    const nextW = Math.max(12, Math.min(100, Number(targetW)));
+    const nextH = Math.max(8, Math.min(100, nextW * aspect));
+    item.w = Number(nextW.toFixed(2));
+    item.h = Number(nextH.toFixed(2));
+    item.x = Number((cx - item.w / 2).toFixed(2));
+    item.y = Number((cy - item.h / 2).toFixed(2));
+    clampItemToSafe(item, ctx.pageId, 'move');
+
+    if (el) {
+      el.style.left = `${item.x}%`;
+      el.style.top = `${item.y}%`;
+      el.style.width = `${item.w}%`;
+      el.style.height = `${item.h}%`;
+    }
+    syncPhotoFloatValues(item);
+    positionPhotoFloatBar();
+  }
+
+  function applyPhotoRotation(deg) {
+    const info = getSelectedPhotoDOM();
+    if (!info) return;
+    const { ctx, el } = info;
+    const item = ctx.item;
+    item.rotate = Math.round(deg);
+    clampItemToSafe(item, ctx.pageId, 'move');
+    if (el) {
+      el.style.left = `${item.x}%`;
+      el.style.top = `${item.y}%`;
+      el.style.width = `${item.w}%`;
+      el.style.height = `${item.h}%`;
+      el.style.transform = `rotate(${item.rotate}deg)`;
+    }
+    syncPhotoFloatValues(item);
+    positionPhotoFloatBar();
+  }
+
+  function reorderSelectedLayer(dir) {
+    const ctx = getSelectedItemContext();
+    if (!ctx) return;
+    const list = albumData[ctx.pageId] || [];
+    if (list.length < 2) {
+      showToast('На сторінці лише один елемент');
+      return;
+    }
+    const sorted = list.slice().sort((a, b) => (a.z || 2) - (b.z || 2));
+    sorted.forEach((it, idx) => { it.z = idx + 2; });
+    const idx = sorted.findIndex((it) => it.id === ctx.item.id);
+    if (idx === -1) return;
+
+    if (dir === 'up' && idx < sorted.length - 1) {
+      const tmp = sorted[idx].z;
+      sorted[idx].z = sorted[idx + 1].z;
+      sorted[idx + 1].z = tmp;
+      showToast('Шар переміщено вперед');
+    } else if (dir === 'down' && idx > 0) {
+      const tmp = sorted[idx].z;
+      sorted[idx].z = sorted[idx - 1].z;
+      sorted[idx - 1].z = tmp;
+      showToast('Шар переміщено назад');
+    } else if (dir === 'top') {
+      sorted[idx].z = sorted[sorted.length - 1].z + 1;
+      showToast('Фото поверх усіх шарів');
+    } else if (dir === 'bottom') {
+      sorted.forEach((it) => { it.z = (it.z || 2) + 1; });
+      sorted[idx].z = 2;
+      showToast('Фото позаду всіх шарів');
+    }
+    renderPageItems(ctx.pageId);
+    saveAlbumData(true);
+    positionPhotoFloatBar();
+  }
+
+  if (photoFloatBar) {
+    photoFloatBar.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+    photoFloatBar.querySelectorAll('[data-pfb-pop]').forEach((btn) => {
+      btn.addEventListener('click', () => setActivePfbPop(btn.dataset.pfbPop));
+    });
+
+    photoFloatBar.querySelectorAll('[data-pfb]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.pfb;
+        const ctx = getSelectedItemContext();
+        if (!ctx || ctx.item.type !== 'photo') return;
+
+        if (action === 'delete') {
+          deleteSelectedItem();
+        } else if (action === 'copy') {
+          const list = albumData[ctx.pageId] || [];
+          const maxZ = list.reduce((m, it) => Math.max(m, it.z || 2), 2);
+          const copy = JSON.parse(JSON.stringify(ctx.item));
+          copy.id = 'ph_' + Date.now() + '_cp';
+          copy.x = Number((copy.x + 3).toFixed(2));
+          copy.y = Number((copy.y + 3).toFixed(2));
+          copy.z = maxZ + 1;
+          clampItemToSafe(copy, ctx.pageId, 'move');
+          list.push(copy);
+          selectedItemId = copy.id;
+          renderPageItems(ctx.pageId);
+          updateSelectedControlsUI();
+          saveAlbumData(true);
+          showToast('Фото скопійовано');
+        } else if (action === 'fit') {
+          const isCover = ctx.pageId === 'cover-front' || ctx.pageId === 'endpaper-back';
+          const sx = !isCover && currentDimCm ? Number(((1 / currentDimCm[0]) * 100).toFixed(2)) : 0;
+          const sy = !isCover && currentDimCm ? Number(((1 / currentDimCm[1]) * 100).toFixed(2)) : 0;
+          ctx.item.x = sx;
+          ctx.item.y = sy;
+          ctx.item.w = Number((100 - 2 * sx).toFixed(2));
+          ctx.item.h = Number((100 - 2 * sy).toFixed(2));
+          ctx.item.rotate = 0;
+          renderPageItems(ctx.pageId);
+          syncPhotoFloatValues(ctx.item);
+          positionPhotoFloatBar();
+          saveAlbumData(true);
+          showToast('Розміщено на всю сторінку');
+        } else if (action === 'scale-down') {
+          applyPhotoScale((ctx.item.w || 50) * 0.9);
+          saveAlbumData(true);
+        } else if (action === 'scale-up') {
+          applyPhotoScale((ctx.item.w || 50) * 1.1);
+          saveAlbumData(true);
+        } else if (action === 'rot-m90') {
+          applyPhotoRotation((ctx.item.rotate || 0) - 90);
+          saveAlbumData(true);
+        } else if (action === 'rot-p90') {
+          applyPhotoRotation((ctx.item.rotate || 0) + 90);
+          saveAlbumData(true);
+        } else if (action === 'rot-m5') {
+          applyPhotoRotation((ctx.item.rotate || 0) - 5);
+          saveAlbumData(true);
+        } else if (action === 'rot-p5') {
+          applyPhotoRotation((ctx.item.rotate || 0) + 5);
+          saveAlbumData(true);
+        } else if (action === 'rot-reset') {
+          applyPhotoRotation(0);
+          saveAlbumData(true);
+        } else if (action === 'layer-up') {
+          reorderSelectedLayer('up');
+        } else if (action === 'layer-down') {
+          reorderSelectedLayer('down');
+        } else if (action === 'layer-top') {
+          reorderSelectedLayer('top');
+        } else if (action === 'layer-bottom') {
+          reorderSelectedLayer('bottom');
+        }
+      });
+    });
+
+    if (pfbScaleRange) {
+      pfbScaleRange.addEventListener('input', (e) => applyPhotoScale(e.target.value));
+      pfbScaleRange.addEventListener('change', () => saveAlbumData(true));
+    }
+    if (pfbRotateRange) {
+      pfbRotateRange.addEventListener('input', (e) => applyPhotoRotation(Number(e.target.value)));
+      pfbRotateRange.addEventListener('change', () => saveAlbumData(true));
+    }
+    if (pfbOpacityRange) {
+      pfbOpacityRange.addEventListener('input', (e) => {
+        const info = getSelectedPhotoDOM();
+        if (!info) return;
+        info.ctx.item.opacity = Number(e.target.value);
+        applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+        if (pfbOpacityVal) pfbOpacityVal.textContent = `${info.ctx.item.opacity}%`;
+      });
+      pfbOpacityRange.addEventListener('change', () => saveAlbumData(true));
+    }
+    if (pfbBorderWidth) {
+      pfbBorderWidth.addEventListener('input', (e) => {
+        const info = getSelectedPhotoDOM();
+        if (!info) return;
+        info.ctx.item.borderWidth = Number(e.target.value);
+        applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+        if (pfbBorderWidthVal) pfbBorderWidthVal.textContent = `${info.ctx.item.borderWidth}px`;
+      });
+      pfbBorderWidth.addEventListener('change', () => saveAlbumData(true));
+    }
+    if (pfbBorderRadius) {
+      pfbBorderRadius.addEventListener('input', (e) => {
+        const info = getSelectedPhotoDOM();
+        if (!info) return;
+        info.ctx.item.borderRadius = Number(e.target.value);
+        applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+        if (pfbBorderRadiusVal) pfbBorderRadiusVal.textContent = `${info.ctx.item.borderRadius}px`;
+      });
+      pfbBorderRadius.addEventListener('change', () => saveAlbumData(true));
+    }
+    const setBorderColor = (hex) => {
+      const info = getSelectedPhotoDOM();
+      if (!info) return;
+      info.ctx.item.borderColor = hex;
+      if ((info.ctx.item.borderWidth ?? 4) === 0) info.ctx.item.borderWidth = 4;
+      applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+      syncPhotoFloatValues(info.ctx.item);
+      saveAlbumData(true);
+    };
+    if (pfbBorderColor) {
+      pfbBorderColor.addEventListener('input', (e) => setBorderColor(e.target.value));
+    }
+    photoFloatBar.querySelectorAll('.pfb-color-dot').forEach((dot) => {
+      dot.addEventListener('click', () => setBorderColor(dot.dataset.pfbColor));
+    });
+
+    window.addEventListener('resize', () => positionPhotoFloatBar());
+    window.addEventListener('scroll', () => positionPhotoFloatBar(), true);
+  }
+
   window.ThisPrintBook = {
     syncConfig,
     openFirstSpread: () => goToLeaf(0, false),
