@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -695,6 +695,13 @@
 
         <!-- Constructor Toolbar (only visible in Конструктор mode) -->
         <div id="editor-toolbar" class="constructor-toolbar is-hidden">
+          <div class="toolbar-row page-side-row">
+            <span class="side-label">Редагуєте:</span>
+            <div class="side-switch" role="tablist" aria-label="Яку сторінку редагувати">
+              <button id="side-left-btn" class="side-btn" type="button">◀ Ліва сторінка<span class="side-btn-sub"></span></button>
+              <button id="side-right-btn" class="side-btn" type="button">Права сторінка<span class="side-btn-sub"></span> ▶</button>
+            </div>
+          </div>
           <div class="toolbar-row">
             <div class="toolbar-group">
               <label for="add-photo-input" class="tb-btn tb-primary">
@@ -928,7 +935,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=24"></script>
-  <script src="app.js?v=24"></script>
+  <script src="book-engine.js?v=25"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>

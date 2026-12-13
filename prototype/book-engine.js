@@ -409,19 +409,38 @@
     if (targetEl) {
       const face = targetEl.closest('.face');
       if (face) sideWord = face.classList.contains('back') ? 'Ліва' : 'Права';
-      if (sideWord && pageId !== 'endpaper-back') {
-        const tag = document.createElement('div');
-        tag.className = 'page-side-tag ' + (sideWord === 'Ліва' ? 'is-left' : 'is-right');
-        tag.textContent = `${sideWord} сторінка · ${targetEl.dataset.pageTitle}`;
-        targetEl.appendChild(tag);
-      }
     }
     if (targetEl && badge) {
       badge.textContent = sideWord && pageId !== 'endpaper-back'
         ? `${sideWord} · ${targetEl.dataset.pageTitle}`
         : targetEl.dataset.pageTitle;
     }
+    updateSideButtons();
   }
+
+  function updateSideButtons() {
+    const ids = getSpreadIds();
+    [['left', ids.left], ['right', ids.right]].forEach(([side, id]) => {
+      const btn = document.getElementById(side === 'left' ? 'side-left-btn' : 'side-right-btn');
+      if (!btn) return;
+      const c = id && bookWrapper.querySelector(`.page-canvas[data-page-id="${id}"]`);
+      btn.disabled = !c;
+      btn.classList.toggle('is-active', !!c && id === activePageId);
+      const num = c ? ` · ${c.dataset.pageTitle.replace('Сторінка ', 'стор. ')}` : '';
+      btn.querySelector('.side-btn-sub').textContent = num;
+    });
+  }
+
+  ['left', 'right'].forEach((side) => {
+    const btn = document.getElementById(side === 'left' ? 'side-left-btn' : 'side-right-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const id = getSpreadIds()[side];
+      if (!id) return;
+      deselectAllItems();
+      setActivePage(id);
+    });
+  });
 
   /* ========================================================================
      Page Item Rendering

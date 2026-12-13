@@ -2601,3 +2601,14 @@ body.is-editor-mode .page-side-tag { display: block; }
 .page-side-tag.is-left::before { content: '◀ '; }
 .page-side-tag.is-right::after { content: ' ▶'; }
 body.is-editor-mode .page-canvas.active-target-page { box-shadow: inset 0 0 0 3px rgba(166, 138, 109, 0.9); }
+/* Перемикач: яку сторінку редагуємо */
+.page-side-tag { display: none !important; }
+.page-side-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.side-label { font-size: 12px; color: var(--ink-secondary); }
+.side-switch { display: inline-flex; border: 1px solid rgba(42,38,35,.25); border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.6); }
+.side-btn { border: 0; background: transparent; padding: 8px 16px; font: 600 13px/1.2 var(--font-sans, sans-serif); color: var(--ink-primary); cursor: pointer; white-space: nowrap; }
+.side-btn + .side-btn { border-left: 1px solid rgba(42,38,35,.2); }
+.side-btn .side-btn-sub { font-weight: 400; color: var(--ink-secondary); }
+.side-btn.is-active { background: #2a2623; color: #fff; }
+.side-btn.is-active .side-btn-sub { color: rgba(255,255,255,.75); }
+.side-btn:disabled { opacity: .4; cursor: default; }
