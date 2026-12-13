@@ -404,8 +404,22 @@
     });
     const targetEl = bookWrapper.querySelector(`.page-canvas[data-page-id="${pageId}"]`);
     const badge = document.getElementById('active-page-badge');
+    bookWrapper.querySelectorAll('.page-side-tag').forEach((n) => n.remove());
+    let sideWord = '';
+    if (targetEl) {
+      const face = targetEl.closest('.face');
+      if (face) sideWord = face.classList.contains('back') ? 'Ліва' : 'Права';
+      if (sideWord && pageId !== 'endpaper-back') {
+        const tag = document.createElement('div');
+        tag.className = 'page-side-tag ' + (sideWord === 'Ліва' ? 'is-left' : 'is-right');
+        tag.textContent = `${sideWord} сторінка · ${targetEl.dataset.pageTitle}`;
+        targetEl.appendChild(tag);
+      }
+    }
     if (targetEl && badge) {
-      badge.textContent = targetEl.dataset.pageTitle;
+      badge.textContent = sideWord && pageId !== 'endpaper-back'
+        ? `${sideWord} · ${targetEl.dataset.pageTitle}`
+        : targetEl.dataset.pageTitle;
     }
   }
 
