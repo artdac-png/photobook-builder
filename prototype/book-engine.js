@@ -266,7 +266,8 @@
     }
 
     // Adapt back cover imprint text color to the chosen cover color (dark vs light cover)
-    const isDarkBackCover = (cfg.coverType || 'velour') === 'velour'
+    const isTextileCover = (cfg.coverType || 'velour') === 'velour' || cfg.coverType === 'fabric';
+    const isDarkBackCover = isTextileCover
       && ['sage', 'clay', 'graphite'].includes(cfg.swatch || 'milk');
     const backCoverItems = albumData['endpaper-back'] || [];
     const backImprint = backCoverItems.find((it) => it.id === 'eb1');
@@ -280,7 +281,7 @@
     const coverItems = albumData['cover-front'] || [];
     const mainTitleItem = coverItems.find((it) => it.id === 'c1');
     const yearItem = coverItems.find((it) => it.id === 'c2');
-    const hideCanvasTitle = cfg.coverType === 'velour' && (
+    const hideCanvasTitle = isTextileCover && (
       cfg.finish === 'clean' || cfg.finish === 'shield' || cfg.finish === 'photo' || cfg.finish === 'catalog'
     );
     coverLocked = hideCanvasTitle;
@@ -292,7 +293,7 @@
     if (mainTitleItem) {
       mainTitleItem.text = hideCanvasTitle ? '' : (cfg.customText || 'Наша історія');
 
-      if (cfg.coverType === 'velour' && (cfg.finish === 'engraving' || cfg.finish === 'film')) {
+      if (isTextileCover && (cfg.finish === 'engraving' || cfg.finish === 'film')) {
         // Sync position & size edited directly on Step 3 onto 3D book cover
         if (typeof cfg.engraveX === 'number' && typeof cfg.engraveY === 'number') {
           mainTitleItem.x = Math.max(0, Math.min(82, Number((cfg.engraveX - mainTitleItem.w / 2).toFixed(1))));
@@ -303,7 +304,7 @@
         }
       }
 
-      if (cfg.coverType === 'velour' && cfg.finish === 'film' && cfg.filmColor) {
+      if (isTextileCover && cfg.finish === 'film' && cfg.filmColor) {
         mainTitleItem.color = FILM_COLOR_MAP[cfg.filmColor] || '#dfc078';
         mainTitleItem.fontFamily = 'font-script-hand';
       } else if (cfg.coverType === 'velour' && cfg.finish === 'engraving') {
@@ -316,7 +317,7 @@
     }
     if (yearItem) {
       yearItem.text = hideCanvasTitle ? '' : '2026';
-      yearItem.color = cfg.coverType === 'velour' ? (ENGRAVE_TONE_MAP[cfg.swatch] || '#6e675e') : '#6e675e';
+      yearItem.color = isTextileCover ? (ENGRAVE_TONE_MAP[cfg.swatch] || '#6e675e') : '#6e675e';
     }
     renderPageItems('cover-front');
 
@@ -794,7 +795,7 @@
     }
     const newId = 'txt_' + Date.now();
     const isDarkCover = activePageId === 'endpaper-back'
-      && bookWrapper.dataset.coverType === 'velour'
+      && ['velour', 'fabric'].includes(bookWrapper.dataset.coverType)
       && ['sage', 'clay', 'graphite'].includes(bookWrapper.dataset.swatch);
     const isDarkPage = activePageId === 'endpaper-back' ? isDarkCover : pageColor === 'black';
     if (!albumData[activePageId]) albumData[activePageId] = [];

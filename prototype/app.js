@@ -44,7 +44,12 @@
   const swatchNameEl = document.getElementById('swatchName');
   const velourSwatchesWrap = document.getElementById('velourSwatchesWrap');
   const photoCoverNote = document.getElementById('photoCoverNote');
+  const finishEyebrow = document.getElementById('finishEyebrow');
   const finishMetaHint = document.getElementById('finishMetaHint');
+  const packagingBtns = document.querySelectorAll('.packaging-btn');
+  const finalOrderSummary = document.getElementById('finalOrderSummary');
+  const orderConfirmNote = document.getElementById('orderConfirmNote');
+  const finishOrderBtn = document.getElementById('finishOrderBtn');
   const coverTitleInput = document.getElementById('coverTitleInput');
   const customTextPanel = document.getElementById('customTextPanel');
   const engraveAdjustRow = document.getElementById('engraveAdjustRow');
@@ -136,7 +141,13 @@
     pageColor: 'white',
     pageColorLabel: 'Білі стор.',
     pageCount: 20,
+    packaging: 'box',
+    packagingLabel: 'Короб',
   };
+
+  function isTextileCover() {
+    return config.coverType === 'velour' || config.coverType === 'fabric';
+  }
 
   function syncPhysicalOverlays() {
     const bookDim = BOOK_CM[config.sizeKey] || { w: 20, h: 20 };
@@ -198,20 +209,54 @@
   }
 
   function updateSummary() {
-    const isVelour = config.coverType === 'velour';
+    const isTextile = isTextileCover();
+    const isFabric = config.coverType === 'fabric';
 
-    swatchNameEl.textContent = isVelour
-      ? `Велюр · ${config.swatchName}`
+    swatchNameEl.textContent = isTextile
+      ? `${config.coverLabel} · ${config.swatchName}`
       : config.coverLabel;
 
-    velourSwatchesWrap.classList.toggle('is-hidden', !isVelour);
-    photoCoverNote.classList.toggle('is-hidden', isVelour);
+    velourSwatchesWrap.classList.toggle('is-hidden', !isTextile);
+    photoCoverNote.classList.toggle('is-hidden', isTextile);
 
-    afterCoverNextText.textContent = isVelour ? 'Далі · Оздоблення' : 'Далі · Прошарок';
-    backFromPagesBtn.textContent = isVelour ? '← Оздоблення' : '← Покриття';
+    if (finishEyebrow) {
+      finishEyebrow.textContent = isFabric
+        ? 'КРОК 03 · ОЗДОБЛЕННЯ ТКАНИНИ'
+        : 'КРОК 03 · ОЗДОБЛЕННЯ ВЕЛЮРУ';
+    }
 
-    const coverShort = isVelour ? `Велюр (${config.finishLabel})` : config.coverLabel;
+    // For Тканина: Шильд, Фотовставка, Тиснення, Плівка, Без оздоблення (Гравіювання недоступне)
+    const engraveBtn = document.querySelector('.finish-btn[data-finish="engraving"]');
+    if (engraveBtn) {
+      engraveBtn.classList.toggle('is-hidden', isFabric);
+    }
+    if (isFabric && config.finish === 'engraving') {
+      const fallbackBtn = document.querySelector('.finish-btn[data-finish="shield"]');
+      if (fallbackBtn) {
+        fallbackBtn.click();
+        return;
+      }
+    }
+
+    afterCoverNextText.textContent = isTextile ? 'Далі · Оздоблення' : 'Далі · Прошарок';
+    backFromPagesBtn.textContent = isTextile ? '← Оздоблення' : '← Покриття';
+
+    const coverShort = isTextile ? `${config.coverLabel} (${config.finishLabel})` : config.coverLabel;
     editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum} · ${config.pageColorLabel} · ${config.pageCount} стор.`;
+
+    if (finalOrderSummary) {
+      const coverFull = isTextile
+        ? `${config.coverLabel} (${config.swatchName}) · ${config.finishLabel}`
+        : config.coverLabel;
+      finalOrderSummary.innerHTML = `
+        <div class="summary-pill"><span>Розмір</span><strong>${config.size}</strong></div>
+        <div class="summary-pill"><span>Обкладинка</span><strong>${coverFull}</strong></div>
+        <div class="summary-pill"><span>Сторінки</span><strong>${config.pageType} · ${config.pageColorLabel} · ${config.pageCount} стор.</strong></div>
+        <div class="summary-pill"><span>Калька</span><strong>${config.vellum}</strong></div>
+        <div class="summary-pill"><span>Пакування</span><strong>${config.packagingLabel}</strong></div>
+      `;
+    }
+
     syncPhysicalOverlays();
     sync3DBook();
   }
@@ -236,13 +281,14 @@
       dot.classList.toggle('is-active', idx === currentStep);
     });
 
-    frameCounter.textContent = `0${currentStep + 1} / 0${totalSteps}`;
+    const pad = (n) => String(n).padStart(2, '0');
+    frameCounter.textContent = `${pad(currentStep + 1)} / ${pad(totalSteps)}`;
 
     if (currentStep === 0) {
       playIntroAnimation();
     }
 
-    if (currentStep === totalSteps - 1) {
+    if (currentStep === 8) {
       sync3DBook();
     }
   }
@@ -263,17 +309,17 @@
   });
 
   afterCoverNextBtn.addEventListener('click', () => {
-    goToStep(config.coverType === 'velour' ? 3 : 4);
+    goToStep(isTextileCover() ? 3 : 4);
   });
 
   backFromPagesBtn.addEventListener('click', () => {
-    goToStep(config.coverType === 'velour' ? 3 : 2);
+    goToStep(isTextileCover() ? 3 : 2);
   });
 
   dots.forEach((dot) => {
     dot.addEventListener('click', () => {
       const target = Number(dot.dataset.step);
-      if (target === 3 && config.coverType !== 'velour') {
+      if (target === 3 && !isTextileCover()) {
         goToStep(4);
         return;
       }
@@ -282,7 +328,7 @@
   });
 
   brandReplayBtn.addEventListener('click', () => goToStep(0));
-  openBookBtn.addEventListener('click', () => goToStep(totalSteps - 1));
+  openBookBtn.addEventListener('click', () => goToStep(8));
 
   // Step 1: Book size (6 real THIS PRINT sizes)
   const sizeClasses = ['format-square', 'size-20x20', 'size-20x26', 'size-20x30', 'size-30x20', 'size-26x26', 'size-30x30'];
@@ -611,18 +657,39 @@
     btn.addEventListener('click', () => setPageCount(btn.dataset.pages));
   });
 
-  // Keyboard arrows step frames on Frames 01-07 (last frame handles its own 3D page turning)
+  // Step 9: Packaging (Короб / Мішечок / Без пакування)
+  packagingBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      packagingBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.packaging = btn.dataset.packaging;
+      config.packagingLabel = btn.dataset.label;
+      if (orderConfirmNote) orderConfirmNote.classList.add('is-hidden');
+      updateSummary();
+    });
+  });
+
+  if (finishOrderBtn && orderConfirmNote) {
+    finishOrderBtn.addEventListener('click', () => {
+      orderConfirmNote.classList.remove('is-hidden');
+      try {
+        localStorage.setItem('thisprint_order_config_v1', JSON.stringify(config));
+      } catch (e) {}
+    });
+  }
+
+  // Keyboard arrows step frames on non-3D frames (Frame 09 / step 8 handles its own 3D page turning)
   window.addEventListener('keydown', (e) => {
-    if (currentStep === totalSteps - 1) return;
+    if (currentStep === 8) return;
     const tag = document.activeElement && document.activeElement.tagName;
     const isEditing = tag === 'INPUT' || (document.activeElement && document.activeElement.isContentEditable);
     if (isEditing) return;
     if (e.key === 'ArrowRight') {
-      if (currentStep === 2 && config.coverType !== 'velour') goToStep(4);
+      if (currentStep === 2 && !isTextileCover()) goToStep(4);
       else goToStep(currentStep + 1);
     }
     if (e.key === 'ArrowLeft') {
-      if (currentStep === 4 && config.coverType !== 'velour') goToStep(2);
+      if (currentStep === 4 && !isTextileCover()) goToStep(2);
       else goToStep(currentStep - 1);
     }
   });

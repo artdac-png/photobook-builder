@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -70,17 +70,18 @@
     </button>
 
     <div class="cinema-progress" aria-label="Етапи створення фотокниги">
-      <span class="frame-counter" id="frameCounter">01 / 09</span>
+      <span class="frame-counter" id="frameCounter">01 / 10</span>
       <div class="frame-dots" role="tablist">
-        <button class="frame-dot is-active" data-step="0" aria-label="1. Вступ" type="button"></button>
-        <button class="frame-dot" data-step="1" aria-label="2. Розмір книги" type="button"></button>
-        <button class="frame-dot" data-step="2" aria-label="3. Покриття книги" type="button"></button>
-        <button class="frame-dot" data-step="3" aria-label="4. Оздоблення обкладинки" type="button"></button>
-        <button class="frame-dot" data-step="4" aria-label="5. Прошарок сторінок" type="button"></button>
-        <button class="frame-dot" data-step="5" aria-label="6. Калька" type="button"></button>
-        <button class="frame-dot" data-step="6" aria-label="7. Колір сторінок" type="button"></button>
-        <button class="frame-dot" data-step="7" aria-label="8. Кількість сторінок" type="button"></button>
-        <button class="frame-dot" data-step="8" aria-label="9. Макет" type="button"></button>
+        <button class="frame-dot is-active" data-step="0" data-tooltip="1. Вступ" aria-label="1. Вступ" type="button"></button>
+        <button class="frame-dot" data-step="1" data-tooltip="2. Розмір книги" aria-label="2. Розмір книги" type="button"></button>
+        <button class="frame-dot" data-step="2" data-tooltip="3. Покриття книги" aria-label="3. Покриття книги" type="button"></button>
+        <button class="frame-dot" data-step="3" data-tooltip="4. Оздоблення обкладинки" aria-label="4. Оздоблення обкладинки" type="button"></button>
+        <button class="frame-dot" data-step="4" data-tooltip="5. Прошарок сторінок" aria-label="5. Прошарок сторінок" type="button"></button>
+        <button class="frame-dot" data-step="5" data-tooltip="6. Калька" aria-label="6. Калька" type="button"></button>
+        <button class="frame-dot" data-step="6" data-tooltip="7. Колір сторінок" aria-label="7. Колір сторінок" type="button"></button>
+        <button class="frame-dot" data-step="7" data-tooltip="8. Кількість сторінок" aria-label="8. Кількість сторінок" type="button"></button>
+        <button class="frame-dot" data-step="8" data-tooltip="9. Макет" aria-label="9. Макет" type="button"></button>
+        <button class="frame-dot" data-step="9" data-tooltip="10. Пакування" aria-label="10. Пакування" type="button"></button>
       </div>
     </div>
   </header>
@@ -261,11 +262,12 @@
           </div>
         </div>
 
-        <!-- Cover type selector: Matte / Glossy / Velour -->
+        <!-- Cover type selector: Matte / Glossy / Velour / Fabric -->
         <div class="segmented-tabs" role="radiogroup" aria-label="Тип покриття">
           <button class="seg-tab cover-type-btn" data-cover-type="matte" data-label="Фотообкладинка · Мат" type="button">Мат</button>
           <button class="seg-tab cover-type-btn" data-cover-type="gloss" data-label="Фотообкладинка · Глянець" type="button">Глянець</button>
           <button class="seg-tab cover-type-btn is-selected" data-cover-type="velour" data-label="Велюр" type="button">Велюр</button>
+          <button class="seg-tab cover-type-btn" data-cover-type="fabric" data-label="Тканина" type="button">Тканина</button>
         </div>
 
         <p class="swatch-active-name" id="swatchName">Велюр · Молочний</p>
@@ -298,10 +300,10 @@
       </div>
     </section>
 
-    <!-- FRAME 04: ОЗДОБЛЕННЯ ОБКЛАДИНКИ (ТІЛЬКИ ДЛЯ ВЕЛЮРУ) -->
-    <section class="frame frame-finish" data-step="3" id="frameFinish" aria-label="Оздоблення велюрової обкладинки">
+    <!-- FRAME 04: ОЗДОБЛЕННЯ ОБКЛАДИНКИ (ДЛЯ ВЕЛЮРУ ТА ТКАНИНИ) -->
+    <section class="frame frame-finish" data-step="3" id="frameFinish" aria-label="Оздоблення обкладинки">
       <div class="frame-inner centered">
-        <p class="eyebrow">КРОК 03 · ОЗДОБЛЕННЯ ВЕЛЮРУ</p>
+        <p class="eyebrow" id="finishEyebrow">КРОК 03 · ОЗДОБЛЕННЯ ВЕЛЮРУ</p>
         <h2 class="frame-title">Як оздобимо обкладинку?</h2>
 
         <div class="book-stage is-closeup">
@@ -340,7 +342,7 @@
           <button class="finish-chip finish-btn" data-finish="photo" data-label="Фотовставка" data-hint="+120 грн · оберіть розмір і розташування віконця" type="button">Фотовставка</button>
           <button class="finish-chip finish-btn" data-finish="film" data-label="Напис плівкою" data-hint="+75–400 грн · розрахунок індивідуальний" type="button">Напис плівкою</button>
           <button class="finish-chip finish-btn" data-finish="catalog" data-label="Тиснення з каталогу" data-hint="Фіксований розмір кліше · масштаб показано відносно обраної книги" type="button">Тиснення з каталогу</button>
-          <button class="finish-chip finish-btn" data-finish="clean" data-label="Без оздоблення" data-hint="Чиста мінімалістична обкладинка з велюру" type="button">Без оздоблення</button>
+          <button class="finish-chip finish-btn" data-finish="clean" data-label="Без оздоблення" data-hint="Чиста мінімалістична обкладинка без оздоблення" type="button">Без оздоблення</button>
         </div>
 
         <p class="finish-meta-hint" id="finishMetaHint">Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті</p>
@@ -690,7 +692,15 @@
             <button id="mode-edit-btn" class="mode-btn" type="button">Конструктор</button>
           </div>
 
-          <span class="spread-format-badge" id="editorSummaryBadge">20 × 20 см · Велюр · SLIMBOOK</span>
+          <div class="editor-header-right">
+            <span class="spread-format-badge" id="editorSummaryBadge">20 × 20 см · Велюр · SLIMBOOK</span>
+            <button class="btn-primary btn-compact" id="toPackagingBtn" data-next type="button">
+              <span>Пакування</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <!-- Constructor Toolbar (only visible in Конструктор mode) -->
@@ -933,9 +943,76 @@
       </div>
     </section>
 
+    <!-- FRAME 10: ПАКУВАННЯ (КОРОБ / МІШЕЧОК / БЕЗ ПАКУВАННЯ) -->
+    <section class="frame frame-packaging" data-step="9" id="framePackaging" aria-label="Пакування фотокниги">
+      <div class="frame-inner centered wide">
+        <p class="eyebrow">КРОК 09 · ПАКУВАННЯ</p>
+        <h2 class="frame-title">Як збережемо вашу фотокнигу?</h2>
+        <p class="frame-subtitle">Оберіть подарунковий короб або лляний мішечок для дбайливого зберігання</p>
+
+        <div class="packaging-grid" role="radiogroup" aria-label="Варіанти пакування">
+          <button class="packaging-card packaging-btn is-selected" data-packaging="box" data-label="Короб" type="button">
+            <div class="packaging-art" aria-hidden="true">
+              <svg viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="28" width="100" height="66" rx="4" fill="#E6DEC8" stroke="#6E675E" stroke-width="1.2"/>
+                <rect x="16" y="18" width="108" height="18" rx="3" fill="#EFE8D9" stroke="#6E675E" stroke-width="1.2"/>
+                <line x1="70" y1="18" x2="70" y2="94" stroke="#A68A6D" stroke-width="2" stroke-dasharray="3 2"/>
+                <path d="M58 18 C58 10, 68 10, 70 18 C72 10, 82 10, 82 18" stroke="#A68A6D" stroke-width="1.4" stroke-linecap="round"/>
+                <rect x="52" y="54" width="36" height="14" rx="2" fill="rgba(255,255,255,0.55)" stroke="#9A9186" stroke-width="0.8"/>
+                <line x1="60" y1="61" x2="80" y2="61" stroke="#6E675E" stroke-width="1" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <strong class="packaging-name">Короб для фотокниги</strong>
+            <span class="packaging-desc">Твердий подарунковий короб в тон обкладинки — надійно захищає книгу роками</span>
+          </button>
+
+          <button class="packaging-card packaging-btn" data-packaging="pouch" data-label="Мішечок" type="button">
+            <div class="packaging-art" aria-hidden="true">
+              <svg viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M36 30 L104 30 L110 92 C110 96, 107 98, 102 98 L38 98 C33 98, 30 96, 30 92 Z" fill="#EFE8DA" stroke="#6E675E" stroke-width="1.2"/>
+                <path d="M36 30 C44 22, 54 18, 70 18 C86 18, 96 22, 104 30" fill="#E6DEC8" stroke="#6E675E" stroke-width="1.2"/>
+                <line x1="34" y1="38" x2="106" y2="38" stroke="#A68A6D" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <path d="M106 38 C116 38, 118 48, 112 56" stroke="#A68A6D" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="112" cy="57" r="2.2" fill="#A68A6D"/>
+                <text x="70" y="72" text-anchor="middle" fill="#6E675E" font-family="Cormorant Garamond,Georgia,serif" font-size="13" letter-spacing="2">TP</text>
+              </svg>
+            </div>
+            <strong class="packaging-name">Тканинний мішечок</strong>
+            <span class="packaging-desc">М'який лляний мішечок на зав'язках — дбайливе зберігання від пилу та подряпин</span>
+          </button>
+
+          <button class="packaging-card packaging-btn" data-packaging="none" data-label="Без пакування" type="button">
+            <div class="packaging-art" aria-hidden="true">
+              <svg viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="36" y="20" width="68" height="74" rx="3" fill="#F4EFE6" stroke="#6E675E" stroke-width="1.2"/>
+                <line x1="46" y1="20" x2="46" y2="94" stroke="#9A9186" stroke-width="1"/>
+                <line x1="58" y1="52" x2="90" y2="52" stroke="#6E675E" stroke-width="1.1" stroke-linecap="round"/>
+                <line x1="65" y1="60" x2="83" y2="60" stroke="#9A9186" stroke-width="0.9" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <strong class="packaging-name">Без додаткового пакування</strong>
+            <span class="packaging-desc">Стандартне захисне пакування для безпечної доставки</span>
+          </button>
+        </div>
+
+        <div class="final-summary-card" id="finalOrderSummary" aria-live="polite"></div>
+
+        <p class="order-confirm-note is-hidden" id="orderConfirmNote">
+          Ваш макет і параметри фотокниги збережено! Можете повернутися до будь-якого кроку або оформити замовлення.
+        </p>
+
+        <div class="frame-nav">
+          <button class="btn-ghost" data-prev type="button">← Макет</button>
+          <button class="btn-primary" id="finishOrderBtn" type="button">
+            <span>Готово · Зберегти вибір</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <script src="book-engine.js?v=26"></script>
-  <script src="app.js?v=26"></script>
+  <script src="book-engine.js?v=27"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>
