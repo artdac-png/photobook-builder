@@ -138,9 +138,11 @@
 
       const frontPageId = `page-${frontNum}`;
       const backPageId = isLast ? 'endpaper-back' : `page-${backNum}`;
-      const backFaceClass = isLast ? 'face back tp-endpaper' : 'face back cotton-paper';
-      const backTitle = isLast ? 'Задній форзац' : `Сторінка ${backNum}`;
-      const backDecor = isLast ? '<div class="endpaper-border-decor"></div>' : '';
+      const backFaceClass = isLast ? 'face back tp-cover-back' : 'face back cotton-paper';
+      const backTitle = isLast ? 'Задня обкладинка' : `Сторінка ${backNum}`;
+      const backDecor = isLast
+        ? '<div class="cover-texture" aria-hidden="true"></div><div class="cover-spine-hinge" aria-hidden="true"></div>'
+        : '';
 
       leaf.innerHTML = `
         <div class="face front cotton-paper">
@@ -243,10 +245,10 @@
     const nextPageColor = cfg.pageColor === 'black' ? 'black' : 'white';
     bookWrapper.dataset.pageColor = nextPageColor;
 
-    // Auto-adapt text legibility on inner pages & endpapers when toggling White <-> Black pages
+    // Auto-adapt text legibility on inner pages & front endpaper when toggling White <-> Black pages
     if (nextPageColor !== pageColor) {
       pageColor = nextPageColor;
-      const innerPageIds = ['cover-back', 'page-1', 'page-2', 'page-3', 'page-4', 'page-5', 'endpaper-back'];
+      const innerPageIds = ['cover-back', 'page-1', 'page-2', 'page-3', 'page-4', 'page-5'];
       innerPageIds.forEach((pid) => {
         (albumData[pid] || []).forEach((it) => {
           if (it.type !== 'text') return;
@@ -258,6 +260,16 @@
         });
         renderPageItems(pid);
       });
+    }
+
+    // Adapt back cover imprint text color to the chosen cover color (dark vs light cover)
+    const isDarkBackCover = (cfg.coverType || 'velour') === 'velour'
+      && ['sage', 'clay', 'graphite'].includes(cfg.swatch || 'milk');
+    const backCoverItems = albumData['endpaper-back'] || [];
+    const backImprint = backCoverItems.find((it) => it.id === 'eb1');
+    if (backImprint) {
+      backImprint.color = isDarkBackCover ? '#f2ece2' : '#2a2623';
+      renderPageItems('endpaper-back');
     }
 
     // 3. Cover title synced to cover-front primary text items
@@ -736,7 +748,10 @@
       return;
     }
     const newId = 'txt_' + Date.now();
-    const isDarkPage = pageColor === 'black';
+    const isDarkCover = activePageId === 'endpaper-back'
+      && bookWrapper.dataset.coverType === 'velour'
+      && ['sage', 'clay', 'graphite'].includes(bookWrapper.dataset.swatch);
+    const isDarkPage = activePageId === 'endpaper-back' ? isDarkCover : pageColor === 'black';
     if (!albumData[activePageId]) albumData[activePageId] = [];
     albumData[activePageId].push({
       id: newId, type: 'text', x: 18, y: 42, w: 64, h: 14, rotate: 0, z: 20,

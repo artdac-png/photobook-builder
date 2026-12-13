@@ -514,7 +514,8 @@ body {
   transition: opacity 0.45s ease, background 0.45s ease;
 }
 
-.photobook[data-cover-type="velour"] .cover-texture {
+.photobook[data-cover-type="velour"] .cover-texture,
+.book-wrapper[data-cover-type="velour"] .cover-texture {
   opacity: 0.44;
   background:
     radial-gradient(circle at 26% 22%, rgba(255, 255, 255, 0.34), transparent 60%),
@@ -526,7 +527,8 @@ body {
   --book-spine: #bfb6a7;
 }
 
-.photobook[data-cover-type="matte"] .cover-texture {
+.photobook[data-cover-type="matte"] .cover-texture,
+.book-wrapper[data-cover-type="matte"] .cover-texture {
   opacity: 0.25;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.08));
 }
@@ -536,7 +538,8 @@ body {
   --book-spine: #b9af9f;
 }
 
-.photobook[data-cover-type="gloss"] .cover-texture {
+.photobook[data-cover-type="gloss"] .cover-texture,
+.book-wrapper[data-cover-type="gloss"] .cover-texture {
   opacity: 0.65;
   background: linear-gradient(
     118deg,
@@ -2174,6 +2177,11 @@ body {
   border-left: 6px solid var(--book-spine);
 }
 
+.tp-cover-back {
+  background: var(--book-bg) !important;
+  border-right: 6px solid var(--book-spine);
+}
+
 .cover-spine-hinge {
   position: absolute;
   top: 0; bottom: 0; left: 16px;
@@ -2181,6 +2189,12 @@ body {
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.12));
   pointer-events: none;
   z-index: 4;
+}
+
+.tp-cover-back .cover-spine-hinge {
+  left: auto;
+  right: 16px;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.12));
 }
 
 .tp-endpaper {
