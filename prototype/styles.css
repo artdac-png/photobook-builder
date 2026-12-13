@@ -2806,3 +2806,72 @@ body.is-editor-mode .page-canvas.active-target-page { box-shadow: inset 0 0 0 3p
 }.book-wrapper[data-cover-type="fabric"][data-finish="catalog"] .tp-cover-cliche { display: flex; }
 .book-wrapper[data-cover-type="fabric"][data-finish="shield"] .tp-cover-shield { display: flex; }
 .book-wrapper[data-cover-type="fabric"][data-finish="photo"] .tp-cover-window { display: flex; }
+/* ===== Налаштування короба (покриття, колір, оздоблення, ціна) ===== */
+.packaging-price {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(166, 138, 109, 0.16);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.box-config-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 820px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--border-soft);
+}
+.box-config-panel.is-hidden {
+  display: none;
+}
+.box-config-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.box-config-label {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.box-config-label strong {
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+.compact-tabs {
+  margin: 0;
+}
+.compact-swatches {
+  gap: 10px;
+}
+.compact-swatches .swatch-btn {
+  width: 26px;
+  height: 26px;
+}
+.box-finish-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.box-finish-btn.is-hidden {
+  display: none !important;
+}
+.box-price-note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.box-price-note strong {
+  color: var(--ink-primary);
+}

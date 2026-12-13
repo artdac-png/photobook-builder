@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -963,7 +963,8 @@
               </svg>
             </div>
             <strong class="packaging-name">Короб для фотокниги</strong>
-            <span class="packaging-desc">Твердий подарунковий короб в тон обкладинки — надійно захищає книгу роками</span>
+            <span class="packaging-price" id="boxPriceBadge">1050 грн</span>
+            <span class="packaging-desc">Твердий подарунковий короб (велюр або тканина) — надійно захищає книгу роками</span>
           </button>
 
           <button class="packaging-card packaging-btn" data-packaging="pouch" data-label="Мішечок" type="button">
@@ -995,6 +996,44 @@
           </button>
         </div>
 
+        <!-- Box Configurator (visible when Короб is selected) -->
+        <div class="box-config-panel" id="boxConfigPanel">
+          <div class="box-config-row">
+            <span class="box-config-label">Покриття короба:</span>
+            <div class="segmented-tabs compact-tabs" role="radiogroup" aria-label="Покриття короба">
+              <button class="seg-tab box-cover-btn is-selected" data-box-cover="velour" data-label="Велюр" type="button">Велюр</button>
+              <button class="seg-tab box-cover-btn" data-box-cover="fabric" data-label="Тканина" type="button">Тканина</button>
+            </div>
+          </div>
+
+          <div class="box-config-row">
+            <span class="box-config-label">Колір: <strong id="boxSwatchName">Молочний</strong></span>
+            <div class="swatch-row compact-swatches" role="radiogroup" aria-label="Колір короба">
+              <button class="swatch-btn box-swatch-btn is-selected" data-box-swatch="milk" data-name="Молочний" style="--swatch: #EAE3D5" aria-label="Молочний" type="button"></button>
+              <button class="swatch-btn box-swatch-btn" data-box-swatch="sand" data-name="Теплий пісок" style="--swatch: #D8CBB8" aria-label="Теплий пісок" type="button"></button>
+              <button class="swatch-btn box-swatch-btn" data-box-swatch="sage" data-name="Оливковий шалфей" style="--swatch: #9BA18F" aria-label="Оливковий шалфей" type="button"></button>
+              <button class="swatch-btn box-swatch-btn" data-box-swatch="clay" data-name="Теракота" style="--swatch: #B98B73" aria-label="Теракота" type="button"></button>
+              <button class="swatch-btn box-swatch-btn" data-box-swatch="graphite" data-name="Графіт" style="--swatch: #3C3A38" aria-label="Графіт" type="button"></button>
+            </div>
+          </div>
+
+          <div class="box-config-row">
+            <span class="box-config-label">Оздоблення короба:</span>
+            <div class="box-finish-chips" role="radiogroup" aria-label="Оздоблення короба">
+              <button class="mini-pill box-finish-btn is-selected" data-box-finish="engraving" data-allowed="velour" data-label="Сліпе гравіювання" type="button">Сліпе гравіювання</button>
+              <button class="mini-pill box-finish-btn" data-box-finish="film" data-allowed="velour" data-label="Напис плівкою" type="button">Напис плівкою</button>
+              <button class="mini-pill box-finish-btn is-hidden" data-box-finish="foil-gold" data-allowed="fabric" data-label="Тиснення золото" type="button">Тиснення золото</button>
+              <button class="mini-pill box-finish-btn is-hidden" data-box-finish="foil-silver" data-allowed="fabric" data-label="Тиснення срібло" type="button">Тиснення срібло</button>
+              <button class="mini-pill box-finish-btn" data-box-finish="photo" data-allowed="both" data-label="Фотовставка" type="button">Фотовставка</button>
+              <button class="mini-pill box-finish-btn" data-box-finish="clean" data-allowed="both" data-label="Без оздоблення" type="button">Без оздоблення</button>
+            </div>
+          </div>
+
+          <p class="box-price-note" id="boxPriceNote">
+            Ціна короба під ваш формат 20 × 20 см — <strong>1050 грн</strong>
+          </p>
+        </div>
+
         <div class="final-summary-card" id="finalOrderSummary" aria-live="polite"></div>
 
         <p class="order-confirm-note is-hidden" id="orderConfirmNote">
@@ -1012,7 +1051,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=27"></script>
-  <script src="app.js?v=27"></script>
+  <script src="book-engine.js?v=28"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

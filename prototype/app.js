@@ -47,6 +47,13 @@
   const finishEyebrow = document.getElementById('finishEyebrow');
   const finishMetaHint = document.getElementById('finishMetaHint');
   const packagingBtns = document.querySelectorAll('.packaging-btn');
+  const boxConfigPanel = document.getElementById('boxConfigPanel');
+  const boxPriceBadge = document.getElementById('boxPriceBadge');
+  const boxPriceNote = document.getElementById('boxPriceNote');
+  const boxSwatchNameEl = document.getElementById('boxSwatchName');
+  const boxCoverBtns = document.querySelectorAll('.box-cover-btn');
+  const boxSwatchBtns = document.querySelectorAll('.box-swatch-btn');
+  const boxFinishBtns = document.querySelectorAll('.box-finish-btn');
   const finalOrderSummary = document.getElementById('finalOrderSummary');
   const orderConfirmNote = document.getElementById('orderConfirmNote');
   const finishOrderBtn = document.getElementById('finishOrderBtn');
@@ -143,7 +150,27 @@
     pageCount: 20,
     packaging: 'box',
     packagingLabel: 'Короб',
+    boxCover: 'velour',
+    boxCoverLabel: 'Велюр',
+    boxSwatch: 'milk',
+    boxSwatchName: 'Молочний',
+    boxFinish: 'engraving',
+    boxFinishLabel: 'Сліпе гравіювання',
   };
+
+  // Exact THIS PRINT box pricing by book size
+  const BOX_PRICES = {
+    'size-20x20': 1050,
+    'size-20x26': 1299,
+    'size-26x26': 1299,
+    'size-20x30': 1390,
+    'size-30x20': 1390,
+    'size-30x30': 1550,
+  };
+
+  function getBoxPrice() {
+    return BOX_PRICES[config.sizeKey] || 1050;
+  }
 
   function isTextileCover() {
     return config.coverType === 'velour' || config.coverType === 'fabric';
@@ -244,16 +271,31 @@
     const coverShort = isTextile ? `${config.coverLabel} (${config.finishLabel})` : config.coverLabel;
     editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum} · ${config.pageColorLabel} · ${config.pageCount} стор.`;
 
+    const boxPrice = getBoxPrice();
+    if (boxPriceBadge) boxPriceBadge.textContent = `${boxPrice} грн`;
+    if (boxPriceNote) {
+      boxPriceNote.innerHTML = `Ціна короба під ваш формат ${config.size} — <strong>${boxPrice} грн</strong>`;
+    }
+    if (boxConfigPanel) {
+      boxConfigPanel.classList.toggle('is-hidden', config.packaging !== 'box');
+    }
+    if (boxSwatchNameEl) {
+      boxSwatchNameEl.textContent = config.boxSwatchName;
+    }
+
     if (finalOrderSummary) {
       const coverFull = isTextile
         ? `${config.coverLabel} (${config.swatchName}) · ${config.finishLabel}`
         : config.coverLabel;
+      const packagingFull = config.packaging === 'box'
+        ? `Короб (${config.boxCoverLabel} · ${config.boxSwatchName} · ${config.boxFinishLabel}, ${boxPrice} грн)`
+        : config.packagingLabel;
       finalOrderSummary.innerHTML = `
         <div class="summary-pill"><span>Розмір</span><strong>${config.size}</strong></div>
         <div class="summary-pill"><span>Обкладинка</span><strong>${coverFull}</strong></div>
         <div class="summary-pill"><span>Сторінки</span><strong>${config.pageType} · ${config.pageColorLabel} · ${config.pageCount} стор.</strong></div>
         <div class="summary-pill"><span>Калька</span><strong>${config.vellum}</strong></div>
-        <div class="summary-pill"><span>Пакування</span><strong>${config.packagingLabel}</strong></div>
+        <div class="summary-pill"><span>Пакування</span><strong>${packagingFull}</strong></div>
       `;
     }
 
@@ -657,13 +699,68 @@
     btn.addEventListener('click', () => setPageCount(btn.dataset.pages));
   });
 
-  // Step 9: Packaging (Короб / Мішечок / Без пакування)
+  // Step 9: Packaging (Короб / Мішечок / Без пакування) + Box Configurator
   packagingBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       packagingBtns.forEach((b) => b.classList.remove('is-selected'));
       btn.classList.add('is-selected');
       config.packaging = btn.dataset.packaging;
       config.packagingLabel = btn.dataset.label;
+      if (orderConfirmNote) orderConfirmNote.classList.add('is-hidden');
+      updateSummary();
+    });
+  });
+
+  function syncBoxFinishOptions() {
+    let activeStillVisible = false;
+    boxFinishBtns.forEach((btn) => {
+      const allowed = btn.dataset.allowed;
+      const ok = allowed === 'both' || allowed === config.boxCover;
+      btn.classList.toggle('is-hidden', !ok);
+      if (ok && btn.dataset.boxFinish === config.boxFinish) {
+        activeStillVisible = true;
+      }
+    });
+    if (!activeStillVisible) {
+      const firstAllowed = Array.from(boxFinishBtns).find((b) => !b.classList.contains('is-hidden'));
+      if (firstAllowed) {
+        boxFinishBtns.forEach((b) => b.classList.remove('is-selected'));
+        firstAllowed.classList.add('is-selected');
+        config.boxFinish = firstAllowed.dataset.boxFinish;
+        config.boxFinishLabel = firstAllowed.dataset.label;
+      }
+    }
+  }
+
+  boxCoverBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      boxCoverBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.boxCover = btn.dataset.boxCover;
+      config.boxCoverLabel = btn.dataset.label;
+      syncBoxFinishOptions();
+      if (orderConfirmNote) orderConfirmNote.classList.add('is-hidden');
+      updateSummary();
+    });
+  });
+
+  boxSwatchBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      boxSwatchBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.boxSwatch = btn.dataset.boxSwatch;
+      config.boxSwatchName = btn.dataset.name;
+      if (orderConfirmNote) orderConfirmNote.classList.add('is-hidden');
+      updateSummary();
+    });
+  });
+
+  boxFinishBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      boxFinishBtns.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      config.boxFinish = btn.dataset.boxFinish;
+      config.boxFinishLabel = btn.dataset.label;
       if (orderConfirmNote) orderConfirmNote.classList.add('is-hidden');
       updateSummary();
     });
