@@ -193,6 +193,7 @@
   }
 
   function saveAlbumData(silent = true) {
+    scheduleStrip();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(albumData));
       if (!silent) showToast('Макет збережено');
@@ -235,6 +236,8 @@
     const ratioKey = 'ratio-' + (cfg.sizeKey || '20x20').replace('size-', '');
     bookWrapper.classList.remove(...RATIO_CLASSES);
     bookWrapper.classList.add(ratioKey);
+    updateGeometryVars(cfg.sizeKey);
+    scheduleStrip();
 
     // 2. Cover type, swatch, finish, shield, page thickness, page background color
     bookWrapper.dataset.coverType = cfg.coverType || 'velour';
@@ -1017,6 +1020,7 @@
     });
 
     progressLabel.textContent = getStepTitle(currentLeaf, total);
+    scheduleStrip();
     progressBar.style.width = `${(currentLeaf / total) * 100}%`;
 
     const atStart = currentLeaf === 0;
@@ -1197,6 +1201,257 @@
   buildSpreadLeaves(currentPageCount);
   syncAlbumLayout();
 
+  /* ========================================================================
+     Редактор розвороту: безпечні поля, бібліотека фото, шаблони розвороту,
+     стрічка мініатюр розворотів
+     ======================================================================== */
+  var stripQueued = false;
+  var photoLibrary = []; // у межах сесії (щоб не забивати localStorage)
+  const BOOK_DIM_CM = {
+    '20x20': [20, 20], '20x26': [20, 26], '20x30': [20, 30],
+    '30x20': [30, 20], '26x26': [26, 26], '30x30': [30, 30],
+  };
+  const SAFE_CM = 1;
+
+  function updateGeometryVars(sizeKey) {
+    const key = (sizeKey || 'size-20x20').replace('size-', '');
+    const d = BOOK_DIM_CM[key] || [20, 20];
+    bookWrapper.style.setProperty('--safe-x', `${(SAFE_CM / d[0]) * 100}%`);
+    bookWrapper.style.setProperty('--safe-y', `${(SAFE_CM / d[1]) * 100}%`);
+    const strip = document.getElementById('spread-strip');
+    if (strip) strip.style.setProperty('--page-ar', `${d[0]} / ${d[1]}`);
+  }
+
+  function isEditablePageId(id) {
+    return !!id && (id === 'cover-back' || /^page-\d+$/.test(id));
+  }
+
+  function getSpreadIds(leafState = currentLeaf) {
+    const leaves = getActiveLeaves();
+    const l = leaves[leafState - 1] && leaves[leafState - 1].querySelector('.face.back .page-canvas');
+    const r = leaves[leafState] && leaves[leafState].querySelector('.face.front .page-canvas');
+    return { left: l ? l.dataset.pageId : null, right: r ? r.dataset.pageId : null };
+  }
+
+  function scheduleStrip() {
+    if (stripQueued) return;
+    stripQueued = true;
+    requestAnimationFrame(() => { stripQueued = false; renderSpreadStrip(); });
+  }
+
+  function miniPageHTML(pageId) {
+    if (!pageId) return '<div class="mini-page is-empty"></div>';
+    const items = albumData[pageId] || [];
+    const inner = items.map((it) => {
+      const pos = `left:${it.x}%;top:${it.y}%;width:${it.w}%;height:${it.h}%;transform:rotate(${it.rotate || 0}deg);`;
+      if (it.type === 'photo') {
+        const safe = String(it.src || '').replace(/"/g, '');
+        return `<span class="mini-item mini-photo" style="${pos}background-image:url('${safe}')"></span>`;
+      }
+      return `<span class="mini-item mini-text" style="${pos}"></span>`;
+    }).join('');
+    return `<div class="mini-page" data-mini-page="${pageId}">${inner}</div>`;
+  }
+
+  function renderSpreadStrip() {
+    const strip = document.getElementById('spread-strip');
+    if (!strip) return;
+    const total = getActiveLeaves().length;
+    let html = '';
+    for (let s = 0; s <= total; s++) {
+      const ids = getSpreadIds(s);
+      const label = s === 0 ? 'Обкл.' : (s === total ? 'Зад.' : String(s));
+      let left = ids.left, right = ids.right;
+      if (s === 0) { left = null; right = 'cover-front'; }
+      if (s === total) { right = null; }
+      html += `<button type="button" class="spread-thumb${s === currentLeaf ? ' is-active' : ''}" data-leaf="${s}" title="${getStepTitle(s, total)}">`
+        + `<span class="spread-thumb-body">${miniPageHTML(left)}${miniPageHTML(right)}</span><em>${label}</em></button>`;
+    }
+    strip.innerHTML = html;
+    const act = strip.querySelector('.is-active');
+    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
+  (function bindSpreadStrip() {
+    const strip = document.getElementById('spread-strip');
+    if (!strip) return;
+    strip.addEventListener('click', (e) => {
+      const b = e.target.closest('.spread-thumb');
+      if (b) goToLeaf(parseInt(b.dataset.leaf, 10));
+    });
+  })();
+
+  /* ---- Бібліотека фото ---- */
+  function renderPhotoTray() {
+    const list = document.getElementById('photo-tray-list');
+    if (!list) return;
+    if (!photoLibrary.length) {
+      list.innerHTML = '<span class="tray-empty">Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати</span>';
+      return;
+    }
+    list.innerHTML = '';
+    photoLibrary.forEach((p) => {
+      const d = document.createElement('div');
+      d.className = 'tray-photo'; d.draggable = true; d.dataset.libId = p.id; d.title = 'Натисніть, щоб додати · або перетягніть на сторінку';
+      const img = document.createElement('img'); img.src = p.src; img.alt = ''; img.draggable = false;
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'tray-del'; del.textContent = '×'; del.title = 'Прибрати з бібліотеки';
+      d.appendChild(img); d.appendChild(del);
+      list.appendChild(d);
+    });
+  }
+
+  function addToLibrary(src) {
+    const p = { id: 'lib_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), src };
+    photoLibrary.push(p);
+    return p;
+  }
+
+  function pageLockedMsg(pageId) {
+    if (pageId === 'cover-front' && coverLocked) { showToast('Обкладинка фіксована — відкрийте сторінки книги'); return true; }
+    return false;
+  }
+
+  function placePhoto(pageId, src, at) {
+    if (pageLockedMsg(pageId)) return;
+    if (!albumData[pageId]) albumData[pageId] = [];
+    const w = 54, h = 48;
+    let x = 18, y = 18;
+    if (at) { x = Math.max(0, Math.min(100 - w, at.x - w / 2)); y = Math.max(0, Math.min(100 - h, at.y - h / 2)); }
+    const id = 'ph_' + Date.now();
+    albumData[pageId].push({ id, type: 'photo', x, y, w, h, rotate: 0, z: 15 + albumData[pageId].length, src });
+    selectedItemId = id;
+    renderPageItems(pageId);
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+  }
+
+  const trayInput = document.getElementById('tray-photo-input');
+  if (trayInput) {
+    trayInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) addToLibrary(await compressImageFile(f));
+      renderPhotoTray();
+      if (files.length) showToast(`У бібліотеці: ${photoLibrary.length}`);
+      e.target.value = '';
+    });
+  }
+
+  const trayList = document.getElementById('photo-tray-list');
+  if (trayList) {
+    trayList.addEventListener('click', (e) => {
+      const d = e.target.closest('.tray-photo'); if (!d) return;
+      const p = photoLibrary.find((x) => x.id === d.dataset.libId); if (!p) return;
+      if (e.target.closest('.tray-del')) {
+        photoLibrary = photoLibrary.filter((x) => x.id !== p.id); renderPhotoTray(); return;
+      }
+      const sel = getSelectedItemContext();
+      if (sel && sel.item.type === 'photo') {
+        sel.item.src = p.src; renderPageItems(sel.pageId); saveAlbumData(true); return;
+      }
+      ensureValidActivePage();
+      placePhoto(activePageId, p.src);
+    });
+    trayList.addEventListener('dragstart', (e) => {
+      const d = e.target.closest('.tray-photo'); if (!d) return;
+      e.dataTransfer.setData('text/plain', 'tp-lib:' + d.dataset.libId);
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+  }
+
+  // Також фото, додані кнопкою «+ Фото», потрапляють у бібліотеку
+  const addPhotoInput = document.getElementById('add-photo-input');
+  if (addPhotoInput) {
+    addPhotoInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) addToLibrary(await compressImageFile(f));
+      renderPhotoTray();
+    }, true);
+  }
+
+  stage.addEventListener('dragover', (e) => {
+    if (appMode !== 'edit') return;
+    if (e.target.closest && e.target.closest('.page-canvas')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }
+  });
+  stage.addEventListener('drop', (e) => {
+    if (appMode !== 'edit') return;
+    const data = e.dataTransfer.getData('text/plain') || '';
+    if (!data.startsWith('tp-lib:')) return;
+    const canvasEl = e.target.closest && e.target.closest('.page-canvas');
+    if (!canvasEl) return;
+    e.preventDefault();
+    const p = photoLibrary.find((x) => x.id === data.slice(7)); if (!p) return;
+    const pageId = canvasEl.dataset.pageId;
+    const itemEl = e.target.closest('.canvas-item');
+    if (itemEl) {
+      const it = (albumData[pageId] || []).find((x) => x.id === itemEl.dataset.itemId);
+      if (it && it.type === 'photo') { it.src = p.src; renderPageItems(pageId); saveAlbumData(true); return; }
+    }
+    const r = canvasEl.getBoundingClientRect();
+    setActivePage(pageId);
+    placePhoto(pageId, p.src, { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  });
+
+  /* ---- Шаблони на весь розворот ---- */
+  const SPREAD_TEMPLATES = {
+    'sp-2': { l: [[8, 8, 84, 84]], r: [[8, 8, 84, 84]] },
+    'sp-3': { l: [[8, 8, 84, 84]], r: [[8, 8, 84, 40], [8, 52, 84, 40]] },
+    'sp-4': { l: [[8, 8, 84, 40], [8, 52, 84, 40]], r: [[8, 8, 84, 40], [8, 52, 84, 40]] },
+    'sp-5': { l: [[8, 8, 84, 40], [8, 52, 84, 40]], r: [[8, 8, 84, 50], [8, 62, 40, 30], [52, 62, 40, 30]] },
+    'sp-6': { l: [[8, 8, 84, 38], [8, 50, 40, 42], [52, 50, 40, 42]], r: [[8, 8, 84, 38], [8, 50, 40, 42], [52, 50, 40, 42]] },
+    'sp-text': { l: [[8, 8, 84, 84]], r: [], text: true },
+  };
+
+  function applySpreadTemplate(key) {
+    const tpl = SPREAD_TEMPLATES[key]; if (!tpl) return false;
+    const ids = getSpreadIds();
+    const sides = [];
+    if (isEditablePageId(ids.left)) sides.push({ id: ids.left, rects: tpl.l });
+    if (isEditablePageId(ids.right)) sides.push({ id: ids.right, rects: tpl.r });
+    if (!sides.length) { showToast('Відкрийте розворот зі сторінками'); return true; }
+
+    const used = [];
+    sides.forEach((s) => (albumData[s.id] || []).forEach((it) => { if (it.type === 'photo') used.push(it.src); }));
+    const pool = used.slice();
+    photoLibrary.forEach((p) => { if (!pool.includes(p.src)) pool.push(p.src); });
+    const fallback = [SAMPLE_PHOTOS.p1, SAMPLE_PHOTOS.p2, SAMPLE_PHOTOS.p3];
+    let k = 0, n = 0;
+    const now = Date.now();
+    const dark = pageColor === 'black';
+    sides.forEach((s) => {
+      const items = s.rects.map((r) => {
+        const src = pool[k] || fallback[k % fallback.length] || '';
+        k++;
+        return { id: `sp_${now}_${n++}`, type: 'photo', x: r[0], y: r[1], w: r[2], h: r[3], rotate: 0, z: 2 + n, src };
+      });
+      if (tpl.text && s.id === ids.right) {
+        items.push(
+          { id: `sp_${now}_t1`, type: 'text', x: 10, y: 36, w: 80, h: 12, rotate: 0, z: 5, text: 'Заголовок історії', fontFamily: 'font-script-hand', fontSize: 26, color: dark ? '#f2ece2' : '#2a2623', align: 'center', italic: false },
+          { id: `sp_${now}_t2`, type: 'text', x: 14, y: 52, w: 72, h: 16, rotate: 0, z: 6, text: 'Додайте теплу історію або дату', fontFamily: 'font-sans-modern', fontSize: 12, color: dark ? '#cfc7ba' : '#6e675e', align: 'center', italic: false }
+        );
+      }
+      albumData[s.id] = items;
+      renderPageItems(s.id);
+    });
+    if (tpl.text && !isEditablePageId(ids.right)) { /* немає правої сторінки */ }
+    selectedItemId = null;
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+    showToast('Шаблон розвороту застосовано');
+    return true;
+  }
+  // Права сторінка для sp-text отримує лише текст (rects порожні)
+  const presetSelect = document.getElementById('layout-preset-select');
+  if (presetSelect) {
+    presetSelect.addEventListener('change', (e) => {
+      if (!String(e.target.value).startsWith('sp-')) return;
+      const key = e.target.value;
+      e.target.value = '';
+      e.stopImmediatePropagation();
+      applySpreadTemplate(key);
+    }, true);
+  }
+
+  renderPhotoTray();
   window.ThisPrintBook = {
     syncConfig,
     openFirstSpread: () => goToLeaf(0, false),

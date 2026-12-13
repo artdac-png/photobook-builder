@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -705,11 +705,21 @@
               <button id="add-text-btn" class="tb-btn" type="button">+ Текст</button>
 
               <select id="layout-preset-select" class="tb-select" aria-label="Шаблон сторінки">
-                <option value="" disabled selected>Шаблон сторінки ▾</option>
-                <option value="single">1 велике фото</option>
-                <option value="two-vertical">2 фото вертикально</option>
-                <option value="collage-3">Колаж · 3 фото</option>
-                <option value="photo-caption">Фото + підпис</option>
+                <option value="" disabled selected>Шаблон ▾</option>
+                <optgroup label="Сторінка">
+                  <option value="single">1 велике фото</option>
+                  <option value="two-vertical">2 фото вертикально</option>
+                  <option value="collage-3">Колаж · 3 фото</option>
+                  <option value="photo-caption">Фото + підпис</option>
+                </optgroup>
+                <optgroup label="Весь розворот">
+                  <option value="sp-2">Розворот · 2 фото</option>
+                  <option value="sp-3">Розворот · 3 фото</option>
+                  <option value="sp-4">Розворот · 4 фото</option>
+                  <option value="sp-5">Розворот · 5 фото</option>
+                  <option value="sp-6">Розворот · 6 фото</option>
+                  <option value="sp-text">Розворот · фото + текст</option>
+                </optgroup>
               </select>
             </div>
 
@@ -761,6 +771,18 @@
 
             <button id="delete-item-btn" class="tb-btn tb-danger" type="button">Видалити</button>
           </div>
+        </div>
+
+        <!-- Панель фото + стрічка розворотів (тільки в режимі Конструктор) -->
+        <div id="editor-extras" class="editor-extras">
+          <div class="photo-tray">
+            <label for="tray-photo-input" class="tb-btn">+ У бібліотеку</label>
+            <input type="file" id="tray-photo-input" accept="image/*" multiple class="sr-only-input" />
+            <div id="photo-tray-list" class="photo-tray-list">
+              <span class="tray-empty">Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати</span>
+            </div>
+          </div>
+          <div id="spread-strip" class="spread-strip" aria-label="Розвороти"></div>
         </div>
 
         <p id="book-hint-text" class="book-hint-text">
@@ -906,7 +928,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  <script src="book-engine.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>
