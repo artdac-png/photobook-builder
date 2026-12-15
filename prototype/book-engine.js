@@ -1502,23 +1502,35 @@
     strip.innerHTML = html;
     const act = strip.querySelector('.is-active');
     if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+    const railSpreads = document.getElementById('rail-spread-list');
+    if (railSpreads) {
+      railSpreads.innerHTML = html;
+    }
   }
 
   (function bindSpreadStrip() {
     const strip = document.getElementById('spread-strip');
-    if (!strip) return;
-    strip.addEventListener('click', (e) => {
-      const b = e.target.closest('.spread-thumb');
-      if (b) goToLeaf(parseInt(b.dataset.leaf, 10));
-    });
+    if (strip) {
+      strip.addEventListener('click', (e) => {
+        const b = e.target.closest('.spread-thumb');
+        if (b) goToLeaf(parseInt(b.dataset.leaf, 10));
+      });
+    }
+    const railSpreads = document.getElementById('rail-spread-list');
+    if (railSpreads) {
+      railSpreads.addEventListener('click', (e) => {
+        const b = e.target.closest('.spread-thumb');
+        if (b) goToLeaf(parseInt(b.dataset.leaf, 10));
+      });
+    }
   })();
 
   /* ---- Бібліотека фото ---- */
-  function renderPhotoTray() {
-    const list = document.getElementById('photo-tray-list');
+  function fillPhotoListEl(list, emptyText) {
     if (!list) return;
     if (!photoLibrary.length) {
-      list.innerHTML = '<span class="tray-empty">Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати</span>';
+      list.innerHTML = `<span class="tray-empty">${emptyText}</span>`;
       return;
     }
     list.innerHTML = '';
@@ -1530,6 +1542,17 @@
       d.appendChild(img); d.appendChild(del);
       list.appendChild(d);
     });
+  }
+
+  function renderPhotoTray() {
+    fillPhotoListEl(
+      document.getElementById('photo-tray-list'),
+      'Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати'
+    );
+    fillPhotoListEl(
+      document.getElementById('rail-photo-list'),
+      'Завантажте фото та перетягніть прямо на сторінку'
+    );
   }
 
   function addToLibrary(src) {
@@ -2076,6 +2099,131 @@
       }
       if (open) renderSpreadStrip();
       setTimeout(() => positionPhotoFloatBar(), 60);
+    });
+  }
+
+  // Left Templates Rail & Right Workshop Rail (Desktop Конструктор)
+  const leftRail = document.getElementById('editor-left-rail');
+  const rightRail = document.getElementById('editor-right-rail');
+
+  document.querySelectorAll('[data-rail-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const side = btn.dataset.railToggle;
+      const rail = side === 'left' ? leftRail : rightRail;
+      if (!rail) return;
+      rail.classList.toggle('is-collapsed');
+      setTimeout(() => positionPhotoFloatBar(), 220);
+    });
+  });
+
+  if (leftRail) {
+    leftRail.querySelectorAll('.tpl-card[data-tpl]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.dataset.tpl;
+        const sel = document.getElementById('layout-preset-select');
+        if (!sel || !key) return;
+        sel.value = key;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        leftRail.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('is-active', c === card));
+      });
+    });
+  }
+
+  if (rightRail) {
+    rightRail.querySelectorAll('[data-rail-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const tab = tabBtn.dataset.railTab;
+        rightRail.querySelectorAll('[data-rail-tab]').forEach((b) => {
+          const active = b.dataset.railTab === tab;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        rightRail.querySelectorAll('[data-rail-pane]').forEach((pane) => {
+          pane.classList.toggle('is-active', pane.dataset.railPane === tab);
+        });
+        if (tab === 'spreads') renderSpreadStrip();
+      });
+    });
+
+    const railPhotoList = document.getElementById('rail-photo-list');
+    if (railPhotoList) {
+      railPhotoList.addEventListener('click', (e) => {
+        const d = e.target.closest('.tray-photo');
+        if (!d) return;
+        const p = photoLibrary.find((x) => x.id === d.dataset.libId);
+        if (!p) return;
+        if (e.target.closest('.tray-del')) {
+          photoLibrary = photoLibrary.filter((x) => x.id !== p.id);
+          renderPhotoTray();
+          return;
+        }
+        const sel = getSelectedItemContext();
+        if (sel && sel.item.type === 'photo') {
+          sel.item.src = p.src;
+          sel.item.imgZoom = 1;
+          sel.item.imgPanX = 0;
+          sel.item.imgPanY = 0;
+          renderPageItems(sel.pageId);
+          syncPhotoFloatValues(sel.item);
+          saveAlbumData(true);
+          return;
+        }
+        ensureValidActivePage();
+        placePhoto(activePageId, p.src);
+      });
+      railPhotoList.addEventListener('dragstart', (e) => {
+        const d = e.target.closest('.tray-photo');
+        if (!d) return;
+        e.dataTransfer.setData('text/plain', 'tp-lib:' + d.dataset.libId);
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+    }
+
+    const CAPTION_PRESETS = {
+      chapter: { text: 'Глава І · Наш день', fontFamily: 'font-serif-editorial', fontSize: 22, italic: false, align: 'center', x: 14, y: 12, w: 72, h: 12 },
+      date:    { text: '15 ЧЕРВНЯ 2026 · КИЇВ', fontFamily: 'font-sans-modern', fontSize: 12, italic: false, align: 'center', x: 16, y: 80, w: 68, h: 9 },
+      quote:   { text: 'Моменти, які хочеться берегти', fontFamily: 'font-script-hand', fontSize: 21, italic: false, align: 'center', x: 12, y: 44, w: 76, h: 14 },
+      note:    { text: 'Теплий вечір удвох', fontFamily: 'font-serif-editorial', fontSize: 14, italic: true, align: 'center', x: 18, y: 82, w: 64, h: 10 },
+    };
+
+    rightRail.querySelectorAll('[data-caption-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.captionPreset;
+        if (key === 'custom') {
+          const addTextBtn = document.getElementById('add-text-btn');
+          if (addTextBtn) addTextBtn.click();
+          return;
+        }
+        const preset = CAPTION_PRESETS[key];
+        if (!preset) return;
+        ensureValidActivePage();
+        if (pageLockedMsg(activePageId)) return;
+        if (!albumData[activePageId]) albumData[activePageId] = [];
+        const isDark = currentPageColor === 'black' && activePageId !== 'cover-front' && activePageId !== 'endpaper-back';
+        const newItem = {
+          id: 'tx_' + Date.now(),
+          type: 'text',
+          x: preset.x,
+          y: preset.y,
+          w: preset.w,
+          h: preset.h,
+          rotate: 0,
+          z: 20 + albumData[activePageId].length,
+          text: preset.text,
+          fontSize: preset.fontSize,
+          fontFamily: preset.fontFamily,
+          color: isDark ? '#f3efe6' : '#2a2623',
+          align: preset.align,
+          italic: preset.italic,
+        };
+        clampItemToSafe(newItem, activePageId, 'move');
+        albumData[activePageId].push(newItem);
+        selectedItemId = newItem.id;
+        renderPageItems(activePageId);
+        updateSelectedControlsUI();
+        saveAlbumData(true);
+        showToast('Підпис додано · двічі клікніть, щоб змінити');
+      });
     });
   }
 

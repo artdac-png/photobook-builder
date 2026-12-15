@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -678,7 +678,7 @@
     </section>
 
     <!-- FRAME 09: МАКЕТ (3D-КНИГА ТА ВІЗУАЛЬНИЙ КОНСТРУКТОР) -->
-    <section class="frame frame-editor" data-step="8" id="frameEditor" aria-label="Макет фотокниги">
+    <section class="frame frame-editor" data-step="8" data-ui-theme="atelier" id="frameEditor" aria-label="Макет фотокниги">
       <div class="book-app-shell">
         <!-- Toast notification -->
         <div id="toast-box" class="book-toast" aria-live="polite">Збережено</div>
@@ -806,9 +806,70 @@
           Гортайте сторінки пальцем або мишкою · Перемкніть на «Конструктор», щоб змінити макет
         </p>
 
-        <!-- 3D Flipbook Stage -->
+        <!-- 3D Flipbook Stage + Side Workshop Rails -->
         <div class="book-stage-row">
-          <button id="arrow-prev" class="book-side-arrow" aria-label="Попередня сторінка" type="button">‹</button>
+          <!-- Left Rail: Visual Templates (desktop Конструктор) -->
+          <aside id="editor-left-rail" class="editor-rail editor-rail-left" aria-label="Шаблони макету">
+            <div class="rail-header">
+              <span class="rail-title">Шаблони</span>
+              <button type="button" class="rail-collapse-btn" data-rail-toggle="left" title="Згорнути панель шаблонів" aria-label="Згорнути панель шаблонів">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="rail-scroll">
+              <div class="rail-section-label">Сторінка</div>
+              <div class="tpl-grid">
+                <button type="button" class="tpl-card" data-tpl="single" title="1 велике фото">
+                  <span class="tpl-mini tpl-single"><i></i></span>
+                  <em>1 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="two-vertical" title="2 фото вертикально">
+                  <span class="tpl-mini tpl-two-v"><i></i><i></i></span>
+                  <em>2 верт.</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="collage-3" title="Колаж · 3 фото">
+                  <span class="tpl-mini tpl-col-3"><i></i><i></i><i></i></span>
+                  <em>3 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="photo-caption" title="Фото + підпис">
+                  <span class="tpl-mini tpl-cap"><i></i><b></b></span>
+                  <em>+ Підпис</em>
+                </button>
+              </div>
+
+              <div class="rail-section-label">Весь розворот</div>
+              <div class="tpl-grid">
+                <button type="button" class="tpl-card" data-tpl="sp-2" title="Розворот · 2 фото">
+                  <span class="tpl-mini tpl-spread"><span class="tpl-half tpl-h1"><i></i></span><span class="tpl-half tpl-h1"><i></i></span></span>
+                  <em>2 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="sp-3" title="Розворот · 3 фото">
+                  <span class="tpl-mini tpl-spread"><span class="tpl-half tpl-h1"><i></i></span><span class="tpl-half tpl-h2v"><i></i><i></i></span></span>
+                  <em>3 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="sp-4" title="Розворот · 4 фото">
+                  <span class="tpl-mini tpl-spread"><span class="tpl-half tpl-h2v"><i></i><i></i></span><span class="tpl-half tpl-h2v"><i></i><i></i></span></span>
+                  <em>4 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="sp-5" title="Розворот · 5 фото">
+                  <span class="tpl-mini tpl-spread"><span class="tpl-half tpl-h1"><i></i></span><span class="tpl-half tpl-h4"><i></i><i></i><i></i><i></i></span></span>
+                  <em>5 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="sp-6" title="Розворот · 6 фото">
+                  <span class="tpl-mini tpl-spread"><span class="tpl-half tpl-h3"><i></i><i></i><i></i></span><span class="tpl-half tpl-h3"><i></i><i></i><i></i></span></span>
+                  <em>6 фото</em>
+                </button>
+                <button type="button" class="tpl-card" data-tpl="sp-text" title="Розворот · фото + текст">
+                  <span class="tpl-mini tpl-spread"><span class="tpl-half tpl-h1"><i></i></span><span class="tpl-half tpl-htxt"><b></b><b></b></span></span>
+                  <em>Фото+текст</em>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <button id="arrow-prev" class="book-side-arrow" aria-label="Попередня сторінка" type="button">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
 
           <div id="album-stage" class="album-stage view-mode">
             <div id="book-wrapper" class="book-wrapper ratio-20x20" data-swatch="milk" data-cover-type="velour" data-page-type="SLIMBOOK">
@@ -919,7 +980,70 @@
             </div>
           </div>
 
-          <button id="arrow-next" class="book-side-arrow" aria-label="Наступна сторінка" type="button">›</button>
+          <button id="arrow-next" class="book-side-arrow" aria-label="Наступна сторінка" type="button">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <!-- Right Rail: Workshop (Мої фото / Підписи / Розвороти) -->
+          <aside id="editor-right-rail" class="editor-rail editor-rail-right" aria-label="Майстерня сторінки">
+            <div class="rail-header">
+              <button type="button" class="rail-collapse-btn" data-rail-toggle="right" title="Згорнути праву панель" aria-label="Згорнути праву панель">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="rail-title">Майстерня</span>
+            </div>
+
+            <div class="rail-tabs" role="tablist" aria-label="Розділи майстерні">
+              <button type="button" class="rail-tab is-active" data-rail-tab="photos" role="tab" aria-selected="true">Фото</button>
+              <button type="button" class="rail-tab" data-rail-tab="captions" role="tab" aria-selected="false">Підписи</button>
+              <button type="button" class="rail-tab" data-rail-tab="spreads" role="tab" aria-selected="false">Стор.</button>
+            </div>
+
+            <div class="rail-scroll">
+              <!-- Tab 1: My Photos -->
+              <div class="rail-pane is-active" data-rail-pane="photos">
+                <label for="tray-photo-input" class="rail-upload-btn">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  <span>Завантажити фото</span>
+                </label>
+                <div id="rail-photo-list" class="rail-photo-grid">
+                  <span class="rail-empty">Завантажте фото та перетягніть прямо на сторінку</span>
+                </div>
+              </div>
+
+              <!-- Tab 2: Editorial Caption Presets -->
+              <div class="rail-pane" data-rail-pane="captions">
+                <p class="rail-note">Натисніть, щоб додати оформлений підпис на активну сторінку:</p>
+                <div class="caption-presets">
+                  <button type="button" class="caption-preset-card" data-caption-preset="chapter">
+                    <span class="cp-preview font-serif-editorial">Глава І · Наш день</span>
+                    <em>Заголовок глави</em>
+                  </button>
+                  <button type="button" class="caption-preset-card" data-caption-preset="date">
+                    <span class="cp-preview cp-date font-sans-modern">15 ЧЕРВНЯ 2026 · КИЇВ</span>
+                    <em>Дата і місце</em>
+                  </button>
+                  <button type="button" class="caption-preset-card" data-caption-preset="quote">
+                    <span class="cp-preview cp-quote font-script-hand">Моменти, які хочеться берегти</span>
+                    <em>Ніжна цитата</em>
+                  </button>
+                  <button type="button" class="caption-preset-card" data-caption-preset="note">
+                    <span class="cp-preview cp-note font-serif-editorial">Теплий вечір удвох</span>
+                    <em>Короткий підпис</em>
+                  </button>
+                </div>
+                <button type="button" class="rail-upload-btn rail-upload-secondary" data-caption-preset="custom">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4H13M8 4V13M5.5 13H10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                  <span>Свій текст</span>
+                </button>
+              </div>
+
+              <!-- Tab 3: Spreads Jump List -->
+              <div class="rail-pane" data-rail-pane="spreads">
+                <div id="rail-spread-list" class="rail-spread-list" aria-label="Список розворотів"></div>
+              </div>
+            </div>
+          </aside>
         </div>
 
         <!-- Bottom Book Navigation & Paper Sound -->
@@ -1007,15 +1131,42 @@
         </div>
 
         <div class="pfb-main">
-          <button class="pfb-btn" data-pfb="copy" type="button" title="Копіювати фото"><span>❐</span><em>Копія</em></button>
-          <button class="pfb-btn" data-pfb="fit" type="button" title="На всю сторінку"><span>⤢</span><em>На стор.</em></button>
-          <button class="pfb-btn" data-pfb-pop="scale" type="button" title="Масштаб"><span>⊕</span><em>Масштаб</em></button>
-          <button class="pfb-btn" data-pfb-pop="rotate" type="button" title="Повернути"><span>↻</span><em>Поворот</em></button>
-          <button class="pfb-btn" data-pfb-pop="opacity" type="button" title="Прозорість"><span>◐</span><em>Прозор.</em></button>
-          <button class="pfb-btn" data-pfb-pop="border" type="button" title="Рамка"><span>▢</span><em>Рамка</em></button>
-          <button class="pfb-btn" data-pfb-pop="layer" type="button" title="Шар (вперед / назад)"><span>⧉</span><em>Шар</em></button>
-          <label class="pfb-btn" for="replace-photo-input" title="Замінити фото"><span>⇄</span><em>Заміна</em></label>
-          <button class="pfb-btn pfb-danger" data-pfb="delete" type="button" title="Видалити"><span>✕</span><em>Видал.</em></button>
+          <button class="pfb-btn" data-pfb="copy" type="button" title="Копіювати фото">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="6" y="6" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.35"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6" stroke="currentColor" stroke-width="1.35"/></svg></span>
+            <em>Копія</em>
+          </button>
+          <button class="pfb-btn" data-pfb="fit" type="button" title="На всю сторінку">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>На стор.</em>
+          </button>
+          <button class="pfb-btn" data-pfb-pop="scale" type="button" title="Масштаб всередині рамки">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="4.75" stroke="currentColor" stroke-width="1.35"/><path d="M11.6 11.6L15 15M8 6v4M6 8h4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+            <em>Масштаб</em>
+          </button>
+          <button class="pfb-btn" data-pfb-pop="rotate" type="button" title="Повернути">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M14.2 9A5.2 5.2 0 1 1 12.7 5.3L14.5 7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 3.8V7H11.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Поворот</em>
+          </button>
+          <button class="pfb-btn" data-pfb-pop="opacity" type="button" title="Прозорість">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.35"/><path d="M9 3.5A5.5 5.5 0 0 1 9 14.5V3.5Z" fill="currentColor"/></svg></span>
+            <em>Прозор.</em>
+          </button>
+          <button class="pfb-btn" data-pfb-pop="border" type="button" title="Рамка">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.35"/><rect x="5.8" y="5.8" width="6.4" height="6.4" rx="0.8" stroke="currentColor" stroke-width="1.1" stroke-dasharray="1.8 1.4"/></svg></span>
+            <em>Рамка</em>
+          </button>
+          <button class="pfb-btn" data-pfb-pop="layer" type="button" title="Шар (вперед / назад)">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M9 3.5L15 6.8L9 10.1L3 6.8L9 3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M3 10.2L9 13.5L15 10.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Шар</em>
+          </button>
+          <label class="pfb-btn" for="replace-photo-input" title="Замінити фото">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3.5 6.5h10.5m0 0-2.5-2.5M14 6.5 11.5 9M14.5 11.5H4m0 0L6.5 9M4 11.5 6.5 14" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Заміна</em>
+          </label>
+          <button class="pfb-btn pfb-danger" data-pfb="delete" type="button" title="Видалити">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+            <em>Видал.</em>
+          </button>
         </div>
       </div>
     </section>
@@ -1128,7 +1279,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=34"></script>
-  <script src="app.js?v=34"></script>
+  <script src="book-engine.js?v=35"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>
