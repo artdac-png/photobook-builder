@@ -12,7 +12,7 @@
 - **Платформы:** Mobile + Desktop responsive (vanilla HTML/CSS/JS, без сборщиков и фреймворков)
 - **Live-деплой (GitHub Pages):** https://artdac-png.github.io/photobook-builder/
 - **Репозиторий:** https://github.com/artdac-png/photobook-builder.git (ветка `main`)
-- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=31`
+- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=32`
 - **Текущий последний коммит:** `fafa9f9` (2026-12-13)
 - **Не смешивать с другими проектами** (это отдельный клиентский проект, не связанный с Artmar Beauty).
 
@@ -86,6 +86,8 @@ d:\photobook-builder\
 ---
 
 ## 5. Журнал изменений (от новых к старым)
+
+- **2026-12-15 (`?v=32`):** Исправлен конфликт специфичности CSS в `prototype/styles.css` (удалён устаревший блок `@media (min-width: 900px)` из v30 с селекторами `body.is-step-editor.is-editor-mode .book-wrapper.ratio-*`, который перебивал полноэкранные размеры v31 в режиме **Конструктор** и уменьшал книгу). Также добавлен `margin: 0` для `body.is-step-editor .book-app-shell`, чтобы верхняя панель не обрезалась по верхнему краю.
 
 - **2026-12-13 (`?v=31`):** Исправлен критический баг (TDZ `ReferenceError: Cannot access 'photoFloatBar' before initialization` в `book-engine.js`, из-за которого клик по фото перелистывал страницу — `buildSpreadLeaves()` и `syncAlbumLayout()` перенесены в конец IIFE). Альбом на шаге «Макет» увеличен до настоящего полного экрана (`min(46vw - 44px, 100dvh - 118px)`), а панели «Мої фото» и «Розвороти» вынесены в выдвижные кнопки в нижней панели, чтобы не забирать высоту альбома.
 
