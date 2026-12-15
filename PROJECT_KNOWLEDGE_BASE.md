@@ -12,7 +12,7 @@
 - **Платформы:** Mobile + Desktop responsive (vanilla HTML/CSS/JS, без сборщиков и фреймворков)
 - **Live-деплой (GitHub Pages):** https://artdac-png.github.io/photobook-builder/
 - **Репозиторий:** https://github.com/artdac-png/photobook-builder.git (ветка `main`)
-- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=38`
+- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=39`
 - **Текущий последний коммит:** `fafa9f9` (2026-12-13)
 - **Не смешивать с другими проектами** (это отдельный клиентский проект, не связанный с Artmar Beauty).
 
@@ -86,6 +86,8 @@ d:\photobook-builder\
 ---
 
 ## 5. Журнал изменений (от новых к старым)
+
+- **2026-12-15 (`?v=39`):** Максимальный размер шрифта текста увеличен с `48px` до **`120px`** (`10px–120px`) в плавающей панели текста и обработчике `applyTextSize`/`changeFontSize`.
 
 - **2026-12-15 (`?v=38`):** Исправлены рывки и чёрная полоса при сворачивании/разворачивании боковых панелей «Шаблони» и «Майстерня»: убран `backdrop-filter` (вызывавший GPU-артефакт рядом с 3D `preserve-3d`), а анимация переведена с reflow (`width`/`flex-basis` + `display: none`) на чистое GPU-смещение `position: absolute` + `transform: translateX(...)` + плавное затухание `opacity`.
 

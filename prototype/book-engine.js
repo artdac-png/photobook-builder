@@ -983,7 +983,7 @@
   function changeFontSize(delta) {
     const ctx = getSelectedItemContext();
     if (!ctx || ctx.item.type !== 'text') return;
-    ctx.item.fontSize = Math.max(10, Math.min(56, (ctx.item.fontSize || 16) + delta));
+    ctx.item.fontSize = Math.max(10, Math.min(120, (ctx.item.fontSize || 16) + delta));
     document.getElementById('font-size-display').textContent = `${ctx.item.fontSize}px`;
     renderPageItems(ctx.pageId);
     saveAlbumData(true);
@@ -2102,7 +2102,7 @@
   function syncTextFloatValues(item) {
     if (!item || !textFloatBar) return;
     const fz = Math.round(item.fontSize || 16);
-    if (tfbSizeRange) tfbSizeRange.value = String(Math.max(10, Math.min(48, fz)));
+    if (tfbSizeRange) tfbSizeRange.value = String(Math.max(10, Math.min(120, fz)));
     if (tfbSizeVal) tfbSizeVal.textContent = `${fz}px`;
 
     const rot = Math.round(item.rotate || 0);
@@ -2182,7 +2182,7 @@
   function applyTextSize(px) {
     const info = getSelectedTextDOM();
     if (!info) return;
-    const next = Math.max(10, Math.min(48, Math.round(Number(px))));
+    const next = Math.max(10, Math.min(120, Math.round(Number(px))));
     info.ctx.item.fontSize = next;
     if (info.textBox) info.textBox.style.fontSize = `${next}px`;
     syncTextFloatValues(info.ctx.item);
