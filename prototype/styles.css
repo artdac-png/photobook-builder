@@ -3286,6 +3286,29 @@ body.is-step-editor .constructor-toolbar {
   }
 }
 
+/* Точне центрування «РОЗВОРОТ ...» та перемикача режимів по центру книги */
+@media (min-width: 900px) {
+  body.is-step-editor .book-footer-bar,
+  body.is-step-editor .book-header-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  body.is-step-editor .book-footer-bar > :first-child,
+  body.is-step-editor .book-header-bar > :first-child {
+    justify-self: start;
+  }
+  body.is-step-editor .book-footer-bar > :nth-child(2),
+  body.is-step-editor .book-header-bar > :nth-child(2) {
+    justify-self: center;
+  }
+  body.is-step-editor .book-footer-bar > :last-child,
+  body.is-step-editor .book-header-bar > :last-child {
+    justify-self: end;
+  }
+}
+
 /* ===== SVG-іконки в плаваючій панелі фото ===== */
 .pfb-btn .pfb-ico {
   display: inline-flex;
