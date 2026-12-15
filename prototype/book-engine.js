@@ -2199,7 +2199,7 @@
         ensureValidActivePage();
         if (pageLockedMsg(activePageId)) return;
         if (!albumData[activePageId]) albumData[activePageId] = [];
-        const isDark = currentPageColor === 'black' && activePageId !== 'cover-front' && activePageId !== 'endpaper-back';
+        const isDark = pageColor === 'black' && activePageId !== 'cover-front' && activePageId !== 'endpaper-back';
         const newItem = {
           id: 'tx_' + Date.now(),
           type: 'text',
