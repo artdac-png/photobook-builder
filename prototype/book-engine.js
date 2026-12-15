@@ -498,11 +498,21 @@
     if (item.type === 'photo') {
       const frame = document.createElement('div');
       frame.className = 'photo-frame-box';
+      const clip = document.createElement('div');
+      clip.className = 'photo-img-clip';
       const img = document.createElement('img');
       img.src = item.src;
       img.alt = 'Фото альбому';
+      clip.appendChild(img);
+      frame.appendChild(clip);
       applyPhotoVisualStyle(frame, img, item);
-      frame.appendChild(img);
+      frame.addEventListener('dblclick', (e) => {
+        if (appMode !== 'edit') return;
+        e.stopPropagation();
+        setActivePage(pageId);
+        selectItem(item.id);
+        if (activePfbPop !== 'scale') setActivePfbPop('scale');
+      });
       wrapper.appendChild(frame);
     } else if (item.type === 'text') {
       const textBox = document.createElement('div');
@@ -560,6 +570,7 @@
     pageId: null, item: null, el: null, canvasRect: null,
     startX: 0, startY: 0, initX: 0, initY: 0, initW: 0, initH: 0,
     centerX: 0, centerY: 0, startAngle: 0, initRotate: 0,
+    initPanX: 0, initPanY: 0, clipW: 1, clipH: 1,
   };
 
   function handleItemPointerDown(e, pageId, item, el) {
@@ -568,12 +579,16 @@
     if (textBox && textBox.contentEditable === 'true') return;
     e.stopPropagation();
 
+    const wasSameSelected = selectedItemId === item.id;
     setActivePage(pageId);
     selectItem(item.id);
 
     const canvasEl = el.closest('.page-canvas');
     const rect = canvasEl.getBoundingClientRect();
     const action = e.target.dataset.action;
+    const clipEl = el.querySelector('.photo-img-clip');
+    const clipW = clipEl ? (clipEl.clientWidth || clipEl.getBoundingClientRect().width || 1) : 1;
+    const clipH = clipEl ? (clipEl.clientHeight || clipEl.getBoundingClientRect().height || 1) : 1;
 
     Object.assign(itemTransform, {
       active: true,
@@ -590,6 +605,10 @@
       initW: item.w,
       initH: item.h,
       initRotate: item.rotate || 0,
+      initPanX: item.imgPanX || 0,
+      initPanY: item.imgPanY || 0,
+      clipW,
+      clipH,
     });
 
     if (action === 'resize') {
@@ -601,6 +620,8 @@
       itemTransform.centerX = itemRect.left + itemRect.width / 2;
       itemTransform.centerY = itemRect.top + itemRect.height / 2;
       itemTransform.startAngle = Math.atan2(e.clientY - itemTransform.centerY, e.clientX - itemTransform.centerX) * (180 / Math.PI);
+    } else if (item.type === 'photo' && wasSameSelected && activePfbPop === 'scale') {
+      itemTransform.mode = 'pan';
     } else {
       itemTransform.mode = 'move';
     }
@@ -615,6 +636,27 @@
       itemTransform.captured = true;
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
     }
+
+    if (mode === 'pan') {
+      const zoom = Math.max(1, Math.min(3, typeof item.imgZoom === 'number' ? item.imgZoom : 1));
+      const maxPan = 50 * (zoom - 1);
+      if (maxPan > 0) {
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const rad = -((item.rotate || 0) * Math.PI) / 180;
+        const localDx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const localDy = dx * Math.sin(rad) + dy * Math.cos(rad);
+        const nextPanX = Math.max(-maxPan, Math.min(maxPan, itemTransform.initPanX + (localDx / itemTransform.clipW) * 100));
+        const nextPanY = Math.max(-maxPan, Math.min(maxPan, itemTransform.initPanY + (localDy / itemTransform.clipH) * 100));
+        item.imgPanX = Number(nextPanX.toFixed(2));
+        item.imgPanY = Number(nextPanY.toFixed(2));
+        const frame = el.querySelector('.photo-frame-box');
+        const img = frame ? frame.querySelector('img') : null;
+        applyPhotoVisualStyle(frame, img, item);
+      }
+      return;
+    }
+
     const dxPct = ((e.clientX - startX) / canvasRect.width) * 100;
     const dyPct = ((e.clientY - startY) / canvasRect.height) * 100;
     const canvasEl = el.closest('.page-canvas');
@@ -704,16 +746,28 @@
      Selection & Constructor Actions
      ======================================================================== */
   function selectItem(itemId) {
+    const changed = selectedItemId !== itemId;
     selectedItemId = itemId;
+    if (changed && activePfbPop === 'scale') {
+      activePfbPop = null;
+      if (photoFloatBar) {
+        photoFloatBar.querySelectorAll('.pfb-pop').forEach((p) => p.classList.add('is-hidden'));
+        photoFloatBar.querySelectorAll('[data-pfb-pop]').forEach((b) => b.classList.remove('is-active'));
+      }
+    }
     bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
       el.classList.toggle('is-selected', el.dataset.itemId === itemId);
     });
     updateSelectedControlsUI();
+    syncCropModeClass();
   }
 
   function deselectAllItems() {
     selectedItemId = null;
-    bookWrapper.querySelectorAll('.canvas-item').forEach((el) => el.classList.remove('is-selected'));
+    bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
+      el.classList.remove('is-selected');
+      el.classList.remove('is-crop-mode');
+    });
     updateSelectedControlsUI();
   }
 
@@ -852,7 +906,11 @@
     const ctx = getSelectedItemContext();
     if (!file || !ctx || ctx.item.type !== 'photo') return;
     ctx.item.src = await compressImageFile(file);
+    ctx.item.imgZoom = 1;
+    ctx.item.imgPanX = 0;
+    ctx.item.imgPanY = 0;
     renderPageItems(ctx.pageId);
+    syncPhotoFloatValues(ctx.item);
     saveAlbumData(true);
     showToast('Фото оновлено');
     e.target.value = '';
@@ -1513,7 +1571,8 @@
       }
       const sel = getSelectedItemContext();
       if (sel && sel.item.type === 'photo') {
-        sel.item.src = p.src; renderPageItems(sel.pageId); saveAlbumData(true); return;
+        sel.item.src = p.src; sel.item.imgZoom = 1; sel.item.imgPanX = 0; sel.item.imgPanY = 0;
+        renderPageItems(sel.pageId); syncPhotoFloatValues(sel.item); saveAlbumData(true); return;
       }
       ensureValidActivePage();
       placePhoto(activePageId, p.src);
@@ -1551,7 +1610,10 @@
     const itemEl = e.target.closest('.canvas-item');
     if (itemEl) {
       const it = (albumData[pageId] || []).find((x) => x.id === itemEl.dataset.itemId);
-      if (it && it.type === 'photo') { it.src = p.src; renderPageItems(pageId); saveAlbumData(true); return; }
+      if (it && it.type === 'photo') {
+        it.src = p.src; it.imgZoom = 1; it.imgPanX = 0; it.imgPanY = 0;
+        renderPageItems(pageId); syncPhotoFloatValues(it); saveAlbumData(true); return;
+      }
     }
     const r = canvasEl.getBoundingClientRect();
     setActivePage(pageId);
@@ -1642,15 +1704,34 @@
     const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 4;
     const br = typeof item.borderRadius === 'number' ? item.borderRadius : 2;
     const bc = item.borderColor || '#ffffff';
+    const zoom = Math.max(1, Math.min(3, typeof item.imgZoom === 'number' ? item.imgZoom : 1));
+    const maxPan = 50 * (zoom - 1);
+    const panX = Math.max(-maxPan, Math.min(maxPan, typeof item.imgPanX === 'number' ? item.imgPanX : 0));
+    const panY = Math.max(-maxPan, Math.min(maxPan, typeof item.imgPanY === 'number' ? item.imgPanY : 0));
+    const innerBr = Math.max(0, br - Math.min(bw, 2));
 
     frame.style.opacity = String(Math.max(0.1, Math.min(1, opacity / 100)));
     frame.style.padding = `${bw}px`;
     frame.style.background = bw > 0 ? bc : 'transparent';
     frame.style.borderRadius = `${br}px`;
     frame.style.boxShadow = bw > 0 ? '0 3px 10px rgba(0, 0, 0, 0.09)' : 'none';
-    if (img) {
-      img.style.borderRadius = `${Math.max(0, br - Math.min(bw, 2))}px`;
+    const clip = frame.querySelector('.photo-img-clip');
+    if (clip) {
+      clip.style.borderRadius = `${innerBr}px`;
     }
+    if (img) {
+      img.style.borderRadius = clip ? '0px' : `${innerBr}px`;
+      img.style.transform = zoom > 1
+        ? `translate(${panX}%, ${panY}%) scale(${zoom})`
+        : 'translate(0%, 0%) scale(1)';
+    }
+  }
+
+  function syncCropModeClass() {
+    const isCrop = appMode === 'edit' && activePfbPop === 'scale' && !!selectedItemId;
+    bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
+      el.classList.toggle('is-crop-mode', isCrop && el.dataset.itemId === selectedItemId && !!el.querySelector('.photo-frame-box'));
+    });
   }
 
   function setActivePfbPop(popName) {
@@ -1662,14 +1743,15 @@
     photoFloatBar.querySelectorAll('[data-pfb-pop]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.pfbPop === activePfbPop);
     });
+    syncCropModeClass();
     positionPhotoFloatBar();
   }
 
   function syncPhotoFloatValues(item) {
     if (!item || !photoFloatBar) return;
-    const wPct = Math.round(item.w || 50);
-    if (pfbScaleRange) pfbScaleRange.value = String(Math.max(15, Math.min(100, wPct)));
-    if (pfbScaleVal) pfbScaleVal.textContent = `${wPct}%`;
+    const zoomPct = Math.round(Math.max(1, Math.min(3, typeof item.imgZoom === 'number' ? item.imgZoom : 1)) * 100);
+    if (pfbScaleRange) pfbScaleRange.value = String(zoomPct);
+    if (pfbScaleVal) pfbScaleVal.textContent = `${zoomPct}%`;
 
     const rot = Math.round(item.rotate || 0);
     const normRot = ((rot + 180) % 360 + 360) % 360 - 180;
@@ -1726,6 +1808,7 @@
     if (!photoFloatBar) return;
     photoFloatBar.classList.remove('is-hidden');
     syncPhotoFloatValues(item);
+    syncCropModeClass();
     requestAnimationFrame(() => positionPhotoFloatBar());
   }
 
@@ -1735,6 +1818,7 @@
     activePfbPop = null;
     photoFloatBar.querySelectorAll('.pfb-pop').forEach((p) => p.classList.add('is-hidden'));
     photoFloatBar.querySelectorAll('[data-pfb-pop]').forEach((b) => b.classList.remove('is-active'));
+    syncCropModeClass();
   }
 
   function getSelectedPhotoDOM() {
@@ -1746,33 +1830,23 @@
     return { ctx, el, frame, img };
   }
 
-  function applyPhotoScale(targetW) {
+  function applyPhotoZoom(zoomPct, resetPan = false) {
     const info = getSelectedPhotoDOM();
     if (!info) return;
-    const { ctx, el } = info;
+    const { ctx, frame, img } = info;
     const item = ctx.item;
-    const prevW = item.w || 50;
-    const prevH = item.h || 50;
-    const aspect = prevH / prevW;
-    const cx = item.x + prevW / 2;
-    const cy = item.y + prevH / 2;
-
-    const nextW = Math.max(12, Math.min(100, Number(targetW)));
-    const nextH = Math.max(8, Math.min(100, nextW * aspect));
-    item.w = Number(nextW.toFixed(2));
-    item.h = Number(nextH.toFixed(2));
-    item.x = Number((cx - item.w / 2).toFixed(2));
-    item.y = Number((cy - item.h / 2).toFixed(2));
-    clampItemToSafe(item, ctx.pageId, 'move');
-
-    if (el) {
-      el.style.left = `${item.x}%`;
-      el.style.top = `${item.y}%`;
-      el.style.width = `${item.w}%`;
-      el.style.height = `${item.h}%`;
+    const zoom = Number(Math.max(1, Math.min(3, Number(zoomPct) / 100)).toFixed(2));
+    item.imgZoom = zoom;
+    const maxPan = 50 * (zoom - 1);
+    if (resetPan || maxPan <= 0) {
+      item.imgPanX = 0;
+      item.imgPanY = 0;
+    } else {
+      item.imgPanX = Number(Math.max(-maxPan, Math.min(maxPan, item.imgPanX || 0)).toFixed(2));
+      item.imgPanY = Number(Math.max(-maxPan, Math.min(maxPan, item.imgPanY || 0)).toFixed(2));
     }
+    applyPhotoVisualStyle(frame, img, item);
     syncPhotoFloatValues(item);
-    positionPhotoFloatBar();
   }
 
   function applyPhotoRotation(deg) {
@@ -1874,10 +1948,15 @@
           saveAlbumData(true);
           showToast('Розміщено на всю сторінку');
         } else if (action === 'scale-down') {
-          applyPhotoScale((ctx.item.w || 50) * 0.9);
+          const curPct = Math.round((typeof ctx.item.imgZoom === 'number' ? ctx.item.imgZoom : 1) * 100);
+          applyPhotoZoom(curPct - 15);
           saveAlbumData(true);
         } else if (action === 'scale-up') {
-          applyPhotoScale((ctx.item.w || 50) * 1.1);
+          const curPct = Math.round((typeof ctx.item.imgZoom === 'number' ? ctx.item.imgZoom : 1) * 100);
+          applyPhotoZoom(curPct + 15);
+          saveAlbumData(true);
+        } else if (action === 'scale-reset') {
+          applyPhotoZoom(100, true);
           saveAlbumData(true);
         } else if (action === 'rot-m90') {
           applyPhotoRotation((ctx.item.rotate || 0) - 90);
@@ -1907,7 +1986,7 @@
     });
 
     if (pfbScaleRange) {
-      pfbScaleRange.addEventListener('input', (e) => applyPhotoScale(e.target.value));
+      pfbScaleRange.addEventListener('input', (e) => applyPhotoZoom(e.target.value));
       pfbScaleRange.addEventListener('change', () => saveAlbumData(true));
     }
     if (pfbRotateRange) {
