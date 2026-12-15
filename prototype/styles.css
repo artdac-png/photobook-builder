@@ -2292,6 +2292,8 @@ body.is-editor-mode .page-canvas.active-target-page {
   position: absolute;
   transform-origin: center center;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 body.is-editor-mode .canvas-item { cursor: move; }
@@ -2308,12 +2310,16 @@ body.is-editor-mode .canvas-item.is-selected {
   border-radius: 2px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.09);
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .photo-img-clip {
   width: 100%; height: 100%;
   overflow: hidden;
   position: relative;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .photo-frame-box img {
@@ -2321,6 +2327,9 @@ body.is-editor-mode .canvas-item.is-selected {
   object-fit: cover;
   display: block;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   transform-origin: center center;
   will-change: transform;
 }
@@ -2347,6 +2356,10 @@ body.is-editor-mode .canvas-item.is-selected {
   word-break: break-word;
   white-space: pre-wrap;
   outline: none;
+}
+.text-item-box[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .font-serif-editorial { font-family: var(--font-serif); }

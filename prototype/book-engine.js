@@ -503,12 +503,15 @@
       const img = document.createElement('img');
       img.src = item.src;
       img.alt = 'Фото альбому';
+      img.draggable = false;
       clip.appendChild(img);
       frame.appendChild(clip);
       applyPhotoVisualStyle(frame, img, item);
       frame.addEventListener('dblclick', (e) => {
         if (appMode !== 'edit') return;
+        e.preventDefault();
         e.stopPropagation();
+        if (window.getSelection) window.getSelection().removeAllRanges();
         setActivePage(pageId);
         selectItem(item.id);
         if (activePfbPop !== 'scale') setActivePfbPop('scale');
@@ -577,7 +580,9 @@
     if (appMode !== 'edit') return;
     const textBox = el.querySelector('.text-item-box');
     if (textBox && textBox.contentEditable === 'true') return;
+    e.preventDefault();
     e.stopPropagation();
+    if (window.getSelection) window.getSelection().removeAllRanges();
 
     const wasSameSelected = selectedItemId === item.id;
     setActivePage(pageId);
@@ -724,13 +729,15 @@
     }
   });
 
-  window.addEventListener('pointerup', (e) => {
+  function finishItemTransform(e, shouldSave) {
     if (!itemTransform.active || e.pointerId !== itemTransform.pointerId) return;
     bookWrapper.querySelectorAll('.snap-guide-v, .snap-guide-h').forEach((g) => (g.style.display = 'none'));
     itemTransform.active = false;
     itemTransform.pointerId = null;
-    saveAlbumData(true);
-  });
+    if (shouldSave) saveAlbumData(true);
+  }
+  window.addEventListener('pointerup', (e) => finishItemTransform(e, true));
+  window.addEventListener('pointercancel', (e) => finishItemTransform(e, false));
 
   bookWrapper.querySelectorAll('.page-canvas').forEach((canvasEl) => {
     canvasEl.addEventListener('pointerdown', (e) => {
