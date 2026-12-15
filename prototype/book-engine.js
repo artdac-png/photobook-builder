@@ -411,6 +411,7 @@
       const face = targetEl.closest('.face');
       if (face) sideWord = face.classList.contains('back') ? 'Ліва' : 'Права';
     }
+    bookWrapper.dataset.activeSide = sideWord === 'Ліва' ? 'left' : 'right';
     if (targetEl && badge) {
       badge.textContent = sideWord && pageId !== 'endpaper-back'
         ? `${sideWord} · ${targetEl.dataset.pageTitle}`
@@ -1534,6 +1535,10 @@
     if (railSpreads) {
       railSpreads.innerHTML = html;
     }
+    const mobSpreads = document.getElementById('mob-spread-list');
+    if (mobSpreads) {
+      mobSpreads.innerHTML = html;
+    }
   }
 
   (function bindSpreadStrip() {
@@ -1579,6 +1584,10 @@
     fillPhotoListEl(
       document.getElementById('rail-photo-list'),
       'Завантажте фото та перетягніть прямо на сторінку'
+    );
+    fillPhotoListEl(
+      document.getElementById('mob-photo-list'),
+      'Завантажте фото та натисніть на нього, щоб додати на сторінку'
     );
   }
 
@@ -1863,6 +1872,7 @@
 
   function showPhotoFloatBar(item) {
     if (!photoFloatBar) return;
+    closeMobSheet();
     photoFloatBar.classList.remove('is-hidden');
     syncPhotoFloatValues(item);
     syncCropModeClass();
@@ -2183,6 +2193,7 @@
 
   function showTextFloatBar(item) {
     if (!textFloatBar) return;
+    closeMobSheet();
     textFloatBar.classList.remove('is-hidden');
     syncTextFloatValues(item);
     requestAnimationFrame(() => positionTextFloatBar());
@@ -2505,6 +2516,145 @@
         updateSelectedControlsUI();
         saveAlbumData(true);
         showToast('Підпис додано · двічі клікніть, щоб змінити');
+      });
+    });
+  }
+
+  // Mobile Bottom Dock & Slide-Up Bottom Sheet (<768px Конструктор)
+  const mobDock = document.getElementById('mobile-editor-dock');
+  const mobSheet = document.getElementById('mobile-bottom-sheet');
+  const mobSheetTitle = document.getElementById('mob-sheet-title');
+  const mobSheetClose = document.getElementById('mob-sheet-close');
+  const mobTplContainer = document.getElementById('mob-tpl-container');
+  const mobCapContainer = document.getElementById('mob-captions-container');
+  let activeMobSheet = null;
+
+  const MOB_SHEET_TITLES = {
+    templates: 'Шаблони',
+    photos: 'Мої фото',
+    captions: 'Підписи',
+    spreads: 'Розвороти',
+  };
+
+  function closeMobSheet() {
+    activeMobSheet = null;
+    if (mobSheet) {
+      mobSheet.classList.add('is-hidden');
+      mobSheet.setAttribute('aria-hidden', 'true');
+    }
+    if (mobDock) {
+      mobDock.querySelectorAll('[data-mob-sheet]').forEach((b) => b.classList.remove('is-active'));
+    }
+  }
+
+  function openMobSheet(name) {
+    if (!mobSheet) return;
+    if (activeMobSheet === name) {
+      closeMobSheet();
+      return;
+    }
+    activeMobSheet = name;
+    if (mobSheetTitle) mobSheetTitle.textContent = MOB_SHEET_TITLES[name] || '';
+    mobSheet.classList.remove('is-hidden');
+    mobSheet.setAttribute('aria-hidden', 'false');
+    mobSheet.querySelectorAll('[data-mob-pane]').forEach((p) => {
+      p.classList.toggle('is-active', p.dataset.mobPane === name);
+    });
+    if (mobDock) {
+      mobDock.querySelectorAll('[data-mob-sheet]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.mobSheet === name);
+      });
+    }
+    if (name === 'spreads') renderSpreadStrip();
+    if (name === 'photos') renderPhotoTray();
+  }
+
+  // Mirror template cards & caption presets from desktop rails into mobile bottom sheet
+  if (mobTplContainer && leftRail) {
+    const leftScroll = leftRail.querySelector('.rail-scroll');
+    if (leftScroll) {
+      mobTplContainer.innerHTML = leftScroll.innerHTML;
+      mobTplContainer.querySelectorAll('.tpl-card[data-tpl]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.dataset.tpl;
+          const sel = document.getElementById('layout-preset-select');
+          if (!sel || !key) return;
+          sel.value = key;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          mobTplContainer.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('is-active', c === card));
+          closeMobSheet();
+        });
+      });
+    }
+  }
+
+  if (mobCapContainer && rightRail) {
+    const capPane = rightRail.querySelector('[data-rail-pane="captions"]');
+    if (capPane) {
+      mobCapContainer.innerHTML = capPane.innerHTML;
+      mobCapContainer.querySelectorAll('[data-caption-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.captionPreset;
+          const orig = rightRail.querySelector(`[data-caption-preset="${key}"]`);
+          if (orig) orig.click();
+          closeMobSheet();
+        });
+      });
+    }
+  }
+
+  const mobPhotoList = document.getElementById('mob-photo-list');
+  if (mobPhotoList) {
+    mobPhotoList.addEventListener('click', (e) => {
+      const d = e.target.closest('.tray-photo');
+      if (!d) return;
+      const p = photoLibrary.find((x) => x.id === d.dataset.libId);
+      if (!p) return;
+      if (e.target.closest('.tray-del')) {
+        photoLibrary = photoLibrary.filter((x) => x.id !== p.id);
+        renderPhotoTray();
+        return;
+      }
+      const sel = getSelectedItemContext();
+      if (sel && sel.item.type === 'photo') {
+        sel.item.src = p.src;
+        sel.item.imgZoom = 1;
+        sel.item.imgPanX = 0;
+        sel.item.imgPanY = 0;
+        renderPageItems(sel.pageId);
+        syncPhotoFloatValues(sel.item);
+        saveAlbumData(true);
+        closeMobSheet();
+        return;
+      }
+      ensureValidActivePage();
+      placePhoto(activePageId, p.src);
+      closeMobSheet();
+    });
+  }
+
+  const mobSpreadList = document.getElementById('mob-spread-list');
+  if (mobSpreadList) {
+    mobSpreadList.addEventListener('click', (e) => {
+      const b = e.target.closest('.spread-thumb');
+      if (!b) return;
+      goToLeaf(parseInt(b.dataset.leaf, 10));
+      closeMobSheet();
+    });
+  }
+
+  if (mobSheetClose) mobSheetClose.addEventListener('click', closeMobSheet);
+  if (mobSheet) mobSheet.addEventListener('pointerdown', (e) => e.stopPropagation());
+  if (mobDock) {
+    mobDock.addEventListener('pointerdown', (e) => e.stopPropagation());
+    mobDock.querySelectorAll('[data-mob-sheet]').forEach((btn) => {
+      btn.addEventListener('click', () => openMobSheet(btn.dataset.mobSheet));
+    });
+    mobDock.querySelectorAll('[data-mob-action="add-text"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeMobSheet();
+        const addTextBtn = document.getElementById('add-text-btn');
+        if (addTextBtn) addTextBtn.click();
       });
     });
   }
