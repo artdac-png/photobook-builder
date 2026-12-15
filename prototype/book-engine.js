@@ -166,7 +166,7 @@
       leaf.querySelectorAll('.page-canvas').forEach((canvasEl) => {
         canvasEl.addEventListener('pointerdown', (e) => {
           if (appMode !== 'edit') return;
-          if (e.target === canvasEl) {
+          if (e.target === canvasEl || (e.target.classList && e.target.classList.contains('page-items-layer'))) {
             setActivePage(canvasEl.dataset.pageId);
             deselectAllItems();
           }
@@ -459,12 +459,19 @@
     }
     if (!canvasEl) return;
 
-    canvasEl.querySelectorAll('.canvas-item').forEach((node) => node.remove());
+    let layer = canvasEl.querySelector('.page-items-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'page-items-layer';
+      canvasEl.appendChild(layer);
+    }
+
+    layer.querySelectorAll('.canvas-item').forEach((node) => node.remove());
     const items = albumData[pageId] || [];
     items.forEach((it) => clampItemToSafe(it, pageId, 'move'));
     if (pageId === 'cover-front' && coverLocked) return;
     items.forEach((item) => {
-      canvasEl.appendChild(createItemDOM(pageId, item));
+      layer.appendChild(createItemDOM(pageId, item));
     });
   }
 
@@ -669,8 +676,10 @@
     const guideH = canvasEl.querySelector('.snap-guide-h');
 
     if (mode === 'move') {
-      let nextX = Math.max(-15, Math.min(95, initX + dxPct));
-      let nextY = Math.max(-10, Math.min(95, initY + dyPct));
+      const minX = item.type === 'photo' ? -95 : -15;
+      const minY = item.type === 'photo' ? -95 : -10;
+      let nextX = Math.max(minX, Math.min(95, initX + dxPct));
+      let nextY = Math.max(minY, Math.min(95, initY + dyPct));
 
       const cx = nextX + item.w / 2;
       const cy = nextY + item.h / 2;
@@ -694,11 +703,12 @@
       el.style.left = `${item.x}%`;
       el.style.top = `${item.y}%`;
     } else if (mode === 'resize') {
+      const maxDim = item.type === 'photo' ? 140 : 100;
       let nextX = initX, nextY = initY, nextW = initW, nextH = initH;
-      if (corner.includes('e')) nextW = Math.max(10, Math.min(100, initW + dxPct));
-      if (corner.includes('s')) nextH = Math.max(6, Math.min(100, initH + dyPct));
-      if (corner.includes('w') && initW - dxPct >= 10) { nextW = initW - dxPct; nextX = initX + dxPct; }
-      if (corner.includes('n') && initH - dyPct >= 6) { nextH = initH - dyPct; nextY = initY + dyPct; }
+      if (corner.includes('e')) nextW = Math.max(10, Math.min(maxDim, initW + dxPct));
+      if (corner.includes('s')) nextH = Math.max(6, Math.min(maxDim, initH + dyPct));
+      if (corner.includes('w') && initW - dxPct >= 10) { nextW = Math.min(maxDim, initW - dxPct); nextX = initX + (initW - nextW); }
+      if (corner.includes('n') && initH - dyPct >= 6) { nextH = Math.min(maxDim, initH - dyPct); nextY = initY + (initH - nextH); }
 
       item.x = Number(nextX.toFixed(2));
       item.y = Number(nextY.toFixed(2));
@@ -716,7 +726,7 @@
       el.style.transform = `rotate(${nextRotate}deg)`;
     }
 
-    // Ніщо не виходить за безпечне поле (1 см) внутрішніх сторінок
+    // Текст тримаємо в межах безпечного поля 1 см; фото може виходити за край і обрізається по границi 1 см
     if (clampItemToSafe(item, itemTransform.pageId, mode === 'resize' ? 'fit' : 'move')) {
       el.style.left = `${item.x}%`;
       el.style.top = `${item.y}%`;
@@ -745,7 +755,7 @@
   bookWrapper.querySelectorAll('.page-canvas').forEach((canvasEl) => {
     canvasEl.addEventListener('pointerdown', (e) => {
       if (appMode !== 'edit') return;
-      if (e.target === canvasEl) {
+      if (e.target === canvasEl || (e.target.classList && e.target.classList.contains('page-items-layer'))) {
         setActivePage(canvasEl.dataset.pageId);
         deselectAllItems();
       }
@@ -1427,9 +1437,24 @@
     const W = currentDimCm[0], H = currentDimCm[1];
     const sx = (1 / W) * 100, sy = (1 / H) * 100;
     const before = [item.x, item.y, item.w, item.h].join();
-    const rot = (((item.rotate || 0) % 180) + 180) % 180;
     const round = (v) => Number(v.toFixed(2));
 
+    // Фото може вільно виходити за межу 1 см — обрізається візуально по цій границi (.page-items-layer clip-path).
+    // Тримаємо лише мінімальне перекриття, щоб фото не можна було загубити за межами сторінки.
+    if (item.type === 'photo') {
+      item.w = round(Math.max(8, Math.min(140, item.w)));
+      item.h = round(Math.max(6, Math.min(140, item.h)));
+      const minVis = 10;
+      const minX = sx + minVis - item.w;
+      const maxX = (100 - sx) - minVis;
+      const minY = sy + minVis - item.h;
+      const maxY = (100 - sy) - minVis;
+      item.x = round(Math.max(minX, Math.min(maxX, item.x)));
+      item.y = round(Math.max(minY, Math.min(maxY, item.y)));
+      return [item.x, item.y, item.w, item.h].join() !== before;
+    }
+
+    const rot = (((item.rotate || 0) % 180) + 180) % 180;
     if (rot === 0) {
       if (mode === 'fit') {
         const l = Math.max(item.x, sx), r = Math.min(item.x + item.w, 100 - sx);
@@ -1444,7 +1469,7 @@
       item.x = round(Math.max(sx, Math.min(100 - sx - item.w, item.x)));
       item.y = round(Math.max(sy, Math.min(100 - sy - item.h, item.y)));
     } else {
-      // Повернутий елемент: рахуємо габарит у см і тримаємо його в полі
+      // Повернутий текстовий елемент: тримаємо габарит у безпечному полі 1 см
       const th = (item.rotate * Math.PI) / 180;
       const c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
       let w = (item.w / 100) * W, h = (item.h / 100) * H;

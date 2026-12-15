@@ -2591,6 +2591,13 @@ body.is-editor-mode .canvas-item.is-selected .transform-controls { display: bloc
 }
 
 /* ===== Редактор розвороту: поля, згин, бібліотека фото, стрічка розворотів ===== */
+.page-items-layer {
+  position: absolute;
+  inset: 0;
+}
+.book-wrapper .page-canvas:not([data-page-id="cover-front"]):not([data-page-id="endpaper-back"]) .page-items-layer {
+  clip-path: inset(var(--safe-y, 5%) var(--safe-x, 5%));
+}
 body.is-editor-mode .book-wrapper .page-canvas:not([data-page-id="cover-front"]):not([data-page-id="endpaper-back"])::before {
   content: ''; position: absolute; inset: var(--safe-y, 5%) var(--safe-x, 5%);
   border: 1px dashed rgba(166, 138, 109, 0.7); pointer-events: none; z-index: 1;
