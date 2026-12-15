@@ -3091,6 +3091,11 @@ body.is-step-editor .book-toast {
   background: var(--bg-paper);
   border-color: var(--ink-primary);
 }
+.pfb-mini-btn.is-active {
+  background: var(--ink-primary);
+  color: #fbf9f5;
+  border-color: var(--ink-primary);
+}
 .pfb-colors {
   display: inline-flex;
   align-items: center;

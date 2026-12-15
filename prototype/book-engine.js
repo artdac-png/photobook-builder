@@ -726,6 +726,9 @@
     if (item.type === 'photo') {
       positionPhotoFloatBar();
       syncPhotoFloatValues(item);
+    } else if (item.type === 'text') {
+      positionTextFloatBar();
+      syncTextFloatValues(item);
     }
   });
 
@@ -796,21 +799,20 @@
     if (!ctx || appMode !== 'edit') {
       panel.classList.add('is-hidden');
       hidePhotoFloatBar();
+      hideTextFloatBar();
       return;
     }
 
+    // Both text and photo controls live in floating toolbars directly under the selected element
+    panel.classList.add('is-hidden');
+    textControls.classList.add('is-hidden');
+    photoControls.classList.add('is-hidden');
+
     if (ctx.item.type === 'text') {
       hidePhotoFloatBar();
-      panel.classList.remove('is-hidden');
-      textControls.classList.remove('is-hidden');
-      photoControls.classList.add('is-hidden');
-      document.getElementById('font-family-select').value = ctx.item.fontFamily || 'font-serif-editorial';
-      document.getElementById('font-size-display').textContent = `${ctx.item.fontSize || 16}px`;
+      showTextFloatBar(ctx.item);
     } else {
-      // Photo controls live in the floating toolbar directly under the selected photo
-      panel.classList.add('is-hidden');
-      textControls.classList.add('is-hidden');
-      photoControls.classList.add('is-hidden');
+      hideTextFloatBar();
       showPhotoFloatBar(ctx.item);
     }
   }
@@ -2069,8 +2071,263 @@
       dot.addEventListener('click', () => setBorderColor(dot.dataset.pfbColor));
     });
 
-    window.addEventListener('resize', () => positionPhotoFloatBar());
-    window.addEventListener('scroll', () => positionPhotoFloatBar(), true);
+    window.addEventListener('resize', () => { positionPhotoFloatBar(); positionTextFloatBar(); });
+    window.addEventListener('scroll', () => { positionPhotoFloatBar(); positionTextFloatBar(); }, true);
+  }
+
+  /* ========================================================================
+     Floating Text Action Bar (directly under selected text)
+     ======================================================================== */
+  const textFloatBar = document.getElementById('text-float-bar');
+  const tfbSizeRange = document.getElementById('tfb-size-range');
+  const tfbSizeVal = document.getElementById('tfb-size-val');
+  const tfbColorPicker = document.getElementById('tfb-color-picker');
+  const tfbRotateRange = document.getElementById('tfb-rotate-range');
+  const tfbRotateVal = document.getElementById('tfb-rotate-val');
+  const tfbItalicBtn = document.getElementById('tfb-italic-btn');
+  let activeTfbPop = null;
+
+  function setActiveTfbPop(popName) {
+    activeTfbPop = activeTfbPop === popName ? null : popName;
+    if (!textFloatBar) return;
+    textFloatBar.querySelectorAll('[data-tfb-panel]').forEach((p) => {
+      p.classList.toggle('is-hidden', p.dataset.tfbPanel !== activeTfbPop);
+    });
+    textFloatBar.querySelectorAll('[data-tfb-pop]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tfbPop === activeTfbPop);
+    });
+    positionTextFloatBar();
+  }
+
+  function syncTextFloatValues(item) {
+    if (!item || !textFloatBar) return;
+    const fz = Math.round(item.fontSize || 16);
+    if (tfbSizeRange) tfbSizeRange.value = String(Math.max(10, Math.min(48, fz)));
+    if (tfbSizeVal) tfbSizeVal.textContent = `${fz}px`;
+
+    const rot = Math.round(item.rotate || 0);
+    const normRot = ((rot + 180) % 360 + 360) % 360 - 180;
+    if (tfbRotateRange) tfbRotateRange.value = String(normRot);
+    if (tfbRotateVal) tfbRotateVal.textContent = `${normRot}°`;
+
+    const ff = item.fontFamily || 'font-serif-editorial';
+    textFloatBar.querySelectorAll('[data-tfb-font]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tfbFont === ff);
+    });
+
+    const al = item.align || 'left';
+    textFloatBar.querySelectorAll('[data-tfb-align]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tfbAlign === al);
+    });
+
+    if (tfbItalicBtn) tfbItalicBtn.classList.toggle('is-active', !!item.italic);
+
+    const col = (item.color || '#2a2623').toLowerCase();
+    if (tfbColorPicker) tfbColorPicker.value = col;
+    textFloatBar.querySelectorAll('[data-tfb-color]').forEach((d) => {
+      d.classList.toggle('is-active', (d.dataset.tfbColor || '').toLowerCase() === col);
+    });
+  }
+
+  function positionTextFloatBar() {
+    if (!textFloatBar || textFloatBar.classList.contains('is-hidden')) return;
+    const el = bookWrapper.querySelector('.canvas-item.is-selected');
+    if (!el) {
+      hideTextFloatBar();
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+
+    const barRect = textFloatBar.getBoundingClientRect();
+    const barW = barRect.width || 400;
+    const barH = barRect.height || 56;
+    const pad = 10;
+
+    let left = rect.left + rect.width / 2;
+    left = Math.max(barW / 2 + pad, Math.min(window.innerWidth - barW / 2 - pad, left));
+
+    let top = rect.bottom + 12;
+    if (top + barH > window.innerHeight - pad) {
+      top = Math.max(pad, rect.top - barH - 12);
+    }
+
+    textFloatBar.style.left = `${Math.round(left)}px`;
+    textFloatBar.style.top = `${Math.round(top)}px`;
+  }
+
+  function showTextFloatBar(item) {
+    if (!textFloatBar) return;
+    textFloatBar.classList.remove('is-hidden');
+    syncTextFloatValues(item);
+    requestAnimationFrame(() => positionTextFloatBar());
+  }
+
+  function hideTextFloatBar() {
+    if (!textFloatBar) return;
+    textFloatBar.classList.add('is-hidden');
+    activeTfbPop = null;
+    textFloatBar.querySelectorAll('[data-tfb-panel]').forEach((p) => p.classList.add('is-hidden'));
+    textFloatBar.querySelectorAll('[data-tfb-pop]').forEach((b) => b.classList.remove('is-active'));
+  }
+
+  function getSelectedTextDOM() {
+    const ctx = getSelectedItemContext();
+    if (!ctx || ctx.item.type !== 'text') return null;
+    const el = bookWrapper.querySelector(`.canvas-item[data-item-id="${ctx.item.id}"]`);
+    const textBox = el ? el.querySelector('.text-item-box') : null;
+    return { ctx, el, textBox };
+  }
+
+  function applyTextSize(px) {
+    const info = getSelectedTextDOM();
+    if (!info) return;
+    const next = Math.max(10, Math.min(48, Math.round(Number(px))));
+    info.ctx.item.fontSize = next;
+    if (info.textBox) info.textBox.style.fontSize = `${next}px`;
+    syncTextFloatValues(info.ctx.item);
+  }
+
+  function applyTextColor(color) {
+    const info = getSelectedTextDOM();
+    if (!info) return;
+    info.ctx.item.color = color;
+    if (info.textBox) info.textBox.style.color = color;
+    syncTextFloatValues(info.ctx.item);
+  }
+
+  function applyTextRotation(deg) {
+    const info = getSelectedTextDOM();
+    if (!info) return;
+    info.ctx.item.rotate = Math.round(deg);
+    clampItemToSafe(info.ctx.item, info.ctx.pageId, 'move');
+    if (info.el) {
+      info.el.style.left = `${info.ctx.item.x}%`;
+      info.el.style.top = `${info.ctx.item.y}%`;
+      info.el.style.transform = `rotate(${info.ctx.item.rotate}deg)`;
+    }
+    syncTextFloatValues(info.ctx.item);
+    positionTextFloatBar();
+  }
+
+  if (textFloatBar) {
+    textFloatBar.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+    textFloatBar.querySelectorAll('[data-tfb-pop]').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTfbPop(btn.dataset.tfbPop));
+    });
+
+    textFloatBar.querySelectorAll('[data-tfb-font]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const info = getSelectedTextDOM();
+        if (!info) return;
+        info.ctx.item.fontFamily = btn.dataset.tfbFont;
+        if (info.textBox) info.textBox.className = `text-item-box ${info.ctx.item.fontFamily}`;
+        syncTextFloatValues(info.ctx.item);
+        saveAlbumData(true);
+      });
+    });
+
+    textFloatBar.querySelectorAll('[data-tfb-align]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const info = getSelectedTextDOM();
+        if (!info) return;
+        info.ctx.item.align = btn.dataset.tfbAlign;
+        if (info.textBox) info.textBox.style.textAlign = info.ctx.item.align;
+        syncTextFloatValues(info.ctx.item);
+        saveAlbumData(true);
+      });
+    });
+
+    textFloatBar.querySelectorAll('[data-tfb-color]').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        applyTextColor(dot.dataset.tfbColor);
+        saveAlbumData(true);
+      });
+    });
+
+    if (tfbColorPicker) {
+      tfbColorPicker.addEventListener('input', (e) => applyTextColor(e.target.value));
+      tfbColorPicker.addEventListener('change', () => saveAlbumData(true));
+    }
+
+    if (tfbSizeRange) {
+      tfbSizeRange.addEventListener('input', (e) => applyTextSize(e.target.value));
+      tfbSizeRange.addEventListener('change', () => saveAlbumData(true));
+    }
+
+    if (tfbRotateRange) {
+      tfbRotateRange.addEventListener('input', (e) => applyTextRotation(Number(e.target.value)));
+      tfbRotateRange.addEventListener('change', () => saveAlbumData(true));
+    }
+
+    textFloatBar.querySelectorAll('[data-tfb]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.tfb;
+        const info = getSelectedTextDOM();
+        if (!info) return;
+        const { ctx, textBox } = info;
+
+        if (action === 'edit') {
+          if (textBox) startEditingTextBox(textBox);
+        } else if (action === 'italic') {
+          ctx.item.italic = !ctx.item.italic;
+          if (textBox) textBox.style.fontStyle = ctx.item.italic ? 'italic' : 'normal';
+          syncTextFloatValues(ctx.item);
+          saveAlbumData(true);
+        } else if (action === 'size-down') {
+          applyTextSize((ctx.item.fontSize || 16) - 2);
+          saveAlbumData(true);
+        } else if (action === 'size-up') {
+          applyTextSize((ctx.item.fontSize || 16) + 2);
+          saveAlbumData(true);
+        } else if (action === 'rot-m90') {
+          applyTextRotation((ctx.item.rotate || 0) - 90);
+          saveAlbumData(true);
+        } else if (action === 'rot-p90') {
+          applyTextRotation((ctx.item.rotate || 0) + 90);
+          saveAlbumData(true);
+        } else if (action === 'rot-m5') {
+          applyTextRotation((ctx.item.rotate || 0) - 5);
+          saveAlbumData(true);
+        } else if (action === 'rot-p5') {
+          applyTextRotation((ctx.item.rotate || 0) + 5);
+          saveAlbumData(true);
+        } else if (action === 'rot-reset') {
+          applyTextRotation(0);
+          saveAlbumData(true);
+        } else if (action === 'layer-up') {
+          reorderSelectedLayer('up');
+          positionTextFloatBar();
+        } else if (action === 'layer-down') {
+          reorderSelectedLayer('down');
+          positionTextFloatBar();
+        } else if (action === 'layer-top') {
+          reorderSelectedLayer('top');
+          positionTextFloatBar();
+        } else if (action === 'layer-bottom') {
+          reorderSelectedLayer('bottom');
+          positionTextFloatBar();
+        } else if (action === 'copy') {
+          const list = albumData[ctx.pageId] || [];
+          const maxZ = list.reduce((m, it) => Math.max(m, it.z || 2), 2);
+          const copy = JSON.parse(JSON.stringify(ctx.item));
+          copy.id = 'tx_' + Date.now() + '_cp';
+          copy.x = Number((copy.x + 3).toFixed(2));
+          copy.y = Number((copy.y + 4).toFixed(2));
+          copy.z = maxZ + 1;
+          clampItemToSafe(copy, ctx.pageId, 'move');
+          list.push(copy);
+          selectedItemId = copy.id;
+          renderPageItems(ctx.pageId);
+          updateSelectedControlsUI();
+          saveAlbumData(true);
+          showToast('Текст скопійовано');
+        } else if (action === 'delete') {
+          deleteSelectedItem();
+        }
+      });
+    });
   }
 
   // Collapsible drawers for Photo Library & Spread Strip so the album fills the whole screen

@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=37" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -1169,6 +1169,99 @@
           </button>
         </div>
       </div>
+
+      <!-- Floating Text Action Bar (rendered above 3D scene directly under selected text) -->
+      <div id="text-float-bar" class="photo-float-bar is-hidden" role="toolbar" aria-label="Інструменти тексту">
+        <div class="pfb-pop pfb-pop-col is-hidden" id="tfb-pop-font" data-tfb-panel="font">
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Шрифт</span>
+            <button class="pfb-mini-btn font-serif-editorial" data-tfb-font="font-serif-editorial" type="button">Класика</button>
+            <button class="pfb-mini-btn font-script-hand" data-tfb-font="font-script-hand" type="button">Рукописний</button>
+            <button class="pfb-mini-btn font-sans-modern" data-tfb-font="font-sans-modern" type="button">Сучасний</button>
+          </div>
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Стиль</span>
+            <button class="pfb-mini-btn" data-tfb="italic" id="tfb-italic-btn" type="button" title="Курсив"><em>Курсив</em></button>
+            <button class="pfb-mini-btn" data-tfb-align="left" type="button" title="По лівому краю">Ліво</button>
+            <button class="pfb-mini-btn" data-tfb-align="center" type="button" title="По центру">Центр</button>
+            <button class="pfb-mini-btn" data-tfb-align="right" type="button" title="По правому краю">Право</button>
+          </div>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="tfb-pop-size" data-tfb-panel="size">
+          <span class="pfb-pop-label">Розмір</span>
+          <button class="pfb-mini-btn" data-tfb="size-down" type="button" title="Зменшити">A−</button>
+          <input type="range" id="tfb-size-range" class="pfb-range" min="10" max="48" step="1" value="18" aria-label="Розмір шрифту" />
+          <button class="pfb-mini-btn" data-tfb="size-up" type="button" title="Збільшити">A+</button>
+          <span class="pfb-val" id="tfb-size-val">18px</span>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="tfb-pop-color" data-tfb-panel="color">
+          <span class="pfb-pop-label">Колір</span>
+          <div class="pfb-colors">
+            <button class="pfb-color-dot" data-tfb-color="#1d1c1a" style="--c:#1d1c1a" title="Графіт" type="button"></button>
+            <button class="pfb-color-dot" data-tfb-color="#6e675e" style="--c:#6e675e" title="Теплий сірий" type="button"></button>
+            <button class="pfb-color-dot" data-tfb-color="#b69460" style="--c:#b69460" title="Бронза / Золото" type="button"></button>
+            <button class="pfb-color-dot" data-tfb-color="#8f5e48" style="--c:#8f5e48" title="Теракота" type="button"></button>
+            <button class="pfb-color-dot" data-tfb-color="#fcfaf5" style="--c:#fcfaf5" title="Молочний" type="button"></button>
+            <input type="color" id="tfb-color-picker" class="pfb-color-picker" value="#1d1c1a" title="Свій колір" aria-label="Свій колір тексту" />
+          </div>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="tfb-pop-rotate" data-tfb-panel="rotate">
+          <span class="pfb-pop-label">Поворот</span>
+          <button class="pfb-mini-btn" data-tfb="rot-m90" type="button">−90°</button>
+          <button class="pfb-mini-btn" data-tfb="rot-m5" type="button">−5°</button>
+          <input type="range" id="tfb-rotate-range" class="pfb-range" min="-180" max="180" step="1" value="0" aria-label="Поворот тексту" />
+          <button class="pfb-mini-btn" data-tfb="rot-p5" type="button">+5°</button>
+          <button class="pfb-mini-btn" data-tfb="rot-p90" type="button">+90°</button>
+          <button class="pfb-mini-btn" data-tfb="rot-reset" type="button">0°</button>
+          <span class="pfb-val" id="tfb-rotate-val">0°</span>
+        </div>
+
+        <div class="pfb-pop is-hidden" id="tfb-pop-layer" data-tfb-panel="layer">
+          <span class="pfb-pop-label">Шар</span>
+          <button class="pfb-mini-btn" data-tfb="layer-up" type="button">↑ Вперед</button>
+          <button class="pfb-mini-btn" data-tfb="layer-down" type="button">↓ Назад</button>
+          <button class="pfb-mini-btn" data-tfb="layer-top" type="button">⤒ Верх</button>
+          <button class="pfb-mini-btn" data-tfb="layer-bottom" type="button">⤓ Низ</button>
+        </div>
+
+        <div class="pfb-main">
+          <button class="pfb-btn" data-tfb="edit" type="button" title="Змінити текст">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M12.6 3.4L14.6 5.4L6.2 13.8L3.5 14.5L4.2 11.8L12.6 3.4Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg></span>
+            <em>Текст</em>
+          </button>
+          <button class="pfb-btn" data-tfb-pop="font" type="button" title="Шрифт і вирівнювання">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3.5 4.5H14.5M9 4.5V14M6.5 14H11.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+            <em>Шрифт</em>
+          </button>
+          <button class="pfb-btn" data-tfb-pop="size" type="button" title="Розмір шрифту">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3 13.5L6.5 4.5L10 13.5M4.2 10.6H8.8M11.5 13.5L13.5 8.2L15.5 13.5M12.2 11.8H14.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Розмір</em>
+          </button>
+          <button class="pfb-btn" data-tfb-pop="color" type="button" title="Колір тексту">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M9 3.2C9 3.2 4.5 8.1 4.5 11A4.5 4.5 0 0 0 13.5 11C13.5 8.1 9 3.2 9 3.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg></span>
+            <em>Колір</em>
+          </button>
+          <button class="pfb-btn" data-tfb-pop="rotate" type="button" title="Повернути">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M14.2 9A5.2 5.2 0 1 1 12.7 5.3L14.5 7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 3.8V7H11.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Поворот</em>
+          </button>
+          <button class="pfb-btn" data-tfb-pop="layer" type="button" title="Шар">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M9 3.5L15 6.8L9 10.1L3 6.8L9 3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M3 10.2L9 13.5L15 10.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Шар</em>
+          </button>
+          <button class="pfb-btn" data-tfb="copy" type="button" title="Копіювати текст">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="6" y="6" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.35"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6" stroke="currentColor" stroke-width="1.35"/></svg></span>
+            <em>Копія</em>
+          </button>
+          <button class="pfb-btn pfb-danger" data-tfb="delete" type="button" title="Видалити">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+            <em>Видал.</em>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- FRAME 10: ПАКУВАННЯ (КОРОБ / МІШЕЧОК / БЕЗ ПАКУВАННЯ) -->
@@ -1279,7 +1372,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=36"></script>
-  <script src="app.js?v=36"></script>
+  <script src="book-engine.js?v=37"></script>
+  <script src="app.js?v=37"></script>
 </body>
 </html>
