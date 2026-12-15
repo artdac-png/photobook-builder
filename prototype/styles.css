@@ -3274,36 +3274,49 @@ body.is-step-editor .editor-extras .spread-strip.is-open {
   body.is-step-editor.is-editor-mode {
     --fs-w: calc((100vw - 500px) / 2);
   }
+  body.is-step-editor.is-editor-mode .book-stage-row {
+    position: relative;
+    padding-left: 202px;
+    padding-right: 202px;
+  }
   body.is-step-editor.is-editor-mode .editor-rail {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
     display: flex;
     flex-direction: column;
     width: 192px;
-    flex: 0 0 192px;
-    height: 100%;
-    max-height: calc(100dvh - 168px);
-    background: rgba(252, 249, 243, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #faf6ef;
     border: 1px solid rgba(42, 38, 35, 0.12);
     border-radius: 10px;
     box-shadow: 0 10px 26px rgba(42, 38, 35, 0.06);
     overflow: hidden;
-    transition: width 0.22s ease, flex-basis 0.22s ease;
-    z-index: 20;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    z-index: 25;
   }
-  body.is-step-editor.is-editor-mode .editor-rail.is-collapsed {
-    width: 36px;
-    flex-basis: 36px;
+  body.is-step-editor.is-editor-mode .editor-rail-left {
+    left: 0;
+  }
+  body.is-step-editor.is-editor-mode .editor-rail-right {
+    right: 0;
+  }
+  body.is-step-editor.is-editor-mode .editor-rail-left.is-collapsed {
+    transform: translateX(calc(-100% + 42px));
+  }
+  body.is-step-editor.is-editor-mode .editor-rail-right.is-collapsed {
+    transform: translateX(calc(100% - 42px));
+  }
+  body.is-step-editor.is-editor-mode .editor-rail .rail-title,
+  body.is-step-editor.is-editor-mode .editor-rail .rail-tabs,
+  body.is-step-editor.is-editor-mode .editor-rail .rail-scroll {
+    transition: opacity 0.15s ease;
   }
   body.is-step-editor.is-editor-mode .editor-rail.is-collapsed .rail-title,
   body.is-step-editor.is-editor-mode .editor-rail.is-collapsed .rail-tabs,
   body.is-step-editor.is-editor-mode .editor-rail.is-collapsed .rail-scroll {
-    display: none;
-  }
-  body.is-step-editor.is-editor-mode .editor-rail.is-collapsed .rail-header {
-    justify-content: center;
-    padding: 8px 4px;
-    border-bottom: 0;
+    opacity: 0;
+    pointer-events: none;
   }
   body.is-step-editor.is-editor-mode .editor-rail.is-collapsed .rail-collapse-btn svg {
     transform: rotate(180deg);
@@ -3798,7 +3811,7 @@ body.is-step-editor .editor-extras .spread-strip.is-open {
 /* 6. Бокові панелі в стилі Atelier */
 #frameEditor[data-ui-theme="atelier"] .editor-rail {
   border-radius: 4px;
-  background: rgba(250, 246, 239, 0.92);
+  background: #faf6ef;
   border: 1px solid var(--at-line);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65), 0 10px 26px rgba(38, 34, 30, 0.06);
 }
