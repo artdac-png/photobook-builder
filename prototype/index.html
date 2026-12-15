@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=40" />
+  <link rel="stylesheet" href="styles.css?v=41" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -705,23 +705,20 @@
 
         <!-- Constructor Toolbar (only visible in Конструктор mode) -->
         <div id="editor-toolbar" class="constructor-toolbar is-hidden">
-          <div class="toolbar-row page-side-row">
-            <span class="side-label">Редагуєте:</span>
-            <div class="side-switch" role="tablist" aria-label="Яку сторінку редагувати">
-              <button id="side-left-btn" class="side-btn" type="button">◀ Ліва сторінка<span class="side-btn-sub"></span></button>
-              <button id="side-right-btn" class="side-btn" type="button">Права сторінка<span class="side-btn-sub"></span> ▶</button>
-            </div>
-          </div>
-          <div class="toolbar-row">
+          <div class="toolbar-row toolbar-unified-row">
             <div class="toolbar-group">
-              <label for="add-photo-input" class="tb-btn tb-primary">
+              <label for="add-photo-input" class="tb-btn tb-primary tb-with-ico">
+                <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="11" rx="1.8" stroke="currentColor" stroke-width="1.4"/><circle cx="6.5" cy="7.2" r="1.2" fill="currentColor"/><path d="M3 13l3.6-3.4 2.7 2.5 2.2-2 3.5 2.9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>+ Фото</span>
               </label>
               <input type="file" id="add-photo-input" accept="image/*" multiple class="sr-only-input" />
 
-              <button id="add-text-btn" class="tb-btn" type="button">+ Текст</button>
+              <button id="add-text-btn" class="tb-btn tb-with-ico" type="button">
+                <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 4.5H14.5M9 4.5V14M6.5 14H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span>+ Текст</span>
+              </button>
 
-              <select id="layout-preset-select" class="tb-select" aria-label="Шаблон сторінки">
+              <select id="layout-preset-select" class="tb-select tb-mobile-preset" aria-label="Шаблон сторінки">
                 <option value="" disabled selected>Шаблон ▾</option>
                 <optgroup label="Сторінка">
                   <option value="single">1 велике фото</option>
@@ -740,8 +737,17 @@
               </select>
             </div>
 
+            <span class="tb-divider" aria-hidden="true"></span>
+
+            <div class="side-switch" role="tablist" aria-label="Яку сторінку редагувати">
+              <button id="side-left-btn" class="side-btn" type="button">◀ Ліва сторінка<span class="side-btn-sub"></span></button>
+              <button id="side-right-btn" class="side-btn" type="button">Права сторінка<span class="side-btn-sub"></span> ▶</button>
+            </div>
+
+            <span class="tb-divider" aria-hidden="true"></span>
+
             <div class="toolbar-group">
-              <span id="active-page-badge" class="tb-badge">Обкладинка</span>
+              <span id="active-page-badge" class="tb-badge tb-mobile-badge">Обкладинка</span>
               <button id="reset-layout-btn" class="tb-btn tb-danger" type="button">Скинути</button>
             </div>
           </div>
@@ -1372,7 +1378,7 @@
 
   </main>
 
-  <script src="book-engine.js?v=40"></script>
-  <script src="app.js?v=40"></script>
+  <script src="book-engine.js?v=41"></script>
+  <script src="app.js?v=41"></script>
 </body>
 </html>

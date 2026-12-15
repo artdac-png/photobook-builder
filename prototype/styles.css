@@ -3227,7 +3227,7 @@ body.is-step-editor .editor-extras .spread-strip.is-open {
     --fs-h: calc(100dvh - 118px);
   }
   body.is-step-editor.is-editor-mode {
-    --fs-h: calc(100dvh - 196px);
+    --fs-h: calc(100dvh - 156px);
   }
   body.is-step-editor .book-wrapper.ratio-20x20,
   body.is-step-editor .book-wrapper.ratio-26x26,
@@ -3258,6 +3258,34 @@ body.is-step-editor .editor-extras .spread-strip.is-open {
   }
 }
 
+/* ===== Єдина центрована панель Конструктора над книгою ===== */
+body.is-step-editor .constructor-toolbar {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 5px 10px;
+}
+.toolbar-unified-row {
+  justify-content: center;
+  gap: 10px;
+}
+.tb-with-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tb-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(42, 38, 35, 0.14);
+  flex: none;
+}
+@media (max-width: 767px) {
+  .tb-divider {
+    display: none;
+  }
+}
+
 /* ===== SVG-іконки в плаваючій панелі фото ===== */
 .pfb-btn .pfb-ico {
   display: inline-flex;
@@ -3280,6 +3308,10 @@ body.is-step-editor .editor-extras .spread-strip.is-open {
 @media (min-width: 1120px) {
   body.is-step-editor.is-editor-mode {
     --fs-w: calc((100vw - 500px) / 2);
+  }
+  body.is-step-editor.is-editor-mode .tb-mobile-preset,
+  body.is-step-editor.is-editor-mode .tb-mobile-badge {
+    display: none;
   }
   body.is-step-editor.is-editor-mode .book-stage-row {
     position: relative;
