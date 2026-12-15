@@ -3425,6 +3425,7 @@ body.is-step-editor .constructor-toolbar {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 10px;
   scrollbar-width: thin;
 }
@@ -3670,11 +3671,24 @@ body.is-step-editor .constructor-toolbar {
 }
 .rail-spread-list {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
 }
 .rail-spread-list .spread-thumb {
   width: 100%;
+  min-width: 0;
+}
+.rail-spread-list .spread-thumb-body {
+  width: 100%;
+  height: auto;
+}
+.rail-spread-list .mini-page {
+  flex: 1 1 50%;
+  width: 50%;
+  height: auto;
+  min-width: 0;
+  aspect-ratio: var(--page-ar, 1 / 1);
+  overflow: hidden;
 }
 
 /* ============================================================================
