@@ -474,6 +474,8 @@
         lineHeight: '1.25',
         padding: '3px 6px',
         width: 'max-content',
+        height: 'auto',
+        minHeight: '0',
         boxSizing: 'border-box',
       });
       document.body.appendChild(textMeasurerEl);
@@ -497,6 +499,8 @@
 
     const m = getTextMeasurer();
     m.className = `text-item-box ${item.fontFamily || 'font-serif-editorial'}`;
+    m.style.width = 'max-content';
+    m.style.height = 'auto';
     m.style.fontSize = `${item.fontSize || 16}px`;
     m.style.fontStyle = item.italic ? 'italic' : 'normal';
     m.style.maxWidth = `${Math.max(40, (canvasW * maxWpct) / 100)}px`;
@@ -879,6 +883,11 @@
     bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
       el.classList.toggle('is-selected', el.dataset.itemId === itemId);
     });
+    const selCtx = getSelectedItemContext();
+    if (selCtx && selCtx.item.type === 'text') {
+      const selEl = bookWrapper.querySelector(`.canvas-item[data-item-id="${itemId}"]`);
+      if (selEl) fitTextItemBox(selEl, selCtx.item, selCtx.pageId);
+    }
     updateSelectedControlsUI();
     syncCropModeClass();
   }
