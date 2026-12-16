@@ -2144,8 +2144,8 @@
   function applyPhotoVisualStyle(frame, img, item) {
     if (!frame || !item) return;
     const opacity = typeof item.opacity === 'number' ? item.opacity : 100;
-    const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 4;
-    const br = typeof item.borderRadius === 'number' ? item.borderRadius : 2;
+    const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 0;
+    const br = typeof item.borderRadius === 'number' ? item.borderRadius : 0;
     const bc = item.borderColor || '#ffffff';
     const zoom = Math.max(1, Math.min(3, typeof item.imgZoom === 'number' ? item.imgZoom : 1));
     const maxPan = 50 * (zoom - 1);
@@ -2221,11 +2221,11 @@
     if (pfbOpacityRange) pfbOpacityRange.value = String(op);
     if (pfbOpacityVal) pfbOpacityVal.textContent = `${op}%`;
 
-    const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 4;
+    const bw = typeof item.borderWidth === 'number' ? item.borderWidth : 0;
     if (pfbBorderWidth) pfbBorderWidth.value = String(bw);
     if (pfbBorderWidthVal) pfbBorderWidthVal.textContent = `${bw}px`;
 
-    const br = typeof item.borderRadius === 'number' ? item.borderRadius : 2;
+    const br = typeof item.borderRadius === 'number' ? item.borderRadius : 0;
     if (pfbBorderRadius) pfbBorderRadius.value = String(br);
     if (pfbBorderRadiusVal) pfbBorderRadiusVal.textContent = `${br}px`;
 
@@ -2536,7 +2536,7 @@
       const info = getSelectedPhotoDOM();
       if (!info) return;
       info.ctx.item.borderColor = hex;
-      if ((info.ctx.item.borderWidth ?? 4) === 0) info.ctx.item.borderWidth = 4;
+      if ((info.ctx.item.borderWidth ?? 0) === 0) info.ctx.item.borderWidth = 4;
       applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
       syncPhotoFloatValues(info.ctx.item);
       saveAlbumData(true);
