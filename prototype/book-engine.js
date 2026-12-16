@@ -495,8 +495,8 @@
     if (!canvasW || !canvasH) return;
 
     const isCover = pageId === 'cover-front' || pageId === 'endpaper-back';
-    const sx = !isCover && currentDimCm ? (1 / currentDimCm[0]) * 100 : 2;
-    const sy = !isCover && currentDimCm ? (1 / currentDimCm[1]) * 100 : 2;
+    const sx = !isCover && currentDimCm ? (SAFE_CM / currentDimCm[0]) * 100 : 0;
+    const sy = !isCover && currentDimCm ? (SAFE_CM / currentDimCm[1]) * 100 : 0;
     const maxWpct = 100 - 2 * sx;
     const maxHpct = 100 - 2 * sy;
 
@@ -1554,7 +1554,7 @@
     '20x20': [20, 20], '20x26': [20, 26], '20x30': [20, 30],
     '30x20': [30, 20], '26x26': [26, 26], '30x30': [30, 30],
   };
-  const SAFE_CM = 1;
+  const SAFE_CM = 0;
 
   function updateGeometryVars(sizeKey) {
     const key = (sizeKey || 'size-20x20').replace('size-', '');
@@ -1570,17 +1570,17 @@
     return !!id && (id === 'cover-back' || /^page-\d+$/.test(id));
   }
 
-  /* Тримає елемент у межах безпечного поля (1 см від країв сторінки).
+  /* Тримає елемент у межах сторінки (без полів, SAFE_CM = 0).
      mode 'move' — зсуває (і лише за потреби зменшує); 'fit' — обрізає край, що тягнуть.
      Повертає true, якщо щось змінилось. Обкладинка не обмежується. */
   function clampItemToSafe(item, pageId, mode) {
     if (!currentDimCm || !item || pageId === 'cover-front' || pageId === 'endpaper-back') return false;
     const W = currentDimCm[0], H = currentDimCm[1];
-    const sx = (1 / W) * 100, sy = (1 / H) * 100;
+    const sx = (SAFE_CM / W) * 100, sy = (SAFE_CM / H) * 100;
     const before = [item.x, item.y, item.w, item.h].join();
     const round = (v) => Number(v.toFixed(2));
 
-    // Фото може вільно виходити за межу 1 см — обрізається візуально по цій границi (.page-items-layer clip-path).
+    // Фото може вільно виходити за край сторінки — обрізається візуально по краю (.page-items-layer clip-path).
     // Тримаємо лише мінімальне перекриття, щоб фото не можна було загубити за межами сторінки.
     if (item.type === 'photo') {
       item.w = round(Math.max(8, Math.min(140, item.w)));
@@ -1610,16 +1610,15 @@
       item.x = round(Math.max(sx, Math.min(100 - sx - item.w, item.x)));
       item.y = round(Math.max(sy, Math.min(100 - sy - item.h, item.y)));
     } else {
-      // Повернутий текстовий елемент: тримаємо габарит у безпечному полі 1 см
       const th = (item.rotate * Math.PI) / 180;
       const c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
       let w = (item.w / 100) * W, h = (item.h / 100) * H;
       let bw = w * c + h * s, bh = w * s + h * c;
-      const k = Math.min(1, (W - 2) / bw, (H - 2) / bh);
+      const k = Math.min(1, (W - 2 * SAFE_CM) / bw, (H - 2 * SAFE_CM) / bh);
       if (k < 1) { w *= k; h *= k; bw *= k; bh *= k; }
       let cx = ((item.x + item.w / 2) / 100) * W, cy = ((item.y + item.h / 2) / 100) * H;
-      cx = Math.max(1 + bw / 2, Math.min(W - 1 - bw / 2, cx));
-      cy = Math.max(1 + bh / 2, Math.min(H - 1 - bh / 2, cy));
+      cx = Math.max(SAFE_CM + bw / 2, Math.min(W - SAFE_CM - bw / 2, cx));
+      cy = Math.max(SAFE_CM + bh / 2, Math.min(H - SAFE_CM - bh / 2, cy));
       item.w = round((w / W) * 100); item.h = round((h / H) * 100);
       item.x = round((cx / W) * 100 - item.w / 2); item.y = round((cy / H) * 100 - item.h / 2);
     }
@@ -1976,8 +1975,8 @@
     if (pageLockedMsg(activePageId)) return true;
 
     const isCover = activePageId === 'cover-front' || activePageId === 'endpaper-back';
-    const sx = !isCover && currentDimCm ? (1 / currentDimCm[0]) * 100 : 0;
-    const sy = !isCover && currentDimCm ? (1 / currentDimCm[1]) * 100 : 0;
+    const sx = !isCover && currentDimCm ? (SAFE_CM / currentDimCm[0]) * 100 : 0;
+    const sy = !isCover && currentDimCm ? (SAFE_CM / currentDimCm[1]) * 100 : 0;
     const usableW = 100 - 2 * sx;
     const usableH = 100 - 2 * sy;
 
@@ -2064,8 +2063,8 @@
         showToast('Відкрийте розворот із двома сторінками');
         return true;
       }
-      const sx = currentDimCm ? Number(((1 / currentDimCm[0]) * 100).toFixed(2)) : 5;
-      const sy = currentDimCm ? Number(((1 / currentDimCm[1]) * 100).toFixed(2)) : 5;
+      const sx = currentDimCm ? Number(((SAFE_CM / currentDimCm[0]) * 100).toFixed(2)) : 0;
+      const sy = currentDimCm ? Number(((SAFE_CM / currentDimCm[1]) * 100).toFixed(2)) : 0;
       const src = pool[0] || fallback[0];
       const now = Date.now();
       albumData[ids.left] = [{
@@ -2395,8 +2394,8 @@
           showToast('Фото скопійовано');
         } else if (action === 'fit') {
           const isCover = ctx.pageId === 'cover-front' || ctx.pageId === 'endpaper-back';
-          const sx = !isCover && currentDimCm ? Number(((1 / currentDimCm[0]) * 100).toFixed(2)) : 0;
-          const sy = !isCover && currentDimCm ? Number(((1 / currentDimCm[1]) * 100).toFixed(2)) : 0;
+          const sx = !isCover && currentDimCm ? Number(((SAFE_CM / currentDimCm[0]) * 100).toFixed(2)) : 0;
+          const sy = !isCover && currentDimCm ? Number(((SAFE_CM / currentDimCm[1]) * 100).toFixed(2)) : 0;
           ctx.item.x = sx;
           ctx.item.y = sy;
           ctx.item.w = Number((100 - 2 * sx).toFixed(2));
@@ -2414,8 +2413,8 @@
             showToast('Відкрийте розворот із двома сторінками');
             return;
           }
-          const sx = currentDimCm ? Number(((1 / currentDimCm[0]) * 100).toFixed(2)) : 5;
-          const sy = currentDimCm ? Number(((1 / currentDimCm[1]) * 100).toFixed(2)) : 5;
+          const sx = currentDimCm ? Number(((SAFE_CM / currentDimCm[0]) * 100).toFixed(2)) : 0;
+          const sy = currentDimCm ? Number(((SAFE_CM / currentDimCm[1]) * 100).toFixed(2)) : 0;
           const src = ctx.item.src;
           const now = Date.now();
           const keepText = (pid) => (albumData[pid] || []).filter((it) => it.type === 'text');

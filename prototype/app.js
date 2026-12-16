@@ -281,7 +281,9 @@
     backFromPagesBtn.textContent = isTextile ? '← Оздоблення' : '← Покриття';
 
     const coverShort = isTextile ? `${config.coverLabel} (${config.finishLabel})` : config.coverLabel;
-    editorSummaryBadge.textContent = `${config.size} · ${coverShort} · ${config.pageType} · ${config.vellum} · ${config.pageColorLabel} · ${config.pageCount} стор.`;
+    const dimMatch = String(config.size || '').match(/(\d+)\s*[×x]\s*(\d+)/);
+    const spreadDimStr = dimMatch ? `Розворот ${Number(dimMatch[1]) * 2} × ${dimMatch[2]} см` : config.size;
+    editorSummaryBadge.textContent = `${config.size} (${spreadDimStr}) · ${coverShort} · ${config.pageType} · ${config.pageCount} стор.`;
 
     const boxPrice = getBoxPrice();
     if (boxPriceBadge) boxPriceBadge.textContent = `${boxPrice} грн`;
