@@ -1686,6 +1686,108 @@
     placePhoto(pageId, p.src, { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   });
 
+  /* ---- 24 колажі для сторінки (1–5 фото) ---- */
+  const PAGE_COLLAGES = [
+    // 1 фото (2 варіанти)
+    { id: 'p1_full',  group: '1', label: 'На всю стор.', rects: [[0, 0, 100, 100]] },
+    { id: 'p1_frame', group: '1', label: 'По центру',    rects: [[18, 18, 64, 64]] },
+
+    // 2 фото (4 варіанти)
+    { id: 'p2_cols',     group: '2', label: '2 верт.',     rects: [[0, 0, 49, 100], [51, 0, 49, 100]] },
+    { id: 'p2_rows',     group: '2', label: '2 гориз.',    rects: [[0, 0, 100, 49], [0, 51, 100, 49]] },
+    { id: 'p2_stagger',  group: '2', label: 'Зміщення',    rects: [[4, 4, 68, 44], [28, 52, 68, 44]] },
+    { id: 'p2_cols_pad', group: '2', label: 'З полями',    rects: [[4, 15, 45, 70], [51, 15, 45, 70]] },
+
+    // 3 фото (7 варіантів)
+    { id: 'p3_strip',          group: '3', label: 'Смуга 3',      rects: [[0, 26, 32, 48], [34, 26, 32, 48], [68, 26, 32, 48]] },
+    { id: 'p3_2top_1bot',      group: '3', label: '2 + 1 низ',    rects: [[0, 0, 49, 49], [51, 0, 49, 49], [0, 51, 100, 49]] },
+    { id: 'p3_stagger',        group: '3', label: 'Каскад 3',     rects: [[3, 3, 41, 45], [56, 13, 41, 45], [14, 52, 41, 45]] },
+    { id: 'p3_1top_2bot',      group: '3', label: '1 верх + 2',   rects: [[0, 0, 100, 49], [0, 51, 49, 49], [51, 51, 49, 49]] },
+    { id: 'p3_1left_2right',   group: '3', label: '1 зліва + 2',  rects: [[0, 0, 49, 100], [51, 0, 49, 49], [51, 51, 49, 49]] },
+    { id: 'p3_wideleft_2right',group: '3', label: 'Широке + 2',   rects: [[0, 0, 66, 100], [68, 0, 32, 32], [68, 34, 32, 66]] },
+    { id: 'p3_asymtop_1bot',   group: '3', label: 'Асим. + низ',  rects: [[0, 0, 32, 66], [34, 0, 66, 66], [0, 68, 100, 32]] },
+
+    // 4 фото (7 варіантів)
+    { id: 'p4_grid',         group: '4', label: 'Сітка 2×2',    rects: [[0, 0, 49, 49], [51, 0, 49, 49], [0, 51, 49, 49], [51, 51, 49, 49]] },
+    { id: 'p4_1top_3bot',    group: '4', label: '1 верх + 3',   rects: [[0, 0, 100, 66], [0, 68, 32, 32], [34, 68, 32, 32], [68, 68, 32, 32]] },
+    { id: 'p4_1left_3right', group: '4', label: '1 зліва + 3',  rects: [[0, 0, 66, 100], [68, 0, 32, 32], [68, 34, 32, 32], [68, 68, 32, 32]] },
+    { id: 'p4_asym_2x2',     group: '4', label: 'Асим. 2×2',    rects: [[0, 0, 66, 49], [68, 0, 32, 49], [0, 51, 66, 49], [68, 51, 32, 49]] },
+    { id: 'p4_grid_pad',     group: '4', label: '2×2 з полями', rects: [[0, 16, 49, 33], [51, 16, 49, 33], [0, 51, 49, 33], [51, 51, 49, 33]] },
+    { id: 'p4_banner_split', group: '4', label: 'Банер + 3',    rects: [[0, 0, 100, 41], [0, 43, 49, 57], [51, 43, 49, 27.5], [51, 72.5, 49, 27.5]] },
+    { id: 'p4_checker_pad',  group: '4', label: 'Шахматка',     rects: [[6, 6, 36, 43], [44, 6, 50, 43], [6, 51, 50, 43], [58, 51, 36, 43]] },
+
+    // 5 фото (4 варіанти)
+    { id: 'p5_1left_4right',  group: '5', label: '1 зліва + 4',   rects: [[0, 0, 32, 100], [34, 0, 32, 49], [68, 0, 32, 49], [34, 51, 32, 49], [68, 51, 32, 49]] },
+    { id: 'p5_1left_4strips', group: '5', label: '1 + 4 смужки',  rects: [[0, 0, 49, 100], [51, 0, 49, 23.5], [51, 25.5, 49, 23.5], [51, 51, 49, 23.5], [51, 76.5, 49, 23.5]] },
+    { id: 'p5_1top_4bot',     group: '5', label: '1 верх + 4',    rects: [[0, 0, 100, 32], [0, 34, 49, 32], [51, 34, 49, 32], [0, 68, 49, 32], [51, 68, 49, 32]] },
+    { id: 'p5_2top_3bot',     group: '5', label: '2 верх + 3',    rects: [[0, 0, 49, 49], [51, 0, 49, 49], [0, 51, 32, 49], [34, 51, 32, 49], [68, 51, 32, 49]] },
+  ];
+
+  function applyPageCollage(collageId) {
+    const col = PAGE_COLLAGES.find((c) => c.id === collageId);
+    if (!col) return false;
+    ensureValidActivePage();
+    if (pageLockedMsg(activePageId)) return true;
+
+    const isCover = activePageId === 'cover-front' || activePageId === 'endpaper-back';
+    const sx = !isCover && currentDimCm ? (1 / currentDimCm[0]) * 100 : 0;
+    const sy = !isCover && currentDimCm ? (1 / currentDimCm[1]) * 100 : 0;
+    const usableW = 100 - 2 * sx;
+    const usableH = 100 - 2 * sy;
+
+    const existing = albumData[activePageId] || [];
+    const fallback = [SAMPLE_PHOTOS.p1, SAMPLE_PHOTOS.p2, SAMPLE_PHOTOS.p3];
+    const userPhotos = existing.filter((it) => it.type === 'photo').map((it) => it.src);
+    const getSrc = (i) => userPhotos[i] || fallback[i % fallback.length];
+    const now = Date.now();
+
+    albumData[activePageId] = col.rects.map(([rx, ry, rw, rh], i) => ({
+      id: `col_${now}_${i}`,
+      type: 'photo',
+      x: Number((sx + (rx / 100) * usableW).toFixed(2)),
+      y: Number((sy + (ry / 100) * usableH).toFixed(2)),
+      w: Number(((rw / 100) * usableW).toFixed(2)),
+      h: Number(((rh / 100) * usableH).toFixed(2)),
+      rotate: 0,
+      z: 2 + i,
+      borderWidth: 0,
+      borderRadius: 0,
+      src: getSrc(i),
+    }));
+
+    deselectAllItems();
+    renderPageItems(activePageId);
+    updateSelectedControlsUI();
+    saveAlbumData(true);
+    showToast(`Колаж «${col.label}» застосовано`);
+    return true;
+  }
+
+  function collageThumbSVG(rects) {
+    const boxes = rects
+      .map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#cfc3b0"/>`)
+      .join('');
+    return `<svg class="tpl-svg" viewBox="0 0 100 100" aria-hidden="true">${boxes}</svg>`;
+  }
+
+  function spreadThumbSVG(tpl) {
+    const drawSide = (rects, ox, isText) => {
+      if (isText) {
+        return `<rect x="${ox + 16}" y="38" width="68" height="7" rx="2" fill="#8b7f70"/><rect x="${ox + 26}" y="53" width="48" height="5" rx="2" fill="#b4a796"/>`;
+      }
+      return (rects || [])
+        .map(([x, y, w, h]) => `<rect x="${ox + x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#cfc3b0"/>`)
+        .join('');
+    };
+    return `<svg class="tpl-svg tpl-svg-spread" viewBox="0 0 206 100" aria-hidden="true">`
+      + `<rect x="0" y="0" width="100" height="100" fill="#ffffff"/>`
+      + `<rect x="106" y="0" width="100" height="100" fill="#ffffff"/>`
+      + `<line x1="103" y1="4" x2="103" y2="96" stroke="#c8bead" stroke-width="2"/>`
+      + drawSide(tpl.l, 0, false)
+      + drawSide(tpl.r, 106, !!tpl.text)
+      + `</svg>`;
+  }
+
   /* ---- Шаблони на весь розворот ---- */
   const SPREAD_TEMPLATES = {
     'sp-2': { l: [[8, 8, 84, 84]], r: [[8, 8, 84, 84]] },
@@ -2409,17 +2511,100 @@
     });
   });
 
-  if (leftRail) {
-    leftRail.querySelectorAll('.tpl-card[data-tpl]').forEach((card) => {
-      card.addEventListener('click', () => {
-        const key = card.dataset.tpl;
-        const sel = document.getElementById('layout-preset-select');
-        if (!sel || !key) return;
-        sel.value = key;
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-        leftRail.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('is-active', c === card));
+  const SPREAD_LIST = [
+    { id: 'sp-2',    label: '2 фото' },
+    { id: 'sp-3',    label: '3 фото' },
+    { id: 'sp-4',    label: '4 фото' },
+    { id: 'sp-5',    label: '5 фото' },
+    { id: 'sp-6',    label: '6 фото' },
+    { id: 'sp-text', label: 'Фото + текст' },
+  ];
+
+  function mountTemplatesCatalog(container, onApplied) {
+    if (!container) return;
+    let activeFilter = 'all';
+
+    const filters = [
+      { id: 'all', label: 'Всі' },
+      { id: '1', label: '1' },
+      { id: '2', label: '2' },
+      { id: '3', label: '3' },
+      { id: '4', label: '4' },
+      { id: '5', label: '5' },
+      { id: 'spread', label: 'Розворот' },
+    ];
+
+    function render() {
+      const chipsHtml = `<div class="tpl-filter-bar" role="tablist" aria-label="Фільтр за кількістю фото">`
+        + filters.map((f) => `<button type="button" class="tpl-chip${activeFilter === f.id ? ' is-active' : ''}" data-tpl-filter="${f.id}">${f.label}</button>`).join('')
+        + `</div>`;
+
+      let sectionsHtml = '';
+      const pageGroups = [
+        { key: '1', title: '1 фото' },
+        { key: '2', title: '2 фото' },
+        { key: '3', title: '3 фото' },
+        { key: '4', title: '4 фото' },
+        { key: '5', title: '5 фото' },
+      ];
+
+      pageGroups.forEach((g) => {
+        if (activeFilter !== 'all' && activeFilter !== g.key) return;
+        const items = PAGE_COLLAGES.filter((c) => c.group === g.key);
+        if (!items.length) return;
+        sectionsHtml += `<div class="rail-section-label">${g.title}</div>`
+          + `<div class="tpl-grid">`
+          + items.map((c) => (
+              `<button type="button" class="tpl-card" data-collage-id="${c.id}" title="${c.label}">`
+              + `<span class="tpl-svg-wrap">${collageThumbSVG(c.rects)}</span>`
+              + `<em>${c.label}</em>`
+              + `</button>`
+            )).join('')
+          + `</div>`;
       });
+
+      if (activeFilter === 'all' || activeFilter === 'spread') {
+        sectionsHtml += `<div class="rail-section-label">Весь розворот</div>`
+          + `<div class="tpl-grid">`
+          + SPREAD_LIST.map((sp) => (
+              `<button type="button" class="tpl-card" data-spread-id="${sp.id}" title="Розворот · ${sp.label}">`
+              + `<span class="tpl-svg-wrap tpl-svg-wrap-spread">${spreadThumbSVG(SPREAD_TEMPLATES[sp.id])}</span>`
+              + `<em>${sp.label}</em>`
+              + `</button>`
+            )).join('')
+          + `</div>`;
+      }
+
+      container.innerHTML = chipsHtml + sectionsHtml;
+    }
+
+    render();
+
+    container.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-tpl-filter]');
+      if (chip) {
+        activeFilter = chip.dataset.tplFilter;
+        render();
+        return;
+      }
+      const colCard = e.target.closest('[data-collage-id]');
+      if (colCard) {
+        applyPageCollage(colCard.dataset.collageId);
+        container.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('is-active', c === colCard));
+        if (onApplied) onApplied();
+        return;
+      }
+      const spCard = e.target.closest('[data-spread-id]');
+      if (spCard) {
+        applySpreadTemplate(spCard.dataset.spreadId);
+        container.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('is-active', c === spCard));
+        if (onApplied) onApplied();
+      }
     });
+  }
+
+  if (leftRail) {
+    mountTemplatesCatalog(leftRail.querySelector('.rail-scroll'));
   }
 
   if (rightRail) {
@@ -2569,23 +2754,9 @@
     if (name === 'photos') renderPhotoTray();
   }
 
-  // Mirror template cards & caption presets from desktop rails into mobile bottom sheet
-  if (mobTplContainer && leftRail) {
-    const leftScroll = leftRail.querySelector('.rail-scroll');
-    if (leftScroll) {
-      mobTplContainer.innerHTML = leftScroll.innerHTML;
-      mobTplContainer.querySelectorAll('.tpl-card[data-tpl]').forEach((card) => {
-        card.addEventListener('click', () => {
-          const key = card.dataset.tpl;
-          const sel = document.getElementById('layout-preset-select');
-          if (!sel || !key) return;
-          sel.value = key;
-          sel.dispatchEvent(new Event('change', { bubbles: true }));
-          mobTplContainer.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('is-active', c === card));
-          closeMobSheet();
-        });
-      });
-    }
+  // Mount 24-collage + spread catalog into mobile bottom sheet
+  if (mobTplContainer) {
+    mountTemplatesCatalog(mobTplContainer, closeMobSheet);
   }
 
   if (mobCapContainer && rightRail) {

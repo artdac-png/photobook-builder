@@ -3443,6 +3443,57 @@ body.is-step-editor .constructor-toolbar {
   border-top: 1px solid rgba(42, 38, 35, 0.08);
 }
 
+/* Фільтр колажів за кількістю фото та SVG-схеми */
+.tpl-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.tpl-chip {
+  border: 1px solid rgba(42, 38, 35, 0.14);
+  border-radius: 3px;
+  background: #fffdf9;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 4px 7px;
+  cursor: pointer;
+  line-height: 1.1;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.tpl-chip:hover {
+  border-color: #b69460;
+  color: var(--ink-primary);
+}
+.tpl-chip.is-active {
+  background: #26221e;
+  color: #faf6ef;
+  border-color: #26221e;
+  box-shadow: inset 0 -2px 0 #b69460;
+}
+.tpl-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  background: #ffffff;
+  border: 1px solid rgba(42, 38, 35, 0.16);
+  border-radius: 2px;
+}
+.tpl-svg-wrap-spread {
+  width: 62px;
+  height: 34px;
+}
+.tpl-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 /* Візуальні картки шаблонів */
 .tpl-grid {
   display: grid;
