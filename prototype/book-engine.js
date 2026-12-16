@@ -308,7 +308,9 @@
         const secFontObj = cfgObj.coverFontSecondary ? customFonts.find((f) => f.id === cfgObj.coverFontSecondary) : null;
         const defaultFamily = preset === 'engrave-1'
           ? "'TP-champagne-limousines', var(--font-sans), sans-serif"
-          : "'TP-annabelle-cyr', 'TP-allegretto-script-one-regular', var(--font-script), cursive";
+          : preset === 'engrave-6'
+            ? "'TP-discipuli-britannica', var(--font-script), cursive"
+            : "'TP-annabelle-cyr', 'TP-allegretto-script-one-regular', var(--font-script), cursive";
         const family = userFontObj ? `'${userFontObj.family}', var(--font-serif), serif` : defaultFamily;
         const secFamily = secFontObj
           ? `'${secFontObj.family}', var(--font-sans), sans-serif`
@@ -356,6 +358,12 @@
             `<span class="etpl-couple-text">${esc(rawText)}</span>` +
             `<span class="etpl-couple-art" aria-hidden="true"></span>` +
             `</div>`;
+        } else if (preset === 'engrave-6') {
+          el.innerHTML =
+            `<div class="etpl-family-wrap">` +
+            `<span class="etpl-family-heart" aria-hidden="true"></span>` +
+            `<span class="etpl-family-text">${esc(rawText)}</span>` +
+            `</div>`;
         }
       };
     }
@@ -378,6 +386,7 @@
           'engrave-3': 512 / 242,
           'engrave-4': 720 / 516,
           'engrave-5': 720 / 568,
+          'engrave-6': 491 / 223,
         };
         const ar = PRESET_AR[cfg.engravePreset] || 2;
         const sizeVal = Math.max(12, Math.min(120, typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27));

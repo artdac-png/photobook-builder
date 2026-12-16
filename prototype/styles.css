@@ -5376,6 +5376,36 @@ body.is-step-finish .frame-finish {
   mask-position: center;
 }
 
+/* Template 6: Hand-drawn heart on top + live editable family script below */
+.etpl-family-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 0.14em;
+}
+.etpl-family-heart {
+  display: block;
+  width: 0.44em;
+  height: 0.42em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask-image: url('engravings/engrave-6-heart.png');
+  mask-image: url('engravings/engrave-6-heart.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.etpl-family-text {
+  width: 100%;
+  line-height: 1.18;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
 /* Manual 4-corner resize handles on Step 3 cover engraving / film */
 .photobook[data-finish="engraving"] .book-emboss.is-draggable:hover,
 .photobook[data-finish="film"] .book-emboss.is-draggable:hover,

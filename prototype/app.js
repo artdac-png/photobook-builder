@@ -184,15 +184,17 @@
     'engrave-3': 512 / 242,
     'engrave-4': 720 / 516,
     'engrave-5': 720 / 568,
+    'engrave-6': 491 / 223,
   };
 
-  // Default text & font for each of the 5 editable engraving templates
+  // Default text & font for each of the 6 editable engraving templates
   const ENGRAVE_TEMPLATE_DEFAULTS = {
     'engrave-1': { text: 'найтепліші моменти життя', font: 'tp-font-champagne-limousines', size: 24 },
     'engrave-2': { text: 'Ти моє серденько', font: 'tp-font-annabelle-cyr', size: 30 },
     'engrave-3': { text: 'МІСЦЕ\nщасливих\nСПОГАДІВ', font: 'tp-font-annabelle-cyr', secFont: 'tp-font-champagne-limousines', size: 26 },
     'engrave-4': { text: 'Ти моє серденько', font: 'tp-font-annabelle-cyr', size: 24 },
     'engrave-5': { text: 'Ти моє серденько', font: 'tp-font-annabelle-cyr', size: 26 },
+    'engrave-6': { text: 'Berezovsky\nfamily', font: 'tp-font-discipuli-britannica', size: 32 },
   };
 
   // Exact THIS PRINT box pricing by book size
