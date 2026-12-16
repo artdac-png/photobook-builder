@@ -5372,21 +5372,21 @@ body.is-step-finish .frame-finish {
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.02;
+  line-height: var(--tpl-lh, 1.02);
   width: 100%;
 }
 .etpl-place-top,
 .etpl-place-bot {
   font-family: 'TP-champagne-limousines', 'TP-exo-2-extra-light', var(--font-sans), sans-serif;
   font-size: 0.76em;
-  letter-spacing: 0.1em;
+  letter-spacing: calc(0.1em + var(--tpl-ls, 0em));
   text-transform: uppercase;
   font-weight: 400;
 }
 .etpl-place-mid {
   font-size: 1.6em;
-  line-height: 0.88;
-  margin: -0.08em 0 0.02em;
+  line-height: calc(var(--tpl-lh, 1.02) * 0.86);
+  margin: -0.06em 0 0.02em;
 }
 
 /* Template 4: Bow Frame + Heart art mask with live editable text inside */
@@ -5416,7 +5416,7 @@ body.is-step-finish .frame-finish {
   z-index: 2;
   width: 72%;
   margin-top: -8%;
-  line-height: 1.12;
+  line-height: var(--tpl-lh, 1.12);
   white-space: pre-line;
   word-break: break-word;
 }
@@ -5431,7 +5431,7 @@ body.is-step-finish .frame-finish {
 }
 .etpl-couple-text {
   width: 100%;
-  line-height: 1.12;
+  line-height: var(--tpl-lh, 1.12);
   white-space: pre-line;
   word-break: break-word;
 }
@@ -5476,12 +5476,12 @@ body.is-step-finish .frame-finish {
 }
 .etpl-family-text {
   width: 100%;
-  line-height: 1.18;
+  line-height: var(--tpl-lh, 1.18);
   white-space: pre-line;
   word-break: break-word;
 }
 
-/* Manual 4-corner resize handles on Step 3 cover engraving / film */
+/* Manual 4-corner resize handles + 2 Canva-style side width handles on Step 3 cover */
 .photobook[data-finish="engraving"] .book-emboss.is-draggable:hover,
 .photobook[data-finish="film"] .book-emboss.is-draggable:hover,
 .book-emboss.is-draggable.is-selected-cover,
@@ -5510,13 +5510,35 @@ body.is-step-finish .frame-finish {
   width: 12px;
   height: 12px;
 }
+.cover-width-handle {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #9f784d;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: ew-resize;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, background-color 0.14s ease, transform 0.14s ease;
+  z-index: 8;
+}
+.cwh-w { left: -5px; }
+.cwh-e { right: -5px; }
 .book-emboss.is-draggable:hover .cover-resize-handle,
 .book-emboss.is-draggable.is-selected-cover .cover-resize-handle,
-.book-emboss.is-draggable.is-dragging .cover-resize-handle {
+.book-emboss.is-draggable.is-dragging .cover-resize-handle,
+.book-emboss.is-draggable:hover .cover-width-handle,
+.book-emboss.is-draggable.is-selected-cover .cover-width-handle,
+.book-emboss.is-draggable.is-dragging .cover-width-handle {
   opacity: 1;
   pointer-events: auto;
 }
-.cover-resize-handle:hover {
+.cover-resize-handle:hover,
+.cover-width-handle:hover {
   background: #26221e;
   color: #faf6ef;
   border-color: #26221e;

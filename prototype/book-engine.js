@@ -319,12 +319,18 @@
         const baseSize = typeof cfgObj.engraveSize === 'number' ? cfgObj.engraveSize : 27;
         const fz = Math.max(10, Math.round(baseSize * (fontScale || 1)));
         const rawText = (cfgObj.customText || 'Наша історія').replace(/\r/g, '');
+        const lsEm = ((typeof cfgObj.coverLetterSpacing === 'number' ? cfgObj.coverLetterSpacing : 0) / 1000).toFixed(3);
+        const lhVal = typeof cfgObj.coverLineHeight === 'number' ? cfgObj.coverLineHeight : 1.18;
 
         el.style.fontFamily = family;
         el.style.fontSize = `${fz}px`;
         el.style.fontWeight = cfgObj.coverBold ? '700' : '400';
         el.style.fontStyle = cfgObj.coverItalic ? 'italic' : 'normal';
         el.style.textAlign = cfgObj.coverAlign || 'center';
+        el.style.letterSpacing = `${lsEm}em`;
+        el.style.lineHeight = String(lhVal);
+        el.style.setProperty('--tpl-ls', `${lsEm}em`);
+        el.style.setProperty('--tpl-lh', String(lhVal));
 
         if (preset === 'engrave-1') {
           el.innerHTML = `<span class="etpl-plain" style="white-space:pre-line">${esc(rawText)}</span>`;
@@ -411,11 +417,12 @@
         }
         const sizeVal = Math.max(12, Math.min(120, typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27));
         const isArtHeavy = cfg.engravePreset === 'engrave-4' || cfg.engravePreset === 'engrave-5';
-        const wPct = isArtHeavy
+        const autoWPct = isArtHeavy
           ? (sizeVal <= 27
               ? Math.round(36 + ((sizeVal - 12) / 15) * 28)
               : Math.round(64 + ((sizeVal - 27) / 93) * 30))
           : 94;
+        const wPct = cfg.engraveBoxWidth > 0 ? cfg.engraveBoxWidth : autoWPct;
         tpl3d.classList.remove('is-hidden');
         tpl3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 50}%`;
         tpl3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;

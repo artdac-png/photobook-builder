@@ -74,6 +74,10 @@
   const coverItalicBtn = document.getElementById('coverItalicBtn');
   const coverAlignBtns = document.querySelectorAll('[data-cover-align]');
   const engraveSizeVal = document.getElementById('engraveSizeVal');
+  const coverLetterSpacingSlider = document.getElementById('coverLetterSpacingSlider');
+  const coverLetterSpacingVal = document.getElementById('coverLetterSpacingVal');
+  const coverLineHeightSlider = document.getElementById('coverLineHeightSlider');
+  const coverLineHeightVal = document.getElementById('coverLineHeightVal');
   const finishCoverFace = document.getElementById('finishCoverFace');
   const finishDraggableEmboss = document.getElementById('finishDraggableEmboss');
   const allEmbossDisplays = Array.from(document.querySelectorAll('[data-finish-display]'));
@@ -156,11 +160,14 @@
     engraveX: 50,
     engraveY: 50,
     engraveSize: 27,
+    engraveBoxWidth: 0,
     coverFont: '',
     coverFontSecondary: '',
     coverBold: false,
     coverItalic: false,
     coverAlign: 'center',
+    coverLetterSpacing: 0,
+    coverLineHeight: 1.18,
     pageType: 'SLIMBOOK',
     hasVellum: true,
     vellum: 'З калькою',
@@ -308,6 +315,9 @@
         box.appendChild(tplEl);
       }
 
+      const lsEm = `${((config.coverLetterSpacing || 0) / 1000).toFixed(3)}em`;
+      const lhVal = String(config.coverLineHeight || 1.18);
+
       if (useOriginalArt) {
         box.classList.add('is-art-mode');
         box.style.width = `${artWidthPct}%`;
@@ -319,7 +329,7 @@
         artEl.style.aspectRatio = String(presetAr.toFixed(3));
       } else if (useEditableTpl && typeof window.ThisPrintRenderEngraveTpl === 'function') {
         box.classList.add('is-art-mode');
-        box.style.width = `${tplWidthPct}%`;
+        box.style.width = `${config.engraveBoxWidth > 0 ? config.engraveBoxWidth : tplWidthPct}%`;
         if (titleEl) titleEl.classList.add('is-hidden');
         artEl.classList.add('is-hidden');
         tplEl.classList.remove('is-hidden');
@@ -327,7 +337,7 @@
         window.ThisPrintRenderEngraveTpl(tplEl, config, fontScale);
       } else {
         box.classList.remove('is-art-mode');
-        box.style.width = '';
+        box.style.width = config.engraveBoxWidth > 0 ? `${config.engraveBoxWidth}%` : '';
         artEl.classList.add('is-hidden');
         tplEl.classList.add('is-hidden');
         if (titleEl) {
@@ -338,16 +348,22 @@
           titleEl.style.fontWeight = config.coverBold ? '700' : '';
           titleEl.style.fontStyle = config.coverItalic ? 'italic' : 'normal';
           titleEl.style.textAlign = config.coverAlign || 'center';
+          titleEl.style.letterSpacing = lsEm;
+          titleEl.style.lineHeight = lhVal;
           titleEl.style.whiteSpace = 'pre-line';
         }
       }
     });
 
+    const shieldLsEm = `${((config.coverLetterSpacing || 0) / 1000).toFixed(3)}em`;
+    const shieldLhVal = String(config.coverLineHeight || 1.18);
     document.querySelectorAll('.shield-title').forEach((el) => {
       el.style.fontFamily = config.finish === 'shield' ? resolvedFontFamily : '';
       el.style.fontWeight = config.coverBold ? '700' : '';
       el.style.fontStyle = config.coverItalic ? 'italic' : 'normal';
       el.style.textAlign = config.coverAlign || 'center';
+      el.style.letterSpacing = shieldLsEm;
+      el.style.lineHeight = shieldLhVal;
       el.style.whiteSpace = 'pre-line';
     });
   }
@@ -615,8 +631,15 @@
     config.engraveTplEdited = false;
     config.coverBold = false;
     config.coverItalic = false;
+    config.engraveBoxWidth = 0;
+    config.coverLetterSpacing = 0;
+    config.coverLineHeight = 1.18;
     if (coverBoldBtn) { coverBoldBtn.classList.remove('is-active'); coverBoldBtn.setAttribute('aria-pressed', 'false'); }
     if (coverItalicBtn) { coverItalicBtn.classList.remove('is-active'); coverItalicBtn.setAttribute('aria-pressed', 'false'); }
+    if (coverLetterSpacingSlider) coverLetterSpacingSlider.value = '0';
+    if (coverLetterSpacingVal) coverLetterSpacingVal.textContent = '0';
+    if (coverLineHeightSlider) coverLineHeightSlider.value = '1.18';
+    if (coverLineHeightVal) coverLineHeightVal.textContent = '1.18';
 
     engravePresetCards.forEach((c) => {
       c.classList.toggle('is-selected', (c.dataset.engravePreset || '') === config.engravePreset);
@@ -720,7 +743,7 @@
     syncBookText();
   });
 
-  // Step 3 direct size slider & drag-to-position on closeup cover (Engraving & Film)
+  // Step 3 direct size, spacing & drag-to-position on closeup cover (Engraving & Film)
   if (engraveSizeSlider) {
     engraveSizeSlider.addEventListener('input', (e) => {
       config.engraveSize = Number(e.target.value);
@@ -729,12 +752,37 @@
     });
   }
 
+  if (coverLetterSpacingSlider) {
+    coverLetterSpacingSlider.addEventListener('input', (e) => {
+      config.coverLetterSpacing = Number(e.target.value) || 0;
+      if (config.engravePreset) config.engraveTplEdited = true;
+      if (coverLetterSpacingVal) coverLetterSpacingVal.textContent = String(config.coverLetterSpacing);
+      syncBookText();
+    });
+  }
+
+  if (coverLineHeightSlider) {
+    coverLineHeightSlider.addEventListener('input', (e) => {
+      config.coverLineHeight = Number(e.target.value) || 1.18;
+      if (config.engravePreset) config.engraveTplEdited = true;
+      if (coverLineHeightVal) coverLineHeightVal.textContent = config.coverLineHeight.toFixed(2);
+      syncBookText();
+    });
+  }
+
   if (engraveResetPosBtn) {
     engraveResetPosBtn.addEventListener('click', () => {
       config.engraveX = 50;
       config.engraveY = 50;
       config.engraveSize = 27;
+      config.engraveBoxWidth = 0;
+      config.coverLetterSpacing = 0;
+      config.coverLineHeight = 1.18;
       if (engraveSizeSlider) engraveSizeSlider.value = '27';
+      if (coverLetterSpacingSlider) coverLetterSpacingSlider.value = '0';
+      if (coverLetterSpacingVal) coverLetterSpacingVal.textContent = '0';
+      if (coverLineHeightSlider) coverLineHeightSlider.value = '1.18';
+      if (coverLineHeightVal) coverLineHeightVal.textContent = '1.18';
       syncPhysicalOverlays();
       sync3DBook();
     });
@@ -774,12 +822,22 @@
       coverRect = finishCoverFace.getBoundingClientRect();
 
       const handleEl = e.target.closest('.cover-resize-handle');
+      const widthHandleEl = e.target.closest('.cover-width-handle');
       if (handleEl) {
         dragMode = 'resize';
         const boxRect = finishDraggableEmboss.getBoundingClientRect();
         centerX = boxRect.left + boxRect.width / 2;
         centerY = boxRect.top + boxRect.height / 2;
         startDist = Math.max(18, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+      } else if (widthHandleEl) {
+        dragMode = 'width';
+        const boxRect = finishDraggableEmboss.getBoundingClientRect();
+        centerX = boxRect.left + boxRect.width / 2;
+        centerY = boxRect.top + boxRect.height / 2;
+        if (config.engravePreset && !config.engraveTplEdited) {
+          config.engraveTplEdited = true;
+          syncPhysicalOverlays();
+        }
       } else {
         dragMode = 'move';
       }
@@ -790,6 +848,16 @@
 
     finishDraggableEmboss.addEventListener('pointermove', (e) => {
       if (!dragging || e.pointerId !== pointerId || !coverRect) return;
+
+      if (dragMode === 'width') {
+        const halfW = Math.abs(e.clientX - centerX);
+        const nextW = Math.max(20, Math.min(94, Math.round(((halfW * 2) / coverRect.width) * 100)));
+        if (nextW !== config.engraveBoxWidth) {
+          config.engraveBoxWidth = nextW;
+          syncPhysicalOverlays();
+        }
+        return;
+      }
 
       if (dragMode === 'resize') {
         const curDist = Math.max(10, Math.hypot(e.clientX - centerX, e.clientY - centerY));

@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=65" />
-  <link rel="stylesheet" href="fonts.css?v=65" />
+  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="fonts.css?v=66" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -410,6 +410,8 @@
                     <span class="cover-resize-handle crh-ne" data-crh="ne" title="Потягніть за кут, щоб змінити розмір" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7H11.5M2.5 7L5 4.5M2.5 7L5 9.5M11.5 7L9 4.5M11.5 7L9 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                     <span class="cover-resize-handle crh-sw" data-crh="sw" title="Потягніть за кут, щоб змінити розмір" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7H11.5M2.5 7L5 4.5M2.5 7L5 9.5M11.5 7L9 4.5M11.5 7L9 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                     <span class="cover-resize-handle crh-se" data-crh="se" title="Потягніть за кут, щоб змінити розмір" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7H11.5M2.5 7L5 4.5M2.5 7L5 9.5M11.5 7L9 4.5M11.5 7L9 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="cover-width-handle cwh-w" data-cwh="w" title="Потягніть вбік, щоб змінити ширину блоку" aria-hidden="true"></span>
+                    <span class="cover-width-handle cwh-e" data-cwh="e" title="Потягніть вбік, щоб змінити ширину блоку" aria-hidden="true"></span>
                   </div>
                   <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
                   <div class="book-shield-plate" data-shield-box aria-hidden="true">
@@ -485,13 +487,26 @@
                 </div>
               </div>
 
-              <!-- Direct size & position controls (for Engraving text, Engraving presets & Film) -->
+              <!-- Direct size, spacing & position controls (for Engraving text, Engraving presets & Film) -->
               <div class="fsp-field" id="engraveAdjustRow">
                 <div class="fsp-label-row">
                   <label class="fsp-label" for="engraveSizeSlider">Розмір</label>
                   <span class="fsp-val" id="engraveSizeVal">27px</span>
                 </div>
                 <input id="engraveSizeSlider" class="paper-range fsp-range" type="range" min="12" max="120" value="27" aria-label="Розмір напису або гравіювання" />
+
+                <div class="fsp-label-row" style="margin-top:6px;">
+                  <label class="fsp-label" for="coverLetterSpacingSlider">Міжлітерний інтервал</label>
+                  <span class="fsp-val" id="coverLetterSpacingVal">0</span>
+                </div>
+                <input id="coverLetterSpacingSlider" class="paper-range fsp-range" type="range" min="-50" max="450" step="5" value="0" aria-label="Міжлітерний інтервал" />
+
+                <div class="fsp-label-row" style="margin-top:6px;">
+                  <label class="fsp-label" for="coverLineHeightSlider">Міжрядковий інтервал</label>
+                  <span class="fsp-val" id="coverLineHeightVal">1.18</span>
+                </div>
+                <input id="coverLineHeightSlider" class="paper-range fsp-range" type="range" min="0.55" max="2.2" step="0.05" value="1.18" aria-label="Відстань між рядками" />
+
                 <button id="engraveResetPosBtn" class="mini-pill fsp-reset-btn" type="button">По центру обкладинки</button>
               </div>
 
@@ -1613,8 +1628,8 @@
 
   </main>
 
-  <script src="fonts-catalog.js?v=65"></script>
-  <script src="book-engine.js?v=65"></script>
-  <script src="app.js?v=65"></script>
+  <script src="fonts-catalog.js?v=66"></script>
+  <script src="book-engine.js?v=66"></script>
+  <script src="app.js?v=66"></script>
 </body>
 </html>
