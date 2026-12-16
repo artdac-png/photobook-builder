@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=49" />
-  <link rel="stylesheet" href="fonts.css?v=49" />
+  <link rel="stylesheet" href="styles.css?v=50" />
+  <link rel="stylesheet" href="fonts.css?v=50" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -727,6 +727,11 @@
                 <span>+ Текст</span>
               </button>
 
+              <button id="toggle-rulers-btn" class="tb-btn tb-with-ico" type="button" title="Лінійка та напрямні лінії" aria-pressed="false">
+                <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="7" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M6 5.5V8.5M9 5.5V9.5M12 5.5V8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <span>Лінійка</span>
+              </button>
+
               <select id="layout-preset-select" class="tb-select tb-mobile-preset" aria-label="Шаблон сторінки">
                 <option value="" disabled selected>Шаблон ▾</option>
                 <optgroup label="Сторінка">
@@ -897,6 +902,18 @@
           </button>
 
           <div id="album-stage" class="album-stage view-mode">
+            <!-- Interactive CM Rulers & Draggable Guides Overlay (Конструктор) -->
+            <div id="editor-rulers-overlay" class="rulers-overlay is-hidden" aria-hidden="true">
+              <div class="ruler-corner" title="Натисніть, щоб додати напрямну або очистити">
+                <button type="button" class="ruler-add-btn" id="ruler-add-h" title="Додати горизонтальну напрямну">─</button>
+                <button type="button" class="ruler-add-btn" id="ruler-add-v" title="Додати вертикальну напрямну">│</button>
+                <button type="button" class="ruler-add-btn ruler-clear-btn" id="ruler-clear-all" title="Очистити всі напрямні">×</button>
+              </div>
+              <div class="ruler-bar ruler-top" id="ruler-top" title="Потягніть вниз, щоб витягнути горизонтальну напрямну"></div>
+              <div class="ruler-bar ruler-left" id="ruler-left" title="Потягніть вправо, щоб витягнути вертикальну напрямну"></div>
+              <div class="guides-layer" id="guides-layer"></div>
+            </div>
+
             <div id="book-wrapper" class="book-wrapper ratio-20x20" data-swatch="milk" data-cover-type="velour" data-page-type="SLIMBOOK">
               <div class="hardcover-back"></div>
               <div class="paper-stack"></div>
@@ -1173,6 +1190,10 @@
           <button class="pfb-btn" data-pfb="fit" type="button" title="На всю сторінку">
             <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <em>На стор.</em>
+          </button>
+          <button class="pfb-btn" data-pfb="fit-spread" type="button" title="Розтягнути фото на 2 сторінки (весь розворот)">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="10" rx="1.4" stroke="currentColor" stroke-width="1.35"/><path d="M9 4V14M4.8 9H7.2M10.8 9H13.2M5.8 7.8L4.5 9L5.8 10.2M12.2 7.8L13.5 9L12.2 10.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Розворот</em>
           </button>
           <button class="pfb-btn" data-pfb-pop="scale" type="button" title="Масштаб всередині рамки">
             <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="4.75" stroke="currentColor" stroke-width="1.35"/><path d="M11.6 11.6L15 15M8 6v4M6 8h4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
@@ -1469,8 +1490,8 @@
 
   </main>
 
-  <script src="fonts-catalog.js?v=49"></script>
-  <script src="book-engine.js?v=49"></script>
-  <script src="app.js?v=49"></script>
+  <script src="fonts-catalog.js?v=50"></script>
+  <script src="book-engine.js?v=50"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>

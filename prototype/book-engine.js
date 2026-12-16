@@ -362,6 +362,9 @@
 
     if (isEdit) {
       ensureValidActivePage();
+      if (typeof syncRulersLayout === 'function') {
+        requestAnimationFrame(syncRulersLayout);
+      }
     } else {
       deselectAllItems();
     }
@@ -546,6 +549,8 @@
     layer.querySelectorAll('.canvas-item').forEach((node) => node.remove());
     const items = albumData[pageId] || [];
     items.forEach((it) => clampItemToSafe(it, pageId, 'move'));
+    const hasSpread = items.some((it) => it && it.type === 'photo' && (it.spreadHalf === 'left' || it.spreadHalf === 'right'));
+    canvasEl.classList.toggle('has-spread-photo', hasSpread);
     if (pageId === 'cover-front' && coverLocked) return;
     items.forEach((item) => {
       const el = createItemDOM(pageId, item);
@@ -785,6 +790,31 @@
         if (guideH) guideH.style.display = 'block';
       } else if (guideH) {
         guideH.style.display = 'none';
+      }
+
+      // Магнітне прилипання до користувацьких напрямних лінійки
+      if (rulersEnabled && userGuides.length) {
+        const snapTol = 1.6;
+        const isOpenSpread = bookWrapper.classList.contains('state-open');
+        const faceEl = canvasEl.closest('.face');
+        const isLeftFace = faceEl && faceEl.classList.contains('back');
+        userGuides.forEach((g) => {
+          if (g.axis === 'h') {
+            if (Math.abs(nextY - g.pct) < snapTol) nextY = g.pct;
+            else if (Math.abs((nextY + item.h / 2) - g.pct) < snapTol) nextY = g.pct - item.h / 2;
+            else if (Math.abs((nextY + item.h) - g.pct) < snapTol) nextY = g.pct - item.h;
+          } else if (g.axis === 'v') {
+            let pagePct = g.pct;
+            if (isOpenSpread) {
+              if (isLeftFace && g.pct <= 50) pagePct = g.pct * 2;
+              else if (!isLeftFace && g.pct >= 50) pagePct = (g.pct - 50) * 2;
+              else return;
+            }
+            if (Math.abs(nextX - pagePct) < snapTol) nextX = pagePct;
+            else if (Math.abs((nextX + item.w / 2) - pagePct) < snapTol) nextX = pagePct - item.w / 2;
+            else if (Math.abs((nextX + item.w) - pagePct) < snapTol) nextX = pagePct - item.w;
+          }
+        });
       }
 
       item.x = Number(nextX.toFixed(2));
@@ -1274,6 +1304,7 @@
 
     deselectAllItems();
     ensureValidActivePage();
+    if (typeof syncRulersLayout === 'function') requestAnimationFrame(syncRulersLayout);
   }
 
   /* ---- Physical page-turn animation (rAF-driven, with lift, curl & shading) ---- */
@@ -2005,6 +2036,7 @@
 
   /* ---- Шаблони на весь розворот ---- */
   const SPREAD_TEMPLATES = {
+    'sp-pano': { l: [[0, 0, 100, 100]], r: [[0, 0, 100, 100]], pano: true },
     'sp-2': { l: [[8, 8, 84, 84]], r: [[8, 8, 84, 84]] },
     'sp-3': { l: [[8, 8, 84, 84]], r: [[8, 8, 84, 40], [8, 52, 84, 40]] },
     'sp-4': { l: [[8, 8, 84, 40], [8, 52, 84, 40]], r: [[8, 8, 84, 40], [8, 52, 84, 40]] },
@@ -2026,6 +2058,34 @@
     const pool = used.slice();
     photoLibrary.forEach((p) => { if (!pool.includes(p.src)) pool.push(p.src); });
     const fallback = [SAMPLE_PHOTOS.p1, SAMPLE_PHOTOS.p2, SAMPLE_PHOTOS.p3];
+
+    if (tpl.pano) {
+      if (!isEditablePageId(ids.left) || !isEditablePageId(ids.right)) {
+        showToast('Відкрийте розворот із двома сторінками');
+        return true;
+      }
+      const sx = currentDimCm ? Number(((1 / currentDimCm[0]) * 100).toFixed(2)) : 5;
+      const sy = currentDimCm ? Number(((1 / currentDimCm[1]) * 100).toFixed(2)) : 5;
+      const src = pool[0] || fallback[0];
+      const now = Date.now();
+      albumData[ids.left] = [{
+        id: `sp_${now}_pl`, type: 'photo', x: sx, y: sy,
+        w: Number((100 - sx).toFixed(2)), h: Number((100 - 2 * sy).toFixed(2)),
+        rotate: 0, z: 2, borderWidth: 0, borderRadius: 0, spreadHalf: 'left', src,
+      }];
+      albumData[ids.right] = [{
+        id: `sp_${now}_pr`, type: 'photo', x: 0, y: sy,
+        w: Number((100 - sx).toFixed(2)), h: Number((100 - 2 * sy).toFixed(2)),
+        rotate: 0, z: 2, borderWidth: 0, borderRadius: 0, spreadHalf: 'right', src,
+      }];
+      deselectAllItems();
+      renderPageItems(ids.left);
+      renderPageItems(ids.right);
+      updateSelectedControlsUI();
+      saveAlbumData(true);
+      showToast('Панорамний розворот (1 фото на 2 сторінки)');
+      return true;
+    }
     let k = 0, n = 0;
     const now = Date.now();
     const dark = pageColor === 'black';
@@ -2104,6 +2164,22 @@
     }
     if (img) {
       img.style.borderRadius = clip ? '0px' : `${innerBr}px`;
+      if (item.spreadHalf === 'left') {
+        img.style.width = '200%';
+        img.style.maxWidth = 'none';
+        img.style.position = 'relative';
+        img.style.left = '0%';
+      } else if (item.spreadHalf === 'right') {
+        img.style.width = '200%';
+        img.style.maxWidth = 'none';
+        img.style.position = 'relative';
+        img.style.left = '-100%';
+      } else {
+        img.style.width = '100%';
+        img.style.maxWidth = '';
+        img.style.position = '';
+        img.style.left = '';
+      }
       img.style.transform = zoom > 1
         ? `translate(${panX}%, ${panY}%) scale(${zoom})`
         : 'translate(0%, 0%) scale(1)';
@@ -2326,11 +2402,60 @@
           ctx.item.w = Number((100 - 2 * sx).toFixed(2));
           ctx.item.h = Number((100 - 2 * sy).toFixed(2));
           ctx.item.rotate = 0;
+          delete ctx.item.spreadHalf;
           renderPageItems(ctx.pageId);
           syncPhotoFloatValues(ctx.item);
           positionPhotoFloatBar();
           saveAlbumData(true);
           showToast('Розміщено на всю сторінку');
+        } else if (action === 'fit-spread') {
+          const ids = getSpreadIds();
+          if (!isEditablePageId(ids.left) || !isEditablePageId(ids.right)) {
+            showToast('Відкрийте розворот із двома сторінками');
+            return;
+          }
+          const sx = currentDimCm ? Number(((1 / currentDimCm[0]) * 100).toFixed(2)) : 5;
+          const sy = currentDimCm ? Number(((1 / currentDimCm[1]) * 100).toFixed(2)) : 5;
+          const src = ctx.item.src;
+          const now = Date.now();
+          const keepText = (pid) => (albumData[pid] || []).filter((it) => it.type === 'text');
+
+          const leftPhoto = {
+            id: `ph_${now}_sl`,
+            type: 'photo',
+            x: sx,
+            y: sy,
+            w: Number((100 - sx).toFixed(2)),
+            h: Number((100 - 2 * sy).toFixed(2)),
+            rotate: 0,
+            z: 2,
+            borderWidth: 0,
+            borderRadius: 0,
+            spreadHalf: 'left',
+            src,
+          };
+          const rightPhoto = {
+            id: `ph_${now}_sr`,
+            type: 'photo',
+            x: 0,
+            y: sy,
+            w: Number((100 - sx).toFixed(2)),
+            h: Number((100 - 2 * sy).toFixed(2)),
+            rotate: 0,
+            z: 2,
+            borderWidth: 0,
+            borderRadius: 0,
+            spreadHalf: 'right',
+            src,
+          };
+          albumData[ids.left] = [leftPhoto, ...keepText(ids.left)];
+          albumData[ids.right] = [rightPhoto, ...keepText(ids.right)];
+          selectedItemId = rightPhoto.id;
+          renderPageItems(ids.left);
+          renderPageItems(ids.right);
+          updateSelectedControlsUI();
+          saveAlbumData(true);
+          showToast('Фото розтягнуто на весь розворот (2 сторінки)');
         } else if (action === 'scale-down') {
           const curPct = Math.round((typeof ctx.item.imgZoom === 'number' ? ctx.item.imgZoom : 1) * 100);
           applyPhotoZoom(curPct - 15);
@@ -2766,6 +2891,7 @@
   });
 
   const SPREAD_LIST = [
+    { id: 'sp-pano', label: 'Панорама 1' },
     { id: 'sp-2',    label: '2 фото' },
     { id: 'sp-3',    label: '3 фото' },
     { id: 'sp-4',    label: '4 фото' },
@@ -3083,6 +3209,235 @@
       });
     });
   }
+
+  /* ========================================================================
+     Interactive CM Rulers & Draggable Guide Lines (Лінійка та напрямні)
+     ======================================================================== */
+  var rulersEnabled = false;
+  var userGuides = [];
+  const toggleRulersBtn = document.getElementById('toggle-rulers-btn');
+  const rulersOverlay = document.getElementById('editor-rulers-overlay');
+  const rulerTopEl = document.getElementById('ruler-top');
+  const rulerLeftEl = document.getElementById('ruler-left');
+  const guidesLayerEl = document.getElementById('guides-layer');
+  const rulerAddHBtn = document.getElementById('ruler-add-h');
+  const rulerAddVBtn = document.getElementById('ruler-add-v');
+  const rulerClearBtn = document.getElementById('ruler-clear-all');
+
+  function getSpreadRectInStage() {
+    const stageRect = stage.getBoundingClientRect();
+    const bw = bookWrapper.offsetWidth || 300;
+    const bh = bookWrapper.offsetHeight || 300;
+    const isOpen = bookWrapper.classList.contains('state-open');
+    const spreadW = isOpen ? bw * 2 : bw;
+    const left = (stageRect.width - spreadW) / 2;
+    const top = (stageRect.height - bh) / 2;
+    return { left, top, width: spreadW, height: bh, pageW: bw, isOpen };
+  }
+
+  function renderRulerTicks() {
+    if (!rulerTopEl || !rulerLeftEl) return;
+    const dim = currentDimCm || [20, 20];
+    const W = dim[0];
+    const H = dim[1];
+    const isOpen = bookWrapper.classList.contains('state-open');
+    const totalWcm = isOpen ? W * 2 : W;
+
+    let topHtml = '';
+    for (let cm = 0; cm <= totalWcm; cm++) {
+      const pct = (cm / totalWcm) * 100;
+      const major = cm % 5 === 0 || (isOpen && cm === W);
+      const disp = isOpen && cm > W ? cm - W : cm;
+      topHtml += `<span class="r-tick r-tick-h${major ? ' is-major' : ''}" style="left:${pct.toFixed(3)}%">`
+        + (major && cm < totalWcm ? `<i>${disp}</i>` : '')
+        + `</span>`;
+    }
+    rulerTopEl.innerHTML = topHtml;
+
+    let leftHtml = '';
+    for (let cm = 0; cm <= H; cm++) {
+      const pct = (cm / H) * 100;
+      const major = cm % 5 === 0;
+      leftHtml += `<span class="r-tick r-tick-v${major ? ' is-major' : ''}" style="top:${pct.toFixed(3)}%">`
+        + (major && cm < H ? `<i>${cm}</i>` : '')
+        + `</span>`;
+    }
+    rulerLeftEl.innerHTML = leftHtml;
+  }
+
+  function formatGuideCm(g) {
+    const dim = currentDimCm || [20, 20];
+    const isOpen = bookWrapper.classList.contains('state-open');
+    if (g.axis === 'h') {
+      return `${((g.pct / 100) * dim[1]).toFixed(1)} см`;
+    }
+    const totalW = isOpen ? dim[0] * 2 : dim[0];
+    let cm = (g.pct / 100) * totalW;
+    if (isOpen && cm > dim[0]) cm -= dim[0];
+    return `${cm.toFixed(1)} см`;
+  }
+
+  function renderUserGuides() {
+    if (!guidesLayerEl) return;
+    guidesLayerEl.innerHTML = '';
+    userGuides.forEach((g) => {
+      const line = document.createElement('div');
+      line.className = `user-guide-line user-guide-${g.axis}`;
+      line.dataset.guideId = g.id;
+      line.title = 'Перетягуйте напрямну · подвійний клік — видалити';
+      if (g.axis === 'h') {
+        line.style.top = `${g.pct}%`;
+      } else {
+        line.style.left = `${g.pct}%`;
+      }
+      const tag = document.createElement('span');
+      tag.className = 'user-guide-tag';
+      tag.textContent = formatGuideCm(g);
+      line.appendChild(tag);
+      guidesLayerEl.appendChild(line);
+    });
+  }
+
+  function syncRulersLayout() {
+    if (!rulersOverlay) return;
+    const show = rulersEnabled && appMode === 'edit';
+    rulersOverlay.classList.toggle('is-hidden', !show);
+    rulersOverlay.setAttribute('aria-hidden', show ? 'false' : 'true');
+    if (!show) return;
+
+    const r = getSpreadRectInStage();
+    const rulerSize = 22;
+    rulersOverlay.style.left = `${Math.round(r.left - rulerSize)}px`;
+    rulersOverlay.style.top = `${Math.round(r.top - rulerSize)}px`;
+    rulersOverlay.style.width = `${Math.round(r.width + rulerSize)}px`;
+    rulersOverlay.style.height = `${Math.round(r.height + rulerSize)}px`;
+    renderRulerTicks();
+    renderUserGuides();
+  }
+
+  let activeGuideDrag = null;
+  function startGuideDrag(guide, e) {
+    e.preventDefault();
+    e.stopPropagation();
+    activeGuideDrag = { guide, pointerId: e.pointerId };
+    document.body.classList.add('is-dragging-guide');
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (!activeGuideDrag || e.pointerId !== activeGuideDrag.pointerId) return;
+    if (!guidesLayerEl) return;
+    const rect = guidesLayerEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const g = activeGuideDrag.guide;
+    if (g.axis === 'h') {
+      g.pct = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(2));
+    } else {
+      g.pct = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(2));
+    }
+    const line = guidesLayerEl.querySelector(`.user-guide-line[data-guide-id="${g.id}"]`);
+    if (line) {
+      if (g.axis === 'h') line.style.top = `${Math.max(-2, Math.min(102, g.pct))}%`;
+      else line.style.left = `${Math.max(-2, Math.min(102, g.pct))}%`;
+      const tag = line.querySelector('.user-guide-tag');
+      if (tag) tag.textContent = formatGuideCm(g);
+      line.classList.toggle('is-removing', g.pct < 0 || g.pct > 100);
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!activeGuideDrag || e.pointerId !== activeGuideDrag.pointerId) return;
+    const g = activeGuideDrag.guide;
+    activeGuideDrag = null;
+    document.body.classList.remove('is-dragging-guide');
+    if (g.pct < 0 || g.pct > 100) {
+      userGuides = userGuides.filter((x) => x.id !== g.id);
+      renderUserGuides();
+      showToast('Напрямну видалено');
+    } else {
+      g.pct = Number(Math.max(0, Math.min(100, g.pct)).toFixed(2));
+      renderUserGuides();
+    }
+  });
+
+  if (rulerTopEl) {
+    rulerTopEl.addEventListener('pointerdown', (e) => {
+      if (!rulersEnabled || appMode !== 'edit') return;
+      const g = { id: 'g_' + Date.now() + '_h', axis: 'h', pct: 2 };
+      userGuides.push(g);
+      renderUserGuides();
+      startGuideDrag(g, e);
+    });
+  }
+  if (rulerLeftEl) {
+    rulerLeftEl.addEventListener('pointerdown', (e) => {
+      if (!rulersEnabled || appMode !== 'edit') return;
+      const g = { id: 'g_' + Date.now() + '_v', axis: 'v', pct: 2 };
+      userGuides.push(g);
+      renderUserGuides();
+      startGuideDrag(g, e);
+    });
+  }
+  if (guidesLayerEl) {
+    guidesLayerEl.addEventListener('pointerdown', (e) => {
+      const line = e.target.closest('.user-guide-line');
+      if (!line) return;
+      const g = userGuides.find((x) => x.id === line.dataset.guideId);
+      if (g) startGuideDrag(g, e);
+    });
+    guidesLayerEl.addEventListener('dblclick', (e) => {
+      const line = e.target.closest('.user-guide-line');
+      if (!line) return;
+      e.stopPropagation();
+      userGuides = userGuides.filter((x) => x.id !== line.dataset.guideId);
+      renderUserGuides();
+      showToast('Напрямну видалено');
+    });
+  }
+  if (rulerAddHBtn) {
+    rulerAddHBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const count = userGuides.filter((x) => x.axis === 'h').length;
+      const pct = Math.min(85, 25 + (count % 5) * 14);
+      userGuides.push({ id: 'g_' + Date.now() + '_h', axis: 'h', pct });
+      renderUserGuides();
+      showToast('Горизонтальну напрямну додано · тягніть її або двічі клікніть, щоб видалити');
+    });
+  }
+  if (rulerAddVBtn) {
+    rulerAddVBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const count = userGuides.filter((x) => x.axis === 'v').length;
+      const pct = Math.min(88, 25 + (count % 5) * 14);
+      userGuides.push({ id: 'g_' + Date.now() + '_v', axis: 'v', pct });
+      renderUserGuides();
+      showToast('Вертикальну напрямну додано · тягніть її або двічі клікніть, щоб видалити');
+    });
+  }
+  if (rulerClearBtn) {
+    rulerClearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      userGuides = [];
+      renderUserGuides();
+      showToast('Усі напрямні очищено');
+    });
+  }
+  if (toggleRulersBtn) {
+    toggleRulersBtn.addEventListener('click', () => {
+      rulersEnabled = !rulersEnabled;
+      toggleRulersBtn.classList.toggle('is-active', rulersEnabled);
+      toggleRulersBtn.setAttribute('aria-pressed', rulersEnabled ? 'true' : 'false');
+      if (rulersEnabled && userGuides.length === 0) {
+        // Додаємо 2 стартові напрямні (по центру), щоб одразу було видно, як з ними працювати
+        userGuides.push({ id: 'g_init_h', axis: 'h', pct: 50 });
+        userGuides.push({ id: 'g_init_v', axis: 'v', pct: 25 });
+      }
+      syncRulersLayout();
+      if (rulersEnabled) {
+        showToast('Лінійка увімкнена · тягніть напрямні з лінійки або по макету');
+      }
+    });
+  }
+  window.addEventListener('resize', () => { if (rulersEnabled) syncRulersLayout(); });
 
   // Run initial render & layout AFTER all helpers and DOM refs are initialized
   buildSpreadLeaves(currentPageCount);
