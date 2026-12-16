@@ -296,39 +296,88 @@
       deselectAllItems();
     }
 
-    // 3b. Sync ready Engraving Preset artwork onto 3D book front cover
+    // 3b. Shared live-editable Engraving Template renderer (used by Step 3 preview & 3D cover)
+    if (!window.ThisPrintRenderEngraveTpl) {
+      window.ThisPrintRenderEngraveTpl = function renderEngraveTpl(el, cfgObj, fontScale) {
+        if (!el || !cfgObj) return;
+        const preset = cfgObj.engravePreset || '';
+        const esc = (s) => String(s || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const customFonts = Array.isArray(window.THISPRINT_FONTS) ? window.THISPRINT_FONTS : [];
+        const userFontObj = cfgObj.coverFont ? customFonts.find((f) => f.id === cfgObj.coverFont) : null;
+        const defaultFamily = preset === 'engrave-1'
+          ? "'TP-champagne-limousines', var(--font-sans), sans-serif"
+          : "'TP-allegretto-script-one-regular', var(--font-script), cursive";
+        const family = userFontObj ? `'${userFontObj.family}', var(--font-serif), serif` : defaultFamily;
+
+        const baseSize = typeof cfgObj.engraveSize === 'number' ? cfgObj.engraveSize : 27;
+        const fz = Math.max(10, Math.round(baseSize * (fontScale || 1)));
+        const rawText = (cfgObj.customText || 'Наша історія').replace(/\r/g, '');
+
+        el.style.fontFamily = family;
+        el.style.fontSize = `${fz}px`;
+        el.style.fontWeight = cfgObj.coverBold ? '700' : '400';
+        el.style.fontStyle = cfgObj.coverItalic ? 'italic' : 'normal';
+        el.style.textAlign = cfgObj.coverAlign || 'center';
+
+        if (preset === 'engrave-1') {
+          el.innerHTML = `<span class="etpl-plain" style="white-space:pre-line">${esc(rawText)}</span>`;
+        } else if (preset === 'engrave-2') {
+          el.innerHTML =
+            `<div class="etpl-heart-wrap">` +
+            `<span class="etpl-plain" style="white-space:pre-line">${esc(rawText)}</span>` +
+            `<svg class="etpl-heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>` +
+            `</div>`;
+        } else if (preset === 'engrave-3') {
+          const lines = rawText.split('\n');
+          const l1 = lines[0] || '';
+          const l2 = lines[1] || '';
+          const l3 = lines.slice(2).join(' ');
+          el.innerHTML =
+            `<div class="etpl-place-wrap">` +
+            (l1 ? `<span class="etpl-place-top">${esc(l1)}</span>` : '') +
+            (l2 ? `<span class="etpl-place-mid">${esc(l2)}</span>` : '') +
+            (l3 ? `<span class="etpl-place-bot">${esc(l3)}</span>` : '') +
+            `</div>`;
+        } else if (preset === 'engrave-4') {
+          el.innerHTML =
+            `<div class="etpl-frame-wrap">` +
+            `<span class="etpl-frame-art" aria-hidden="true"></span>` +
+            `<span class="etpl-frame-text">${esc(rawText)}</span>` +
+            `</div>`;
+        } else if (preset === 'engrave-5') {
+          el.innerHTML =
+            `<div class="etpl-couple-wrap">` +
+            `<span class="etpl-couple-text">${esc(rawText)}</span>` +
+            `<span class="etpl-couple-art" aria-hidden="true"></span>` +
+            `</div>`;
+        }
+      };
+    }
+
     const coverFrontFace = bookWrapper.querySelector('.tp-cover-face');
     if (coverFrontFace) {
-      let art3d = coverFrontFace.querySelector('.cover-engrave-art-3d');
+      let tpl3d = coverFrontFace.querySelector('.cover-engrave-tpl-3d');
       if (isEngravePreset) {
-        if (!art3d) {
-          art3d = document.createElement('div');
-          art3d.className = 'cover-engrave-art-3d';
-          art3d.setAttribute('aria-hidden', 'true');
-          coverFrontFace.appendChild(art3d);
+        if (!tpl3d) {
+          tpl3d = document.createElement('div');
+          tpl3d.className = 'cover-engrave-tpl-3d';
+          tpl3d.setAttribute('aria-hidden', 'true');
+          coverFrontFace.appendChild(tpl3d);
         }
-        const PRESET_AR = {
-          'engrave-1': 720 / 77,
-          'engrave-2': 564 / 133,
-          'engrave-3': 512 / 242,
-          'engrave-4': 720 / 516,
-          'engrave-5': 720 / 568,
-          'engrave-6': 445 / 179,
-          'engrave-7': 363 / 273,
-        };
-        const ar = PRESET_AR[cfg.engravePreset] || 2;
         const sizeVal = typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27;
-        const wPct = Math.max(28, Math.min(84, Math.round(42 + (sizeVal - 12) * 1.05)));
-        art3d.classList.remove('is-hidden');
-        art3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
-        art3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
-        art3d.style.width = `${wPct}%`;
-        art3d.style.aspectRatio = String(ar.toFixed(3));
-        art3d.style.backgroundColor = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8a72';
-        art3d.style.webkitMaskImage = `url('engravings/${cfg.engravePreset}.png')`;
-        art3d.style.maskImage = `url('engravings/${cfg.engravePreset}.png')`;
-      } else if (art3d) {
-        art3d.classList.add('is-hidden');
+        const isArtHeavy = cfg.engravePreset === 'engrave-4' || cfg.engravePreset === 'engrave-5';
+        const wPct = isArtHeavy
+          ? Math.max(46, Math.min(86, Math.round(56 + (sizeVal - 12) * 0.75)))
+          : 84;
+        tpl3d.classList.remove('is-hidden');
+        tpl3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
+        tpl3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
+        tpl3d.style.width = `${wPct}%`;
+        tpl3d.style.color = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8d76';
+        window.ThisPrintRenderEngraveTpl(tpl3d, cfg, 1.05);
+      } else if (tpl3d) {
+        tpl3d.classList.add('is-hidden');
       }
     }
 

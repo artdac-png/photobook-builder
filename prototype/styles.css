@@ -5252,3 +5252,125 @@ body.is-step-finish .frame-finish {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   LIVE EDITABLE ENGRAVING TEMPLATES (engrave-1..5) — Step 3 & 3D Cover
+   ========================================================================== */
+.book-emboss-tpl,
+.cover-engrave-tpl-3d {
+  color: var(--engrave-ink, #7a6a58);
+  text-shadow: 0 1px 0 var(--engrave-hi, rgba(255, 255, 255, 0.35));
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.book-emboss-tpl.is-hidden,
+.cover-engrave-tpl-3d.is-hidden {
+  display: none !important;
+}
+.cover-engrave-tpl-3d {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+}
+
+/* Template 2: Script + Heart below */
+.etpl-heart-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22em;
+  width: 100%;
+}
+.etpl-heart-svg {
+  width: 0.62em;
+  height: 0.62em;
+  fill: currentColor;
+  flex: none;
+}
+
+/* Template 3: 3-line mixed ("МІСЦЕ / щасливих / СПОГАДІВ") */
+.etpl-place-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.02;
+  width: 100%;
+}
+.etpl-place-top,
+.etpl-place-bot {
+  font-family: 'TP-bebas-neue-2', var(--font-sans), sans-serif;
+  font-size: 0.78em;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.etpl-place-mid {
+  font-size: 1.48em;
+  line-height: 0.92;
+  margin: -0.04em 0 0.04em;
+}
+
+/* Template 4: Bow Frame + Heart art mask with live editable text inside */
+.etpl-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 515;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.etpl-frame-art {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask-image: url('engravings/engrave-4-art.png');
+  mask-image: url('engravings/engrave-4-art.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.etpl-frame-text {
+  position: relative;
+  z-index: 2;
+  width: 72%;
+  margin-top: -8%;
+  line-height: 1.12;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* Template 5: Live editable text on top + drawn couple with heart below */
+.etpl-couple-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 0.32em;
+}
+.etpl-couple-text {
+  width: 100%;
+  line-height: 1.12;
+  white-space: pre-line;
+  word-break: break-word;
+}
+.etpl-couple-art {
+  width: 66%;
+  align-self: flex-start;
+  margin-left: 4%;
+  aspect-ratio: 534 / 448;
+  background-color: currentColor;
+  -webkit-mask-image: url('engravings/engrave-5-art.png');
+  mask-image: url('engravings/engrave-5-art.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}

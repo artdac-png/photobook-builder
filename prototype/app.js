@@ -172,15 +172,13 @@
     boxFinishLabel: 'Сліпе гравіювання',
   };
 
-  // Aspect ratios of the 5 ready engraving PNG masks
-  const ENGRAVE_PRESET_AR = {
-    'engrave-1': 720 / 77,
-    'engrave-2': 564 / 133,
-    'engrave-3': 512 / 242,
-    'engrave-4': 720 / 516,
-    'engrave-5': 720 / 568,
-    'engrave-6': 445 / 179,
-    'engrave-7': 363 / 273,
+  // Default text & font for each of the 5 editable engraving templates
+  const ENGRAVE_TEMPLATE_DEFAULTS = {
+    'engrave-1': { text: 'найтепліші моменти життя', font: 'tp-font-champagne-limousines', size: 22 },
+    'engrave-2': { text: 'Ти моє серденько', font: 'tp-font-allegretto-script-one-regular', size: 30 },
+    'engrave-3': { text: 'МІСЦЕ\nщасливих\nСПОГАДІВ', font: 'tp-font-allegretto-script-one-regular', size: 26 },
+    'engrave-4': { text: 'Ти моє серденько', font: 'tp-font-allegretto-script-one-regular', size: 24 },
+    'engrave-5': { text: 'Ти моє серденько', font: 'tp-font-allegretto-script-one-regular', size: 26 },
   };
 
   // Exact THIS PRINT box pricing by book size
@@ -233,18 +231,18 @@
       el.dataset.cpos = config.clichePos;
     });
 
-    // 3. Direct Step-3 position, size, preset artwork & text formatting (Engraving / Shield / Film)
+    // 3. Direct Step-3 position, size, live-editable template & text formatting (Engraving / Shield / Film)
     const customFonts = Array.isArray(window.THISPRINT_FONTS) ? window.THISPRINT_FONTS : [];
     const activeFontObj = config.coverFont ? customFonts.find((f) => f.id === config.coverFont) : null;
     const resolvedFontFamily = activeFontObj ? `'${activeFontObj.family}', var(--font-serif), serif` : '';
-    const usePresetArt = config.finish === 'engraving' && !!config.engravePreset;
-    const presetAr = usePresetArt ? (ENGRAVE_PRESET_AR[config.engravePreset] || 2) : 2;
-    const artWidthPct = Math.max(28, Math.min(82, Math.round(40 + (config.engraveSize - 12) * 1.0)));
+    const useEditableTpl = config.finish === 'engraving' && !!config.engravePreset;
+    const isArtHeavy = config.engravePreset === 'engrave-4' || config.engravePreset === 'engrave-5';
+    const tplWidthPct = isArtHeavy
+      ? Math.max(46, Math.min(86, Math.round(56 + (config.engraveSize - 12) * 0.75)))
+      : 86;
 
     if (engraveSizeVal) {
-      engraveSizeVal.textContent = usePresetArt
-        ? `${Math.round((config.engraveSize / 27) * 100)}%`
-        : `${config.engraveSize}px`;
+      engraveSizeVal.textContent = `${config.engraveSize}px`;
     }
 
     allEmbossDisplays.forEach((box) => {
@@ -252,27 +250,28 @@
       box.style.top = `${config.engraveY}%`;
       const isHeroCover = box.id === 'finishDraggableEmboss';
       const titleEl = box.querySelector('.book-emboss-title');
-      let artEl = box.querySelector('[data-engrave-art]');
-      if (!artEl) {
-        artEl = document.createElement('span');
-        artEl.className = 'book-emboss-art is-hidden';
-        artEl.setAttribute('data-engrave-art', '');
-        artEl.setAttribute('aria-hidden', 'true');
-        box.appendChild(artEl);
+      const oldArtEl = box.querySelector('[data-engrave-art]');
+      if (oldArtEl) oldArtEl.classList.add('is-hidden');
+
+      let tplEl = box.querySelector('[data-engrave-tpl]');
+      if (!tplEl) {
+        tplEl = document.createElement('div');
+        tplEl.className = 'book-emboss-tpl is-hidden';
+        tplEl.setAttribute('data-engrave-tpl', '');
+        box.appendChild(tplEl);
       }
 
-      if (usePresetArt) {
+      if (useEditableTpl && typeof window.ThisPrintRenderEngraveTpl === 'function') {
         box.classList.add('is-art-mode');
-        box.style.width = `${artWidthPct}%`;
+        box.style.width = `${tplWidthPct}%`;
         if (titleEl) titleEl.classList.add('is-hidden');
-        artEl.classList.remove('is-hidden');
-        artEl.style.setProperty('--mask', `url('engravings/${config.engravePreset}.png')`);
-        artEl.style.width = '100%';
-        artEl.style.aspectRatio = String(presetAr.toFixed(3));
+        tplEl.classList.remove('is-hidden');
+        const fontScale = isHeroCover && window.innerWidth >= 980 ? 1.4 : 0.72;
+        window.ThisPrintRenderEngraveTpl(tplEl, config, fontScale);
       } else {
         box.classList.remove('is-art-mode');
         box.style.width = '';
-        artEl.classList.add('is-hidden');
+        tplEl.classList.add('is-hidden');
         if (titleEl) {
           titleEl.classList.remove('is-hidden');
           const fontScale = isHeroCover && window.innerWidth >= 980 ? 1.55 : 1;
@@ -552,14 +551,28 @@
     });
   });
 
-  // Helper to switch engraving preset selection UI
+  // Helper to switch editable engraving template & load its default phrase/font
   function setEngravePreset(presetId) {
     config.engravePreset = presetId || '';
     engravePresetCards.forEach((c) => {
       c.classList.toggle('is-selected', (c.dataset.engravePreset || '') === config.engravePreset);
     });
-    syncPhysicalOverlays();
-    sync3DBook();
+    const def = ENGRAVE_TEMPLATE_DEFAULTS[config.engravePreset];
+    if (def) {
+      config.customText = def.text;
+      if (coverTitleInput) coverTitleInput.value = def.text;
+      if (def.font && coverFontSelect) {
+        config.coverFont = def.font;
+        coverFontSelect.value = def.font;
+        const fObj = Array.isArray(window.THISPRINT_FONTS) ? window.THISPRINT_FONTS.find((f) => f.id === def.font) : null;
+        coverFontSelect.style.fontFamily = fObj ? `'${fObj.family}', serif` : '';
+      }
+      if (def.size) {
+        config.engraveSize = def.size;
+        if (engraveSizeSlider) engraveSizeSlider.value = String(def.size);
+      }
+    }
+    syncBookText();
   }
 
   engravePresetCards.forEach((card) => {
@@ -581,8 +594,7 @@
       config.coverFont = e.target.value || '';
       const activeObj = window.THISPRINT_FONTS.find((f) => f.id === config.coverFont);
       coverFontSelect.style.fontFamily = activeObj ? `'${activeObj.family}', serif` : '';
-      if (config.engravePreset) setEngravePreset('');
-      else syncBookText();
+      syncBookText();
     });
   }
 
@@ -591,8 +603,7 @@
       config.coverBold = !config.coverBold;
       coverBoldBtn.classList.toggle('is-active', config.coverBold);
       coverBoldBtn.setAttribute('aria-pressed', config.coverBold ? 'true' : 'false');
-      if (config.engravePreset) setEngravePreset('');
-      else syncBookText();
+      syncBookText();
     });
   }
 
@@ -601,8 +612,7 @@
       config.coverItalic = !config.coverItalic;
       coverItalicBtn.classList.toggle('is-active', config.coverItalic);
       coverItalicBtn.setAttribute('aria-pressed', config.coverItalic ? 'true' : 'false');
-      if (config.engravePreset) setEngravePreset('');
-      else syncBookText();
+      syncBookText();
     });
   }
 
@@ -614,14 +624,12 @@
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      if (config.engravePreset) setEngravePreset('');
-      else syncBookText();
+      syncBookText();
     });
   });
 
   coverTitleInput.addEventListener('input', (e) => {
     config.customText = e.target.value.replace(/\r/g, '') || 'Наша історія';
-    if (config.engravePreset) setEngravePreset('');
     syncBookText();
   });
 
