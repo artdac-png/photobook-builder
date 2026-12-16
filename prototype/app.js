@@ -261,12 +261,22 @@
       coverFontMainLabel.textContent = isTwoFontTpl ? 'Шрифт (середина)' : 'Шрифт';
     }
 
+    const calcEngraveArtWidthPct = (size) => {
+      const s = Math.max(12, Math.min(120, Number(size) || 27));
+      if (s <= 27) return Math.round(28 + ((s - 12) / 15) * 28);
+      return Math.round(56 + ((s - 27) / 93) * 36);
+    };
+    const calcEngraveTplWidthPct = (size, artHeavy) => {
+      if (!artHeavy) return 94;
+      const s = Math.max(12, Math.min(120, Number(size) || 27));
+      if (s <= 27) return Math.round(36 + ((s - 12) / 15) * 28);
+      return Math.round(64 + ((s - 27) / 93) * 30);
+    };
+
     const presetAr = useOriginalArt ? (ENGRAVE_PRESET_AR[config.engravePreset] || 2) : 2;
-    const artWidthPct = Math.max(28, Math.min(84, Math.round(44 + (config.engraveSize - 12) * 0.95)));
+    const artWidthPct = calcEngraveArtWidthPct(config.engraveSize);
     const isArtHeavy = config.engravePreset === 'engrave-4' || config.engravePreset === 'engrave-5';
-    const tplWidthPct = isArtHeavy
-      ? Math.max(46, Math.min(86, Math.round(56 + (config.engraveSize - 12) * 0.75)))
-      : 86;
+    const tplWidthPct = calcEngraveTplWidthPct(config.engraveSize, isArtHeavy);
 
     if (engraveSizeVal) {
       engraveSizeVal.textContent = useOriginalArt
@@ -782,7 +792,29 @@
       if (dragMode === 'resize') {
         const curDist = Math.max(10, Math.hypot(e.clientX - centerX, e.clientY - centerY));
         const scale = curDist / startDist;
-        const nextSize = Math.max(12, Math.min(72, Math.round(initSize * scale)));
+        const hasPreset = config.finish === 'engraving' && !!config.engravePreset;
+        const isArtHeavy = config.engravePreset === 'engrave-4' || config.engravePreset === 'engrave-5';
+        let nextSize;
+        if (hasPreset && !config.engraveTplEdited) {
+          const initW = initSize <= 27
+            ? 28 + ((initSize - 12) / 15) * 28
+            : 56 + ((initSize - 27) / 93) * 36;
+          const targetW = Math.max(28, Math.min(92, initW * scale));
+          nextSize = targetW <= 56
+            ? Math.round(12 + ((targetW - 28) / 28) * 15)
+            : Math.round(27 + ((targetW - 56) / 36) * 93);
+        } else if (hasPreset && config.engraveTplEdited && isArtHeavy) {
+          const initW = initSize <= 27
+            ? 36 + ((initSize - 12) / 15) * 28
+            : 64 + ((initSize - 27) / 93) * 30;
+          const targetW = Math.max(36, Math.min(94, initW * scale));
+          nextSize = targetW <= 64
+            ? Math.round(12 + ((targetW - 36) / 28) * 15)
+            : Math.round(27 + ((targetW - 64) / 30) * 93);
+        } else {
+          nextSize = Math.round(initSize * scale);
+        }
+        nextSize = Math.max(12, Math.min(120, nextSize));
         if (nextSize !== config.engraveSize) {
           config.engraveSize = nextSize;
           if (engraveSizeSlider) engraveSizeSlider.value = String(nextSize);

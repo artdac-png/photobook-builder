@@ -380,8 +380,10 @@
           'engrave-5': 720 / 568,
         };
         const ar = PRESET_AR[cfg.engravePreset] || 2;
-        const sizeVal = typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27;
-        const wPct = Math.max(28, Math.min(84, Math.round(44 + (sizeVal - 12) * 0.95)));
+        const sizeVal = Math.max(12, Math.min(120, typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27));
+        const wPct = sizeVal <= 27
+          ? Math.round(28 + ((sizeVal - 12) / 15) * 28)
+          : Math.round(56 + ((sizeVal - 27) / 93) * 36);
         art3d.classList.remove('is-hidden');
         art3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
         art3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
@@ -398,11 +400,13 @@
           tpl3d.setAttribute('aria-hidden', 'true');
           coverFrontFace.appendChild(tpl3d);
         }
-        const sizeVal = typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27;
+        const sizeVal = Math.max(12, Math.min(120, typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27));
         const isArtHeavy = cfg.engravePreset === 'engrave-4' || cfg.engravePreset === 'engrave-5';
         const wPct = isArtHeavy
-          ? Math.max(46, Math.min(86, Math.round(56 + (sizeVal - 12) * 0.75)))
-          : 84;
+          ? (sizeVal <= 27
+              ? Math.round(36 + ((sizeVal - 12) / 15) * 28)
+              : Math.round(64 + ((sizeVal - 27) / 93) * 30))
+          : 94;
         tpl3d.classList.remove('is-hidden');
         tpl3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
         tpl3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;

@@ -873,7 +873,7 @@ body {
   left: 54%;
   transform: translate(-50%, -50%);
   width: max-content;
-  max-width: 80%;
+  max-width: 96%;
   z-index: 6;
   text-align: center;
   color: var(--book-ink);
