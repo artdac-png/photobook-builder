@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=47" />
-  <link rel="stylesheet" href="fonts.css?v=47" />
+  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="fonts.css?v=48" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -808,8 +808,18 @@
         <!-- Панель фото + стрічка розворотів (висувні шухляди, щоб альбом був на весь екран) -->
         <div id="editor-extras" class="editor-extras">
           <div id="photo-tray-box" class="photo-tray">
-            <label for="tray-photo-input" class="tb-btn">+ У бібліотеку</label>
-            <input type="file" id="tray-photo-input" accept="image/*" multiple class="sr-only-input" />
+            <div class="photo-tray-tools">
+              <label for="tray-photo-input" class="tb-btn">+ У бібліотеку</label>
+              <input type="file" id="tray-photo-input" accept="image/*" multiple class="sr-only-input" />
+              <select class="photo-sort-select" aria-label="Сортування фото">
+                <option value="name-asc">Назва 1→999</option>
+                <option value="name-desc">Назва 999→1</option>
+                <option value="date-asc">За датою</option>
+                <option value="unused-first">Нові спочатку</option>
+                <option value="added">За додаванням</option>
+              </select>
+              <button type="button" class="photo-filter-btn" data-hide-used-toggle aria-pressed="false">Лише нові</button>
+            </div>
             <div id="photo-tray-list" class="photo-tray-list">
               <span class="tray-empty">Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати</span>
             </div>
@@ -1021,6 +1031,16 @@
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                   <span>Завантажити фото</span>
                 </label>
+                <div class="photo-lib-controls">
+                  <select class="photo-sort-select" aria-label="Сортування фото">
+                    <option value="name-asc">Назва 1→999</option>
+                    <option value="name-desc">Назва 999→1</option>
+                    <option value="date-asc">За датою</option>
+                    <option value="unused-first">Нові спочатку</option>
+                    <option value="added">За додаванням</option>
+                  </select>
+                  <button type="button" class="photo-filter-btn" data-hide-used-toggle aria-pressed="false">Лише нові</button>
+                </div>
                 <div id="rail-photo-list" class="rail-photo-grid">
                   <span class="rail-empty">Завантажте фото та перетягніть прямо на сторінку</span>
                 </div>
@@ -1293,6 +1313,16 @@
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
               <span>Завантажити з галереї</span>
             </label>
+            <div class="photo-lib-controls photo-lib-controls-row">
+              <select class="photo-sort-select" aria-label="Сортування фото">
+                <option value="name-asc">Назва 1→999</option>
+                <option value="name-desc">Назва 999→1</option>
+                <option value="date-asc">За датою</option>
+                <option value="unused-first">Нові спочатку</option>
+                <option value="added">За додаванням</option>
+              </select>
+              <button type="button" class="photo-filter-btn" data-hide-used-toggle aria-pressed="false">Лише нові</button>
+            </div>
             <div id="mob-photo-list" class="mob-photo-grid">
               <span class="tray-empty">Завантажте фото та натисніть на нього, щоб додати на сторінку</span>
             </div>
@@ -1439,8 +1469,8 @@
 
   </main>
 
-  <script src="fonts-catalog.js?v=47"></script>
-  <script src="book-engine.js?v=47"></script>
-  <script src="app.js?v=47"></script>
+  <script src="fonts-catalog.js?v=48"></script>
+  <script src="book-engine.js?v=48"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>

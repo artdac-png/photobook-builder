@@ -194,6 +194,9 @@
 
   function saveAlbumData(silent = true) {
     scheduleStrip();
+    if (typeof photoLibrary !== 'undefined' && photoLibrary.length) {
+      renderPhotoTray();
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(albumData));
       if (!silent) showToast('Макет збережено');
@@ -1655,44 +1658,150 @@
     }
   })();
 
-  /* ---- Бібліотека фото ---- */
-  function fillPhotoListEl(list, emptyText) {
+  /* ---- Бібліотека фото (відмітка використаних + сортування) ---- */
+  let photoSortMode = 'name-asc'; // name-asc | name-desc | date-asc | unused-first | added
+  let hideUsedPhotos = false;
+  let libOrderSeq = 0;
+
+  function getUsedPhotoCounts() {
+    const counts = new Map();
+    Object.values(albumData).forEach((items) => {
+      if (!Array.isArray(items)) return;
+      items.forEach((it) => {
+        if (it && it.type === 'photo' && it.src) {
+          counts.set(it.src, (counts.get(it.src) || 0) + 1);
+        }
+      });
+    });
+    return counts;
+  }
+
+  function getSortedFilteredPhotos(usedCounts) {
+    let list = photoLibrary.slice();
+    const cmpName = (a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' });
+    if (photoSortMode === 'name-asc') {
+      list.sort((a, b) => cmpName(a, b) || (a.addedAt - b.addedAt));
+    } else if (photoSortMode === 'name-desc') {
+      list.sort((a, b) => cmpName(b, a) || (b.addedAt - a.addedAt));
+    } else if (photoSortMode === 'date-asc') {
+      list.sort((a, b) => ((a.lastModified || 0) - (b.lastModified || 0)) || cmpName(a, b));
+    } else if (photoSortMode === 'unused-first') {
+      list.sort((a, b) => {
+        const ua = (usedCounts.get(a.src) || 0) > 0 ? 1 : 0;
+        const ub = (usedCounts.get(b.src) || 0) > 0 ? 1 : 0;
+        if (ua !== ub) return ua - ub;
+        return cmpName(a, b);
+      });
+    } else {
+      list.sort((a, b) => a.addedAt - b.addedAt);
+    }
+    if (hideUsedPhotos) {
+      list = list.filter((p) => (usedCounts.get(p.src) || 0) === 0);
+    }
+    return list;
+  }
+
+  function syncPhotoFilterControls(usedCounts) {
+    const total = photoLibrary.length;
+    const usedTotal = photoLibrary.filter((p) => (usedCounts.get(p.src) || 0) > 0).length;
+    const unusedTotal = total - usedTotal;
+
+    document.querySelectorAll('.photo-sort-select').forEach((sel) => {
+      if (sel.value !== photoSortMode) sel.value = photoSortMode;
+    });
+    document.querySelectorAll('[data-hide-used-toggle]').forEach((btn) => {
+      btn.classList.toggle('is-active', hideUsedPhotos);
+      btn.setAttribute('aria-pressed', hideUsedPhotos ? 'true' : 'false');
+      btn.textContent = total > 0
+        ? (hideUsedPhotos ? `Нові (${unusedTotal}/${total})` : `Лише нові (${unusedTotal})`)
+        : 'Лише нові';
+    });
+  }
+
+  function fillPhotoListEl(list, emptyText, items, usedCounts) {
     if (!list) return;
     if (!photoLibrary.length) {
       list.innerHTML = `<span class="tray-empty">${emptyText}</span>`;
       return;
     }
+    if (!items.length && hideUsedPhotos) {
+      list.innerHTML = '<span class="tray-empty">Усі завантажені фото вже використані в альбомі ✓</span>';
+      return;
+    }
     list.innerHTML = '';
-    photoLibrary.forEach((p) => {
+    items.forEach((p) => {
+      const usedCount = usedCounts.get(p.src) || 0;
       const d = document.createElement('div');
-      d.className = 'tray-photo'; d.draggable = true; d.dataset.libId = p.id; d.title = 'Натисніть, щоб додати · або перетягніть на сторінку';
-      const img = document.createElement('img'); img.src = p.src; img.alt = ''; img.draggable = false;
+      d.className = 'tray-photo' + (usedCount > 0 ? ' is-used' : '');
+      d.draggable = true;
+      d.dataset.libId = p.id;
+      const nameLabel = p.name ? `${p.name} · ` : '';
+      d.title = usedCount > 0
+        ? `${nameLabel}Використано в макеті (${usedCount}×)`
+        : `${nameLabel}Натисніть, щоб додати · або перетягніть на сторінку`;
+      const img = document.createElement('img'); img.src = p.src; img.alt = p.name || ''; img.draggable = false;
       const del = document.createElement('button'); del.type = 'button'; del.className = 'tray-del'; del.textContent = '×'; del.title = 'Прибрати з бібліотеки';
-      d.appendChild(img); d.appendChild(del);
+      d.appendChild(img);
+      if (usedCount > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'tray-used-badge';
+        badge.textContent = usedCount > 1 ? `✓ ${usedCount}` : '✓';
+        badge.title = `Використано в макеті (${usedCount}×)`;
+        d.appendChild(badge);
+      }
+      d.appendChild(del);
       list.appendChild(d);
     });
   }
 
   function renderPhotoTray() {
+    const usedCounts = getUsedPhotoCounts();
+    const items = getSortedFilteredPhotos(usedCounts);
+    syncPhotoFilterControls(usedCounts);
     fillPhotoListEl(
       document.getElementById('photo-tray-list'),
-      'Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати'
+      'Завантажте фото, потім перетягніть їх на сторінку або натисніть на фото, щоб додати',
+      items,
+      usedCounts
     );
     fillPhotoListEl(
       document.getElementById('rail-photo-list'),
-      'Завантажте фото та перетягніть прямо на сторінку'
+      'Завантажте фото та перетягніть прямо на сторінку',
+      items,
+      usedCounts
     );
     fillPhotoListEl(
       document.getElementById('mob-photo-list'),
-      'Завантажте фото та натисніть на нього, щоб додати на сторінку'
+      'Завантажте фото та натисніть на нього, щоб додати на сторінку',
+      items,
+      usedCounts
     );
   }
 
-  function addToLibrary(src) {
-    const p = { id: 'lib_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), src };
+  function addToLibrary(src, fileMeta = null) {
+    const p = {
+      id: 'lib_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      src,
+      name: (fileMeta && fileMeta.name) || '',
+      lastModified: (fileMeta && fileMeta.lastModified) || Date.now(),
+      addedAt: ++libOrderSeq,
+    };
     photoLibrary.push(p);
     return p;
   }
+
+  document.querySelectorAll('.photo-sort-select').forEach((sel) => {
+    sel.addEventListener('change', (e) => {
+      photoSortMode = e.target.value || 'name-asc';
+      renderPhotoTray();
+    });
+  });
+  document.querySelectorAll('[data-hide-used-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hideUsedPhotos = !hideUsedPhotos;
+      renderPhotoTray();
+    });
+  });
 
   function pageLockedMsg(pageId) {
     if (pageId === 'cover-front' && coverLocked) { showToast('Обкладинка фіксована — відкрийте сторінки книги'); return true; }
@@ -1717,7 +1826,7 @@
   if (trayInput) {
     trayInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
-      for (const f of files) addToLibrary(await compressImageFile(f));
+      for (const f of files) addToLibrary(await compressImageFile(f), f);
       renderPhotoTray();
       if (files.length) showToast(`У бібліотеці: ${photoLibrary.length}`);
       e.target.value = '';
@@ -1752,7 +1861,7 @@
   if (addPhotoInput) {
     addPhotoInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
-      for (const f of files) addToLibrary(await compressImageFile(f));
+      for (const f of files) addToLibrary(await compressImageFile(f), f);
       renderPhotoTray();
     }, true);
   }
