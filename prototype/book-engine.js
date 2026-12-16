@@ -533,6 +533,131 @@
     el.style.height = `${item.h}%`;
   }
 
+  function getSpreadPartner(pageId) {
+    if (!isEditablePageId(pageId)) return null;
+    const leaves = getActiveLeaves();
+    for (let i = 1; i < leaves.length; i++) {
+      const lEl = leaves[i - 1] && leaves[i - 1].querySelector('.face.back .page-canvas');
+      const rEl = leaves[i] && leaves[i].querySelector('.face.front .page-canvas');
+      const lId = lEl ? lEl.dataset.pageId : null;
+      const rId = rEl ? rEl.dataset.pageId : null;
+      if (lId === pageId && isEditablePageId(rId)) {
+        return { partnerId: rId, side: 'left', offset: -100 };
+      }
+      if (rId === pageId && isEditablePageId(lId)) {
+        return { partnerId: lId, side: 'right', offset: 100 };
+      }
+    }
+    return null;
+  }
+
+  function itemSpillsToPartner(item, side) {
+    if (!item || item.type !== 'photo' || item.spreadHalf) return false;
+    const rot = (((item.rotate || 0) % 180) + 180) % 180;
+    if (rot === 0) {
+      return side === 'left' ? (item.x + item.w > 100.05) : (item.x < -0.05);
+    }
+    const th = (item.rotate * Math.PI) / 180;
+    const halfBw = (Math.abs(item.w * Math.cos(th)) + Math.abs(item.h * Math.sin(th))) / 2;
+    const cx = item.x + item.w / 2;
+    return side === 'left' ? (cx + halfBw > 100.05) : (cx - halfBw < -0.05);
+  }
+
+  function syncSpillMirrorsForPage(pageId) {
+    const partner = getSpreadPartner(pageId);
+    if (!partner) return;
+    const partnerCanvas = bookWrapper.querySelector(`.page-canvas[data-page-id="${partner.partnerId}"]`);
+    if (!partnerCanvas) return;
+    let partnerLayer = partnerCanvas.querySelector('.page-items-layer');
+    if (!partnerLayer) {
+      partnerLayer = document.createElement('div');
+      partnerLayer.className = 'page-items-layer';
+      partnerCanvas.appendChild(partnerLayer);
+    }
+
+    const existingMirrors = new Map();
+    partnerLayer.querySelectorAll(`.canvas-item.is-spill-mirror[data-mirror-from="${pageId}"]`).forEach((m) => {
+      existingMirrors.set(m.dataset.mirrorItemId, m);
+    });
+
+    const items = albumData[pageId] || [];
+    const activeIds = new Set();
+    const resizeSvg = `<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7H11.5M2.5 7L5 4.5M2.5 7L5 9.5M11.5 7L9 4.5M11.5 7L9 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const rotateSvg = `<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M11 7A4 4 0 1 1 9.8 4.1L11.2 5.4M11.2 2.8V5.4H8.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    items.forEach((item) => {
+      if (!itemSpillsToPartner(item, partner.side)) return;
+      activeIds.add(item.id);
+      let mirror = existingMirrors.get(item.id);
+      if (!mirror) {
+        mirror = document.createElement('div');
+        mirror.className = 'canvas-item is-spill-mirror';
+        mirror.dataset.mirrorFrom = pageId;
+        mirror.dataset.mirrorItemId = item.id;
+        mirror.dataset.pageId = partner.partnerId;
+
+        const frame = document.createElement('div');
+        frame.className = 'photo-frame-box';
+        const clip = document.createElement('div');
+        clip.className = 'photo-img-clip';
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = 'Фото альбому';
+        img.draggable = false;
+        clip.appendChild(img);
+        frame.appendChild(clip);
+        mirror.appendChild(frame);
+
+        const controls = document.createElement('div');
+        controls.className = 'transform-controls';
+        controls.innerHTML = `
+          <div class="handle-rotate-stem"></div>
+          <div class="handle-rotate" data-action="rotate" title="Потягніть, щоб повернути">${rotateSvg}</div>
+          <div class="handle-resize handle-nw" data-action="resize" data-corner="nw" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+          <div class="handle-resize handle-ne" data-action="resize" data-corner="ne" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+          <div class="handle-resize handle-sw" data-action="resize" data-corner="sw" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+          <div class="handle-resize handle-se" data-action="resize" data-corner="se" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+        `;
+        mirror.appendChild(controls);
+
+        mirror.addEventListener('pointerdown', (e) => {
+          if (appMode !== 'edit') return;
+          const origEl = bookWrapper.querySelector(`.canvas-item[data-item-id="${item.id}"]`);
+          const origItem = (albumData[pageId] || []).find((it) => it.id === item.id);
+          if (origEl && origItem) {
+            startItemTransform(e, pageId, origItem, origEl);
+          }
+        });
+        frame.addEventListener('dblclick', (e) => {
+          if (appMode !== 'edit') return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.getSelection) window.getSelection().removeAllRanges();
+          setActivePage(pageId);
+          selectItem(item.id);
+          if (activePfbPop !== 'scale') setActivePfbPop('scale');
+        });
+        partnerLayer.appendChild(mirror);
+      }
+
+      mirror.classList.toggle('is-selected', item.id === selectedItemId);
+      mirror.style.left = `${Number((item.x + partner.offset).toFixed(2))}%`;
+      mirror.style.top = `${item.y}%`;
+      mirror.style.width = `${item.w}%`;
+      mirror.style.height = `${item.h}%`;
+      mirror.style.zIndex = item.z || 2;
+      mirror.style.transform = `rotate(${item.rotate || 0}deg)`;
+      const frame = mirror.querySelector('.photo-frame-box');
+      const img = frame ? frame.querySelector('img') : null;
+      if (img && img.src !== item.src) img.src = item.src;
+      applyPhotoVisualStyle(frame, img, item);
+    });
+
+    existingMirrors.forEach((m, id) => {
+      if (!activeIds.has(id)) m.remove();
+    });
+  }
+
   function renderPageItems(pageId, canvasEl = null) {
     if (!canvasEl) {
       canvasEl = bookWrapper.querySelector(`.page-canvas[data-page-id="${pageId}"]`);
@@ -546,7 +671,7 @@
       canvasEl.appendChild(layer);
     }
 
-    layer.querySelectorAll('.canvas-item').forEach((node) => node.remove());
+    layer.querySelectorAll('.canvas-item:not(.is-spill-mirror)').forEach((node) => node.remove());
     const items = albumData[pageId] || [];
     items.forEach((it) => clampItemToSafe(it, pageId, 'move'));
     const hasSpread = items.some((it) => it && it.type === 'photo' && (it.spreadHalf === 'left' || it.spreadHalf === 'right'));
@@ -559,6 +684,9 @@
         fitTextItemBox(el, item, pageId);
       }
     });
+    syncSpillMirrorsForPage(pageId);
+    const partner = getSpreadPartner(pageId);
+    if (partner) syncSpillMirrorsForPage(partner.partnerId);
   }
 
   function startEditingTextBox(textBox) {
@@ -759,6 +887,7 @@
         const frame = el.querySelector('.photo-frame-box');
         const img = frame ? frame.querySelector('img') : null;
         applyPhotoVisualStyle(frame, img, item);
+        syncSpillMirrorsForPage(itemTransform.pageId);
       }
       return;
     }
@@ -768,11 +897,13 @@
     const canvasEl = el.closest('.page-canvas');
     const guideV = canvasEl.querySelector('.snap-guide-v');
     const guideH = canvasEl.querySelector('.snap-guide-h');
+    const partner = item.type === 'photo' ? getSpreadPartner(itemTransform.pageId) : null;
 
     if (mode === 'move') {
-      const minX = item.type === 'photo' ? -95 : -15;
+      const minX = item.type === 'photo' ? (partner && partner.side === 'right' ? -195 : -95) : -15;
+      const maxX = item.type === 'photo' ? (partner && partner.side === 'left' ? 195 : 95) : 95;
       const minY = item.type === 'photo' ? -95 : -10;
-      let nextX = Math.max(minX, Math.min(95, initX + dxPct));
+      let nextX = Math.max(minX, Math.min(maxX, initX + dxPct));
       let nextY = Math.max(minY, Math.min(95, initY + dyPct));
 
       const cx = nextX + item.w / 2;
@@ -806,9 +937,8 @@
           } else if (g.axis === 'v') {
             let pagePct = g.pct;
             if (isOpenSpread) {
-              if (isLeftFace && g.pct <= 50) pagePct = g.pct * 2;
-              else if (!isLeftFace && g.pct >= 50) pagePct = (g.pct - 50) * 2;
-              else return;
+              if (isLeftFace) pagePct = g.pct * 2;
+              else pagePct = (g.pct - 50) * 2;
             }
             if (Math.abs(nextX - pagePct) < snapTol) nextX = pagePct;
             else if (Math.abs((nextX + item.w / 2) - pagePct) < snapTol) nextX = pagePct - item.w / 2;
@@ -837,12 +967,13 @@
           fitTextItemBox(el, item, itemTransform.pageId);
         }
       } else {
-        const maxDim = 140;
+        const maxW = partner ? 220 : 140;
+        const maxH = 140;
         let nextX = initX, nextY = initY, nextW = initW, nextH = initH;
-        if (corner.includes('e')) nextW = Math.max(10, Math.min(maxDim, initW + dxPct));
-        if (corner.includes('s')) nextH = Math.max(6, Math.min(maxDim, initH + dyPct));
-        if (corner.includes('w') && initW - dxPct >= 10) { nextW = Math.min(maxDim, initW - dxPct); nextX = initX + (initW - nextW); }
-        if (corner.includes('n') && initH - dyPct >= 6) { nextH = Math.min(maxDim, initH - dyPct); nextY = initY + (initH - nextH); }
+        if (corner.includes('e')) nextW = Math.max(10, Math.min(maxW, initW + dxPct));
+        if (corner.includes('s')) nextH = Math.max(6, Math.min(maxH, initH + dyPct));
+        if (corner.includes('w') && initW - dxPct >= 10) { nextW = Math.min(maxW, initW - dxPct); nextX = initX + (initW - nextW); }
+        if (corner.includes('n') && initH - dyPct >= 6) { nextH = Math.min(maxH, initH - dyPct); nextY = initY + (initH - nextH); }
 
         item.x = Number(nextX.toFixed(2));
         item.y = Number(nextY.toFixed(2));
@@ -861,7 +992,6 @@
       el.style.transform = `rotate(${nextRotate}deg)`;
     }
 
-    // Текст тримаємо в межах безпечного поля 1 см; фото може виходити за край і обрізається по границi 1 см
     if (clampItemToSafe(item, itemTransform.pageId, mode === 'resize' ? 'fit' : 'move')) {
       el.style.left = `${item.x}%`;
       el.style.top = `${item.y}%`;
@@ -869,6 +999,7 @@
       el.style.height = `${item.h}%`;
     }
     if (item.type === 'photo') {
+      syncSpillMirrorsForPage(itemTransform.pageId);
       positionPhotoFloatBar();
       syncPhotoFloatValues(item);
     } else if (item.type === 'text') {
@@ -880,8 +1011,36 @@
   function finishItemTransform(e, shouldSave) {
     if (!itemTransform.active || e.pointerId !== itemTransform.pointerId) return;
     bookWrapper.querySelectorAll('.snap-guide-v, .snap-guide-h').forEach((g) => (g.style.display = 'none'));
+    const finishedItem = itemTransform.item;
+    const finishedPageId = itemTransform.pageId;
     itemTransform.active = false;
     itemTransform.pointerId = null;
+
+    // Якщо фото повністю перенесли на сусідню сторінку розвороту — передаємо його туди
+    if (finishedItem && finishedItem.type === 'photo' && !finishedItem.spreadHalf) {
+      const partner = getSpreadPartner(finishedPageId);
+      if (partner) {
+        const fullyOnPartner = partner.side === 'left'
+          ? (finishedItem.x >= 99.5)
+          : (finishedItem.x + finishedItem.w <= 0.5);
+        if (fullyOnPartner) {
+          const fromList = albumData[finishedPageId] || [];
+          const idx = fromList.findIndex((it) => it.id === finishedItem.id);
+          if (idx !== -1) {
+            fromList.splice(idx, 1);
+            finishedItem.x = Number((finishedItem.x + partner.offset).toFixed(2));
+            if (!albumData[partner.partnerId]) albumData[partner.partnerId] = [];
+            albumData[partner.partnerId].push(finishedItem);
+            setActivePage(partner.partnerId);
+            renderPageItems(finishedPageId);
+            renderPageItems(partner.partnerId);
+            selectItem(finishedItem.id);
+          }
+        } else {
+          syncSpillMirrorsForPage(finishedPageId);
+        }
+      }
+    }
     if (shouldSave) saveAlbumData(true);
   }
   window.addEventListener('pointerup', (e) => finishItemTransform(e, true));
@@ -911,7 +1070,7 @@
       }
     }
     bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
-      el.classList.toggle('is-selected', el.dataset.itemId === itemId);
+      el.classList.toggle('is-selected', el.dataset.itemId === itemId || el.dataset.mirrorItemId === itemId);
     });
     const selCtx = getSelectedItemContext();
     if (selCtx && selCtx.item.type === 'text') {
@@ -1583,11 +1742,14 @@
     // Фото може вільно виходити за край сторінки — обрізається візуально по краю (.page-items-layer clip-path).
     // Тримаємо лише мінімальне перекриття, щоб фото не можна було загубити за межами сторінки.
     if (item.type === 'photo') {
-      item.w = round(Math.max(8, Math.min(140, item.w)));
+      const partner = !item.spreadHalf ? getSpreadPartner(pageId) : null;
+      item.w = round(Math.max(8, Math.min(partner ? 220 : 140, item.w)));
       item.h = round(Math.max(6, Math.min(140, item.h)));
       const minVis = 10;
-      const minX = sx + minVis - item.w;
-      const maxX = (100 - sx) - minVis;
+      const leftBound = partner && partner.side === 'right' ? -100 : 0;
+      const rightBound = partner && partner.side === 'left' ? 200 : 100;
+      const minX = leftBound + sx + minVis - item.w;
+      const maxX = rightBound - sx - minVis;
       const minY = sy + minVis - item.h;
       const maxY = (100 - sy) - minVis;
       item.x = round(Math.max(minX, Math.min(maxX, item.x)));
@@ -2188,7 +2350,8 @@
   function syncCropModeClass() {
     const isCrop = appMode === 'edit' && activePfbPop === 'scale' && !!selectedItemId;
     bookWrapper.querySelectorAll('.canvas-item').forEach((el) => {
-      el.classList.toggle('is-crop-mode', isCrop && el.dataset.itemId === selectedItemId && !!el.querySelector('.photo-frame-box'));
+      const matches = el.dataset.itemId === selectedItemId || el.dataset.mirrorItemId === selectedItemId;
+      el.classList.toggle('is-crop-mode', isCrop && matches && !!el.querySelector('.photo-frame-box'));
     });
   }
 
@@ -2305,6 +2468,7 @@
       item.imgPanY = Number(Math.max(-maxPan, Math.min(maxPan, item.imgPanY || 0)).toFixed(2));
     }
     applyPhotoVisualStyle(frame, img, item);
+    syncSpillMirrorsForPage(ctx.pageId);
     syncPhotoFloatValues(item);
   }
 
@@ -2322,6 +2486,7 @@
       el.style.height = `${item.h}%`;
       el.style.transform = `rotate(${item.rotate}deg)`;
     }
+    syncSpillMirrorsForPage(ctx.pageId);
     syncPhotoFloatValues(item);
     positionPhotoFloatBar();
   }
@@ -2507,6 +2672,7 @@
         if (!info) return;
         info.ctx.item.opacity = Number(e.target.value);
         applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+        syncSpillMirrorsForPage(info.ctx.pageId);
         if (pfbOpacityVal) pfbOpacityVal.textContent = `${info.ctx.item.opacity}%`;
       });
       pfbOpacityRange.addEventListener('change', () => saveAlbumData(true));
@@ -2517,6 +2683,7 @@
         if (!info) return;
         info.ctx.item.borderWidth = Number(e.target.value);
         applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+        syncSpillMirrorsForPage(info.ctx.pageId);
         if (pfbBorderWidthVal) pfbBorderWidthVal.textContent = `${info.ctx.item.borderWidth}px`;
       });
       pfbBorderWidth.addEventListener('change', () => saveAlbumData(true));
@@ -2527,6 +2694,7 @@
         if (!info) return;
         info.ctx.item.borderRadius = Number(e.target.value);
         applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+        syncSpillMirrorsForPage(info.ctx.pageId);
         if (pfbBorderRadiusVal) pfbBorderRadiusVal.textContent = `${info.ctx.item.borderRadius}px`;
       });
       pfbBorderRadius.addEventListener('change', () => saveAlbumData(true));
@@ -2537,6 +2705,7 @@
       info.ctx.item.borderColor = hex;
       if ((info.ctx.item.borderWidth ?? 0) === 0) info.ctx.item.borderWidth = 4;
       applyPhotoVisualStyle(info.frame, info.img, info.ctx.item);
+      syncSpillMirrorsForPage(info.ctx.pageId);
       syncPhotoFloatValues(info.ctx.item);
       saveAlbumData(true);
     };
