@@ -2165,16 +2165,78 @@ body {
 .book-wrapper[data-cover-type="matte"] { --book-bg: #d4ccc0; --book-spine: #c2b9ac; }
 .book-wrapper[data-cover-type="gloss"] { --book-bg: #cfc6b9; --book-spine: #bcb2a4; }
 
+/* 1:1 THIS PRINT recessed narrow left spine on Step 8 (Constructor & 3D closed cover) */
+.book-3d-spine {
+  --spine-3d-w: clamp(12px, 4.5%, 24px);
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(var(--spine-3d-w) * -1);
+  width: calc(var(--spine-3d-w) + 3px);
+  border-radius: 3px 0 0 3px;
+  background-color: var(--book-bg);
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.05) 26%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(0, 0, 0, 0.08) 80%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.18),
+    -4px 12px 24px rgba(34, 30, 26, 0.18);
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateZ(-1px);
+  transition: opacity 0.35s ease, background-color 0.55s ease;
+  z-index: 0;
+}
+.book-3d-spine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.book-wrapper[data-cover-type="velour"] .book-3d-spine::after {
+  opacity: 0.42;
+  background: url('textures/velour-real.jpg') center / cover no-repeat;
+  mix-blend-mode: soft-light;
+}
+.book-wrapper[data-cover-type="fabric"] .book-3d-spine::after {
+  opacity: 0.45;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px);
+}
+.book-wrapper.state-open .book-3d-spine,
+.book-wrapper.state-closed-back .book-3d-spine {
+  opacity: 0;
+}
+
 .hardcover-back {
   position: absolute;
-  top: -4px; left: -2px;
-  width: calc(100% + 6px);
-  height: calc(100% + 8px);
-  background: var(--book-spine);
-  border-radius: 3px 10px 10px 3px;
-  box-shadow: 0 22px 46px rgba(42, 38, 35, 0.22);
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--book-bg);
+  border-radius: 2px 4px 4px 2px;
+  box-shadow:
+    0 22px 42px rgba(34, 30, 26, 0.22),
+    0 6px 14px rgba(34, 30, 26, 0.13);
   transform: translateZ(-3px);
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, width 0.35s ease, height 0.35s ease, top 0.35s ease;
+}
+.book-wrapper.state-open .hardcover-back {
+  top: -3px;
+  left: -2px;
+  width: calc(100% + 5px);
+  height: calc(100% + 6px);
+  background: var(--book-spine);
+  border-radius: 2px 6px 6px 2px;
 }
 
 .paper-stack {
@@ -2186,6 +2248,10 @@ body {
   border-radius: 0 3px 3px 0;
   transform: translateZ(-1px);
   transition: width 0.35s ease, right 0.35s ease, opacity 0.35s ease;
+}
+.book-wrapper:not(.state-open) .paper-stack {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Hide right-side base cover & paper stack when book closes onto the back cover */
@@ -2249,31 +2315,37 @@ body {
 .tp-cover-face {
   background: var(--book-bg) !important;
   border-left: none;
+  border-radius: 2px 4px 4px 2px !important;
+  isolation: isolate;
   box-shadow:
-    inset 1px 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 1px 0 1.5px rgba(255, 255, 255, 0.26),
     inset 0 1.5px 2px rgba(255, 255, 255, 0.24),
     inset -1.5px 0 3px rgba(0, 0, 0, 0.11),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.15);
+    inset 0 -2px 4px rgba(0, 0, 0, 0.15),
+    -1.5px 0 2.5px rgba(0, 0, 0, 0.18) !important;
 }
 
 .tp-cover-back {
   background: var(--book-bg) !important;
   border-right: none;
+  border-radius: 4px 2px 2px 4px !important;
+  isolation: isolate;
+  box-shadow:
+    inset -1px 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.22),
+    inset 1.5px 0 3px rgba(0, 0, 0, 0.11),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.15) !important;
 }
 
 .cover-spine-hinge {
   position: absolute;
   top: 0; bottom: 0; left: 0;
-  width: 4.5%;
-  min-width: 10px;
-  max-width: 20px;
+  width: 5px;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.15) 0%,
-    rgba(0, 0, 0, 0.04) 30%,
-    rgba(255, 255, 255, 0.06) 56%,
-    rgba(0, 0, 0, 0.16) 86%,
-    rgba(255, 255, 255, 0.22) 94%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(255, 255, 255, 0.24) 32%,
+    rgba(255, 255, 255, 0.06) 65%,
     transparent 100%
   );
   pointer-events: none;
@@ -2285,11 +2357,9 @@ body {
   right: 0;
   background: linear-gradient(
     270deg,
-    rgba(0, 0, 0, 0.15) 0%,
-    rgba(0, 0, 0, 0.04) 30%,
-    rgba(255, 255, 255, 0.06) 56%,
-    rgba(0, 0, 0, 0.16) 86%,
-    rgba(255, 255, 255, 0.22) 94%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(255, 255, 255, 0.24) 32%,
+    rgba(255, 255, 255, 0.06) 65%,
     transparent 100%
   );
 }
