@@ -479,13 +479,13 @@ body {
 .photobook.size-26x26 { width: 230px; height: 230px; }
 .photobook.size-30x30 { width: 256px; height: 256px; }
 
-.photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); --engrave-ink: #afa28d; --engrave-hi: rgba(255, 255, 255, 0.55); }
-.photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); --engrave-ink: #948169; --engrave-hi: rgba(255, 255, 255, 0.42); }
-.photobook[data-swatch="taupe"]    { --book-bg: #8d857b; --book-spine: #7b7369; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #574e44; --engrave-hi: rgba(255, 255, 255, 0.22); }
-.photobook[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #646b58; --engrave-hi: rgba(255, 255, 255, 0.25); }
-.photobook[data-swatch="olive"]    { --book-bg: #4e6b3a; --book-spine: #3f592d; --book-ink: rgba(250, 247, 240, 0.92); --engrave-ink: #273c1a; --engrave-hi: rgba(255, 255, 255, 0.16); }
-.photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); --engrave-ink: #784d38; --engrave-hi: rgba(255, 255, 255, 0.22); }
-.photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); --engrave-ink: #1a1918; --engrave-hi: rgba(255, 255, 255, 0.14); }
+.photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); --engrave-ink: #9c8d76; --engrave-hi: rgba(255, 255, 255, 0.55); }
+.photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); --engrave-ink: #85725a; --engrave-hi: rgba(255, 255, 255, 0.42); }
+.photobook[data-swatch="taupe"]    { --book-bg: #8d857b; --book-spine: #7b7369; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #4e453b; --engrave-hi: rgba(255, 255, 255, 0.22); }
+.photobook[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #58604c; --engrave-hi: rgba(255, 255, 255, 0.25); }
+.photobook[data-swatch="olive"]    { --book-bg: #4e6b3a; --book-spine: #3f592d; --book-ink: rgba(250, 247, 240, 0.92); --engrave-ink: #233717; --engrave-hi: rgba(255, 255, 255, 0.16); }
+.photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); --engrave-ink: #6d432e; --engrave-hi: rgba(255, 255, 255, 0.22); }
+.photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); --engrave-ink: #161514; --engrave-hi: rgba(255, 255, 255, 0.14); }
 
 .book-spine {
   position: absolute;
@@ -495,17 +495,21 @@ body {
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.08) 38%, rgba(0, 0, 0, 0.18) 86%, rgba(0, 0, 0, 0.32));
   background-color: var(--book-spine);
   transition: background-color 0.55s ease;
+  z-index: 2;
 }
 
 .book-cover-face {
   position: absolute;
   inset: 0;
   border-radius: 3px 4px 4px 3px;
+  background-color: var(--book-bg);
+  isolation: isolate;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px 20px 24px 34px;
+  transition: background-color 0.55s ease;
 }
 
 /* Cover material textures: Velour (real velvet nap photo), Matte, Glossy */
@@ -518,34 +522,28 @@ body {
 
 .photobook[data-cover-type="velour"] .cover-texture,
 .book-wrapper[data-cover-type="velour"] .cover-texture {
-  opacity: 0.72;
+  opacity: 0.48;
   background-image:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, transparent 44%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(0, 0, 0, 0.12) 100%),
     url('textures/velour-real.jpg');
-  background-size: 100% 100%, 340px 340px;
-  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
   mix-blend-mode: soft-light;
 }
 .photobook[data-cover-type="velour"] .book-cover-face {
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.16),
-    inset -2px 0 4px rgba(0, 0, 0, 0.12);
+    inset 0 -2px 4px rgba(0, 0, 0, 0.14),
+    inset -2px 0 4px rgba(0, 0, 0, 0.1);
 }
 .photobook[data-cover-type="velour"] .book-crease {
   width: 3px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.14) 65%, transparent);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.14) 65%, transparent);
 }
 .photobook[data-cover-type="velour"] .book-ribbon,
 .photobook[data-cover-type="velour"] .book-pages-edge {
   display: none;
-}
-.photobook[data-cover-type="velour"] .book-emboss.is-draggable {
-  border-color: transparent;
-}
-.photobook[data-cover-type="velour"] .book-emboss.is-draggable:hover,
-.photobook[data-cover-type="velour"] .book-emboss.is-draggable.is-dragging {
-  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .photobook[data-cover-type="matte"] {
@@ -901,22 +899,20 @@ body {
 
 .photobook[data-finish="engraving"] .book-emboss.is-draggable,
 .photobook[data-finish="film"] .book-emboss.is-draggable {
-  border-color: rgba(42, 38, 35, 0.28);
-  background: rgba(255, 255, 255, 0.14);
+  border-color: transparent;
+  background: transparent;
 }
 
 .photobook[data-finish="engraving"] .book-emboss.is-draggable:hover,
 .photobook[data-finish="film"] .book-emboss.is-draggable:hover {
-  border-color: rgba(42, 38, 35, 0.62);
-  background: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 6px 18px -8px rgba(42, 38, 35, 0.28);
+  border-color: rgba(42, 38, 35, 0.35);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .book-emboss.is-draggable.is-dragging {
   cursor: grabbing;
-  border-color: var(--ink-primary) !important;
-  background: rgba(255, 255, 255, 0.34) !important;
-  box-shadow: 0 10px 24px -10px rgba(42, 38, 35, 0.34);
+  border-color: rgba(42, 38, 35, 0.65) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
 }
 
 .engrave-adjust-row {
