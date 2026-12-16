@@ -1,0 +1,433 @@
+/* Auto-generated custom fonts for THIS PRINT (55 fonts) */
+@font-face {
+  font-family: 'TP-academia-libera';
+  src: url('fonts/academia-libera.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-academia-libera { font-family: 'TP-academia-libera', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-agreverance';
+  src: url('fonts/agreverance.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-agreverance { font-family: 'TP-agreverance', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-alexander-2';
+  src: url('fonts/alexander-2.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-alexander-2 { font-family: 'TP-alexander-2', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-alfios-italic';
+  src: url('fonts/alfios-italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-alfios-italic { font-family: 'TP-alfios-italic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-allegretto-script-one-regular';
+  src: url('fonts/allegretto-script-one-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-allegretto-script-one-regular { font-family: 'TP-allegretto-script-one-regular', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-annabelle-cyr';
+  src: url('fonts/annabelle-cyr.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-annabelle-cyr { font-family: 'TP-annabelle-cyr', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-artscript';
+  src: url('fonts/artscript.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-artscript { font-family: 'TP-artscript', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-avenirnextcyr-demi';
+  src: url('fonts/avenirnextcyr-demi.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-avenirnextcyr-demi { font-family: 'TP-avenirnextcyr-demi', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-averta-demo-pe';
+  src: url('fonts/averta-demo-pe.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-averta-demo-pe { font-family: 'TP-averta-demo-pe', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-azbuka03-d-regular';
+  src: url('fonts/azbuka03-d-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-azbuka03-d-regular { font-family: 'TP-azbuka03-d-regular', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-azbuka04';
+  src: url('fonts/azbuka04.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-azbuka04 { font-family: 'TP-azbuka04', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-bangkok';
+  src: url('fonts/bangkok.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-bangkok { font-family: 'TP-bangkok', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-bernardo-moda-bold';
+  src: url('fonts/bernardo-moda-bold.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-bernardo-moda-bold { font-family: 'TP-bernardo-moda-bold', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-bookman-old-style-italic';
+  src: url('fonts/bookman-old-style-italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-bookman-old-style-italic { font-family: 'TP-bookman-old-style-italic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-calligraphia-two';
+  src: url('fonts/calligraphia-two.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-calligraphia-two { font-family: 'TP-calligraphia-two', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-century-gothic';
+  src: url('fonts/century-gothic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-century-gothic { font-family: 'TP-century-gothic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-century-gothic-bold';
+  src: url('fonts/century-gothic-bold.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-century-gothic-bold { font-family: 'TP-century-gothic-bold', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-champagne-limousines';
+  src: url('fonts/champagne-limousines.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-champagne-limousines { font-family: 'TP-champagne-limousines', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-champagne-limousines-italic';
+  src: url('fonts/champagne-limousines-italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-champagne-limousines-italic { font-family: 'TP-champagne-limousines-italic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-comfortaa-thin';
+  src: url('fonts/comfortaa-thin.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-comfortaa-thin { font-family: 'TP-comfortaa-thin', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-coolvetica-rg';
+  src: url('fonts/coolvetica-rg.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-coolvetica-rg { font-family: 'TP-coolvetica-rg', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-corinthia';
+  src: url('fonts/corinthia.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-corinthia { font-family: 'TP-corinthia', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-courier';
+  src: url('fonts/courier.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-courier { font-family: 'TP-courier', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-cyrillicgaramond-italic';
+  src: url('fonts/cyrillicgaramond-italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-cyrillicgaramond-italic { font-family: 'TP-cyrillicgaramond-italic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-dejavu-serif';
+  src: url('fonts/dejavu-serif.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-dejavu-serif { font-family: 'TP-dejavu-serif', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-delagothic';
+  src: url('fonts/delagothic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-delagothic { font-family: 'TP-delagothic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-digitalstripcyrillic-regular';
+  src: url('fonts/digitalstripcyrillic-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-digitalstripcyrillic-regular { font-family: 'TP-digitalstripcyrillic-regular', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-discipuli-britannica';
+  src: url('fonts/discipuli-britannica.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-discipuli-britannica { font-family: 'TP-discipuli-britannica', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-disruptor-s-script';
+  src: url('fonts/disruptor-s-script.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-disruptor-s-script { font-family: 'TP-disruptor-s-script', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-droid-sans-bold';
+  src: url('fonts/droid-sans-bold.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-droid-sans-bold { font-family: 'TP-droid-sans-bold', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-elementacyr-italic';
+  src: url('fonts/elementacyr-italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-elementacyr-italic { font-family: 'TP-elementacyr-italic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-eurofurence-bolditalic';
+  src: url('fonts/eurofurence-bolditalic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-eurofurence-bolditalic { font-family: 'TP-eurofurence-bolditalic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-eurofurence-italic';
+  src: url('fonts/eurofurence-italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-eurofurence-italic { font-family: 'TP-eurofurence-italic', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-eurosanspro-oblique';
+  src: url('fonts/eurosanspro-oblique.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-eurosanspro-oblique { font-family: 'TP-eurosanspro-oblique', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-everson-mono-oblique';
+  src: url('fonts/everson-mono-oblique.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-everson-mono-oblique { font-family: 'TP-everson-mono-oblique', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-exo-2-extra-light';
+  src: url('fonts/exo-2-extra-light.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-exo-2-extra-light { font-family: 'TP-exo-2-extra-light', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-ivy-presto-display-light';
+  src: url('fonts/ivy-presto-display-light.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-ivy-presto-display-light { font-family: 'TP-ivy-presto-display-light', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-gabriola';
+  src: url('fonts/gabriola.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-gabriola { font-family: 'TP-gabriola', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-goran';
+  src: url('fonts/goran.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-goran { font-family: 'TP-goran', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-imperial';
+  src: url('fonts/imperial.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-imperial { font-family: 'TP-imperial', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-intro-script-r-h2-base';
+  src: url('fonts/intro-script-r-h2-base.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-intro-script-r-h2-base { font-family: 'TP-intro-script-r-h2-base', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-kelly-script';
+  src: url('fonts/kelly-script.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-kelly-script { font-family: 'TP-kelly-script', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-kobzar-ks';
+  src: url('fonts/kobzar-ks.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-kobzar-ks { font-family: 'TP-kobzar-ks', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-lionel-of-paris';
+  src: url('fonts/lionel-of-paris.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-lionel-of-paris { font-family: 'TP-lionel-of-paris', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-lobster';
+  src: url('fonts/lobster.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-lobster { font-family: 'TP-lobster', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-lovely-grace-bg';
+  src: url('fonts/lovely-grace-bg.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-lovely-grace-bg { font-family: 'TP-lovely-grace-bg', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-masha';
+  src: url('fonts/masha.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-masha { font-family: 'TP-masha', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-mursgothic-widedark-3';
+  src: url('fonts/mursgothic-widedark-3.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-mursgothic-widedark-3 { font-family: 'TP-mursgothic-widedark-3', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-namu-1910';
+  src: url('fonts/namu-1910.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-namu-1910 { font-family: 'TP-namu-1910', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-bebas-neue-2';
+  src: url('fonts/bebas-neue-2.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-bebas-neue-2 { font-family: 'TP-bebas-neue-2', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-segoe-script';
+  src: url('fonts/segoe-script.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-segoe-script { font-family: 'TP-segoe-script', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-teslic-s-document-cyr';
+  src: url('fonts/teslic-s-document-cyr.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-teslic-s-document-cyr { font-family: 'TP-teslic-s-document-cyr', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-whipsmart';
+  src: url('fonts/whipsmart.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-whipsmart { font-family: 'TP-whipsmart', var(--font-serif), serif; }
+@font-face {
+  font-family: 'TP-xiomara-script';
+  src: url('fonts/xiomara-script.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.tp-font-xiomara-script { font-family: 'TP-xiomara-script', var(--font-serif), serif; }

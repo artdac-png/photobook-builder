@@ -309,7 +309,7 @@
         mainTitleItem.fontFamily = 'font-script-hand';
       } else if (cfg.coverType === 'velour' && cfg.finish === 'engraving') {
         mainTitleItem.color = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8a72';
-        mainTitleItem.fontFamily = 'font-script-hand';
+        mainTitleItem.fontFamily = cfg.coverFont || 'font-script-hand';
       } else {
         mainTitleItem.color = '#2a2623';
         mainTitleItem.fontFamily = 'font-serif-editorial';
@@ -2355,15 +2355,42 @@
       btn.addEventListener('click', () => setActiveTfbPop(btn.dataset.tfbPop));
     });
 
-    textFloatBar.querySelectorAll('[data-tfb-font]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const info = getSelectedTextDOM();
-        if (!info) return;
-        info.ctx.item.fontFamily = btn.dataset.tfbFont;
-        if (info.textBox) info.textBox.className = `text-item-box ${info.ctx.item.fontFamily}`;
-        syncTextFloatValues(info.ctx.item);
-        saveAlbumData(true);
-      });
+    // Populate all 54 custom fonts into floating text bar & fallback select
+    const tfbFontList = document.getElementById('tfb-custom-font-list');
+    const legacyFontSel = document.getElementById('font-family-select');
+    if (Array.isArray(window.THISPRINT_FONTS) && window.THISPRINT_FONTS.length) {
+      if (tfbFontList) {
+        window.THISPRINT_FONTS.forEach((f) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tfb-font-opt ${f.id}`;
+          btn.dataset.tfbFont = f.id;
+          btn.textContent = f.label;
+          tfbFontList.appendChild(btn);
+        });
+      }
+      if (legacyFontSel) {
+        const og = document.createElement('optgroup');
+        og.label = 'Авторські шрифти';
+        window.THISPRINT_FONTS.forEach((f) => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = f.label;
+          og.appendChild(opt);
+        });
+        legacyFontSel.appendChild(og);
+      }
+    }
+
+    textFloatBar.addEventListener('click', (e) => {
+      const fontBtn = e.target.closest('[data-tfb-font]');
+      if (!fontBtn) return;
+      const info = getSelectedTextDOM();
+      if (!info) return;
+      info.ctx.item.fontFamily = fontBtn.dataset.tfbFont;
+      if (info.textBox) info.textBox.className = `text-item-box ${info.ctx.item.fontFamily}`;
+      syncTextFloatValues(info.ctx.item);
+      saveAlbumData(true);
     });
 
     textFloatBar.querySelectorAll('[data-tfb-align]').forEach((btn) => {

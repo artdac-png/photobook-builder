@@ -13,7 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=46" />
+  <link rel="stylesheet" href="fonts.css?v=46" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -364,6 +365,14 @@
             <span class="film-label">Розмір:</span>
             <input id="engraveSizeSlider" class="paper-range" type="range" min="14" max="46" value="27" aria-label="Розмір напису" />
             <button id="engraveResetPosBtn" class="mini-pill" type="button">По центру</button>
+          </div>
+
+          <!-- Custom font selector (for Engraving & Shield ONLY — hidden for Film & Catalog) -->
+          <div class="engrave-adjust-row cover-font-row" id="coverFontPickerRow">
+            <span class="film-label">Шрифт:</span>
+            <select id="coverFontSelect" class="paper-font-select" aria-label="Шрифт напису на обкладинці">
+              <option value="">За замовчуванням</option>
+            </select>
           </div>
 
           <!-- Shield metal & exact cm size picker (Gold / Silver + 7×9 / 9×11, center only) -->
@@ -1180,17 +1189,16 @@
       <div id="text-float-bar" class="photo-float-bar is-hidden" role="toolbar" aria-label="Інструменти тексту">
         <div class="pfb-pop pfb-pop-col is-hidden" id="tfb-pop-font" data-tfb-panel="font">
           <div class="pfb-pop-line">
-            <span class="pfb-pop-label">Шрифт</span>
-            <button class="pfb-mini-btn font-serif-editorial" data-tfb-font="font-serif-editorial" type="button">Класика</button>
-            <button class="pfb-mini-btn font-script-hand" data-tfb-font="font-script-hand" type="button">Рукописний</button>
-            <button class="pfb-mini-btn font-sans-modern" data-tfb-font="font-sans-modern" type="button">Сучасний</button>
-          </div>
-          <div class="pfb-pop-line">
             <span class="pfb-pop-label">Стиль</span>
             <button class="pfb-mini-btn" data-tfb="italic" id="tfb-italic-btn" type="button" title="Курсив"><em>Курсив</em></button>
             <button class="pfb-mini-btn" data-tfb-align="left" type="button" title="По лівому краю">Ліво</button>
             <button class="pfb-mini-btn" data-tfb-align="center" type="button" title="По центру">Центр</button>
             <button class="pfb-mini-btn" data-tfb-align="right" type="button" title="По правому краю">Право</button>
+          </div>
+          <div class="tfb-font-list" id="tfb-custom-font-list" role="listbox" aria-label="Вибір шрифту">
+            <button class="tfb-font-opt font-serif-editorial" data-tfb-font="font-serif-editorial" type="button">Класика (Serif)</button>
+            <button class="tfb-font-opt font-script-hand" data-tfb-font="font-script-hand" type="button">Рукописний</button>
+            <button class="tfb-font-opt font-sans-modern" data-tfb-font="font-sans-modern" type="button">Сучасний (Sans)</button>
           </div>
         </div>
 
@@ -1431,7 +1439,8 @@
 
   </main>
 
-  <script src="book-engine.js?v=45"></script>
-  <script src="app.js?v=45"></script>
+  <script src="fonts-catalog.js?v=46"></script>
+  <script src="book-engine.js?v=46"></script>
+  <script src="app.js?v=46"></script>
 </body>
 </html>

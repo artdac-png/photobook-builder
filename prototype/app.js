@@ -62,6 +62,8 @@
   const engraveAdjustRow = document.getElementById('engraveAdjustRow');
   const engraveSizeSlider = document.getElementById('engraveSizeSlider');
   const engraveResetPosBtn = document.getElementById('engraveResetPosBtn');
+  const coverFontPickerRow = document.getElementById('coverFontPickerRow');
+  const coverFontSelect = document.getElementById('coverFontSelect');
   const finishCoverFace = document.getElementById('finishCoverFace');
   const finishDraggableEmboss = document.getElementById('finishDraggableEmboss');
   const allEmbossDisplays = Array.from(document.querySelectorAll('[data-finish-display]'));
@@ -142,6 +144,7 @@
     engraveX: 54,
     engraveY: 50,
     engraveSize: 27,
+    coverFont: '',
     pageType: 'SLIMBOOK',
     hasVellum: true,
     vellum: 'З калькою',
@@ -208,14 +211,23 @@
       el.dataset.cpos = config.clichePos;
     });
 
-    // 3. Direct Step-3 position & size for Engraving / Film text
+    // 3. Direct Step-3 position, size & font for Engraving / Shield (Film keeps its own font)
+    const customFonts = Array.isArray(window.THISPRINT_FONTS) ? window.THISPRINT_FONTS : [];
+    const activeFontObj = config.coverFont ? customFonts.find((f) => f.id === config.coverFont) : null;
+    const resolvedFontFamily = activeFontObj ? `'${activeFontObj.family}', var(--font-serif), serif` : '';
+
     allEmbossDisplays.forEach((box) => {
       box.style.left = `${config.engraveX}%`;
       box.style.top = `${config.engraveY}%`;
       const titleEl = box.querySelector('.book-emboss-title');
       if (titleEl) {
         titleEl.style.fontSize = `${config.engraveSize}px`;
+        titleEl.style.fontFamily = config.finish === 'engraving' ? resolvedFontFamily : '';
       }
+    });
+
+    document.querySelectorAll('.shield-title').forEach((el) => {
+      el.style.fontFamily = config.finish === 'shield' ? resolvedFontFamily : '';
     });
   }
 
@@ -454,6 +466,9 @@
       if (engraveAdjustRow) {
         engraveAdjustRow.classList.toggle('is-hidden', finish !== 'engraving' && finish !== 'film');
       }
+      if (coverFontPickerRow) {
+        coverFontPickerRow.classList.toggle('is-hidden', finish !== 'engraving' && finish !== 'shield');
+      }
       shieldColorPicker.classList.toggle('is-hidden', finish !== 'shield');
       filmColorPicker.classList.toggle('is-hidden', finish !== 'film');
       photoWindowPanel.classList.toggle('is-hidden', finish !== 'photo');
@@ -463,6 +478,23 @@
       updateSummary();
     });
   });
+
+  // Populate custom font dropdown for Cover Engraving & Shield (excluded for Film & Catalog)
+  if (coverFontSelect && Array.isArray(window.THISPRINT_FONTS)) {
+    window.THISPRINT_FONTS.forEach((f) => {
+      const opt = document.createElement('option');
+      opt.value = f.id;
+      opt.textContent = f.label;
+      opt.style.fontFamily = `'${f.family}', serif`;
+      coverFontSelect.appendChild(opt);
+    });
+    coverFontSelect.addEventListener('change', (e) => {
+      config.coverFont = e.target.value || '';
+      const activeObj = window.THISPRINT_FONTS.find((f) => f.id === config.coverFont);
+      coverFontSelect.style.fontFamily = activeObj ? `'${activeObj.family}', serif` : '';
+      syncBookText();
+    });
+  }
 
   coverTitleInput.addEventListener('input', (e) => {
     config.customText = e.target.value.trim() || 'Наша історія';
