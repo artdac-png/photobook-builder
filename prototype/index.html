@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=55" />
-  <link rel="stylesheet" href="fonts.css?v=55" />
+  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="fonts.css?v=56" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -307,98 +307,166 @@
         <p class="eyebrow" id="finishEyebrow">КРОК 03 · ОЗДОБЛЕННЯ ВЕЛЮРУ</p>
         <h2 class="frame-title">Як оздобимо обкладинку?</h2>
 
-        <div class="book-stage is-closeup">
-          <div class="photobook format-square" id="finishPreviewBook" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold" data-shield="gold">
-            <div class="book-spine" aria-hidden="true"></div>
-            <div class="book-cover-face" id="finishCoverFace">
-              <div class="cover-texture" aria-hidden="true"></div>
-              <div class="book-crease" aria-hidden="true"></div>
-              <div class="book-photocover-art" aria-hidden="true">
-                <span class="photocover-badge" data-photocover-label>МАТОВА ФОТООБКЛАДИНКА</span>
-                <span class="photocover-title" data-title-mirror>Наша історія</span>
-              </div>
-              <div class="book-emboss is-draggable" id="finishDraggableEmboss" data-finish-display title="Потягніть, щоб змінити розташування">
-                <span class="book-emboss-title" data-title-mirror>Наша історія</span>
-              </div>
-              <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
-              <div class="book-shield-plate" data-shield-box aria-hidden="true">
-                <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
-                <span class="shield-title" data-title-mirror>Наша історія</span>
-                <span class="shield-year">2026</span>
-              </div>
-              <div class="book-photo-window" data-window-box aria-hidden="true">
-                <img class="photo-window-img" data-window-img alt="" />
-                <span class="photo-window-placeholder">ФОТО</span>
+        <div class="finish-studio-grid" id="finishStudioGrid">
+          <!-- Left Side Panel: 5 Ready Engraving Variants (only for Гравіювання) -->
+          <aside class="finish-side-panel finish-presets-panel" id="engravePresetsRail" aria-label="Готові варіанти гравіювання">
+            <div class="fsp-head">
+              <span class="fsp-title">Варіанти гравіювання</span>
+              <span class="fsp-badge">5 шаблонів</span>
+            </div>
+            <div class="engrave-preset-list" role="radiogroup" aria-label="Вибір варіанту гравіювання">
+              <button class="engrave-preset-card is-selected" data-engrave-preset="" type="button">
+                <span class="epc-custom-ico">Aa</span>
+                <span class="epc-label">Свій напис</span>
+              </button>
+              <button class="engrave-preset-card" data-engrave-preset="engrave-1" type="button">
+                <span class="epc-thumb" style="--mask:url('engravings/engrave-1.png')"></span>
+                <span class="epc-label">Найтепліші моменти</span>
+              </button>
+              <button class="engrave-preset-card" data-engrave-preset="engrave-2" type="button">
+                <span class="epc-thumb" style="--mask:url('engravings/engrave-2.png')"></span>
+                <span class="epc-label">Ти моє серденько ♥</span>
+              </button>
+              <button class="engrave-preset-card" data-engrave-preset="engrave-3" type="button">
+                <span class="epc-thumb" style="--mask:url('engravings/engrave-3.png')"></span>
+                <span class="epc-label">Місце спогадів</span>
+              </button>
+              <button class="engrave-preset-card" data-engrave-preset="engrave-4" type="button">
+                <span class="epc-thumb" style="--mask:url('engravings/engrave-4.png')"></span>
+                <span class="epc-label">Серденько в рамці</span>
+              </button>
+              <button class="engrave-preset-card" data-engrave-preset="engrave-5" type="button">
+                <span class="epc-thumb" style="--mask:url('engravings/engrave-5.png')"></span>
+                <span class="epc-label">Ти моє серденько · Пара</span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Center: Closeup Book Preview + Finish Type Chips -->
+          <div class="finish-studio-center">
+            <div class="book-stage is-closeup">
+              <div class="photobook format-square" id="finishPreviewBook" data-book-mirror data-swatch="milk" data-cover-type="velour" data-finish="engraving" data-film="gold" data-shield="gold">
+                <div class="book-spine" aria-hidden="true"></div>
+                <div class="book-cover-face" id="finishCoverFace">
+                  <div class="cover-texture" aria-hidden="true"></div>
+                  <div class="book-crease" aria-hidden="true"></div>
+                  <div class="book-photocover-art" aria-hidden="true">
+                    <span class="photocover-badge" data-photocover-label>МАТОВА ФОТООБКЛАДИНКА</span>
+                    <span class="photocover-title" data-title-mirror>Наша історія</span>
+                  </div>
+                  <div class="book-emboss is-draggable" id="finishDraggableEmboss" data-finish-display title="Потягніть, щоб змінити розташування">
+                    <span class="book-emboss-title" data-title-mirror>Наша історія</span>
+                    <span class="book-emboss-art is-hidden" data-engrave-art aria-hidden="true"></span>
+                  </div>
+                  <div class="book-catalog-cliche" data-cliche-mirror aria-hidden="true"></div>
+                  <div class="book-shield-plate" data-shield-box aria-hidden="true">
+                    <svg class="shield-sprig" viewBox="0 0 60 12" fill="none"><path d="M4 8 C18 3, 42 3, 56 8" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><path d="M22 5 C25 1, 29 1, 30 5 M30 5 C31 1, 35 1, 38 5" stroke="currentColor" stroke-width="0.8"/></svg>
+                    <span class="shield-title" data-title-mirror>Наша історія</span>
+                    <span class="shield-year">2026</span>
+                  </div>
+                  <div class="book-photo-window" data-window-box aria-hidden="true">
+                    <img class="photo-window-img" data-window-img alt="" />
+                    <span class="photo-window-placeholder">ФОТО</span>
+                  </div>
+                </div>
+                <div class="book-pages-edge" aria-hidden="true"></div>
+                <div class="book-ribbon" aria-hidden="true"></div>
               </div>
             </div>
-            <div class="book-pages-edge" aria-hidden="true"></div>
-            <div class="book-ribbon" aria-hidden="true"></div>
-          </div>
-        </div>
 
-        <!-- Real THIS PRINT Velour Finishes -->
-        <div class="finish-grid" role="radiogroup" aria-label="Варіанти оздоблення велюру">
-          <button class="finish-chip finish-btn is-selected" data-finish="engraving" data-label="Гравіювання (сліпе)" data-hint="Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті" type="button">Гравіювання</button>
-          <button class="finish-chip finish-btn" data-finish="shield" data-label="Шильд" data-hint="+100 грн · металева пластина золото або срібло" type="button">Шильд</button>
-          <button class="finish-chip finish-btn" data-finish="photo" data-label="Фотовставка" data-hint="+120 грн · оберіть розмір і розташування віконця" type="button">Фотовставка</button>
-          <button class="finish-chip finish-btn" data-finish="film" data-label="Напис плівкою" data-hint="+75–400 грн · розрахунок індивідуальний" type="button">Напис плівкою</button>
-          <button class="finish-chip finish-btn" data-finish="catalog" data-label="Тиснення з каталогу" data-hint="Фіксований розмір кліше · масштаб показано відносно обраної книги" type="button">Тиснення з каталогу</button>
-          <button class="finish-chip finish-btn" data-finish="clean" data-label="Без оздоблення" data-hint="Чиста мінімалістична обкладинка без оздоблення" type="button">Без оздоблення</button>
-        </div>
-
-        <p class="finish-meta-hint" id="finishMetaHint">Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті</p>
-
-        <!-- Sub-panel A: Custom text input (for Engraving, Shield & Film) -->
-        <div class="finish-subpanel" id="customTextPanel">
-          <input
-            id="coverTitleInput"
-            class="paper-input-minimal"
-            type="text"
-            maxlength="32"
-            value="Наша історія"
-            placeholder="Будь-який ваш напис..."
-            aria-label="Ваш напис на обкладинці"
-          />
-
-          <!-- Direct size & position controls on Step 3 (for Engraving & Film) -->
-          <div class="engrave-adjust-row" id="engraveAdjustRow">
-            <span class="film-label">Розмір:</span>
-            <input id="engraveSizeSlider" class="paper-range" type="range" min="14" max="46" value="27" aria-label="Розмір напису" />
-            <button id="engraveResetPosBtn" class="mini-pill" type="button">По центру</button>
-          </div>
-
-          <!-- Custom font selector (for Engraving & Shield ONLY — hidden for Film & Catalog) -->
-          <div class="engrave-adjust-row cover-font-row" id="coverFontPickerRow">
-            <span class="film-label">Шрифт:</span>
-            <select id="coverFontSelect" class="paper-font-select" aria-label="Шрифт напису на обкладинці">
-              <option value="">За замовчуванням</option>
-            </select>
-          </div>
-
-          <!-- Shield metal & exact cm size picker (Gold / Silver + 7×9 / 9×11, center only) -->
-          <div class="shield-options-wrap is-hidden" id="shieldColorPicker">
-            <div class="film-colors">
-              <span class="film-label">Колір шильду:</span>
-              <button class="shield-dot is-selected" data-shield="gold" style="--dot: linear-gradient(135deg,#e6c87e,#b68b3c)" title="Золото" type="button"></button>
-              <button class="shield-dot" data-shield="silver" style="--dot: linear-gradient(135deg,#f0f2f5,#b5bac1)" title="Срібло" type="button"></button>
+            <!-- Real THIS PRINT Velour Finishes -->
+            <div class="finish-grid" role="radiogroup" aria-label="Варіанти оздоблення велюру">
+              <button class="finish-chip finish-btn is-selected" data-finish="engraving" data-label="Гравіювання (сліпе)" data-hint="Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті" type="button">Гравіювання</button>
+              <button class="finish-chip finish-btn" data-finish="shield" data-label="Шильд" data-hint="+100 грн · металева пластина золото або срібло" type="button">Шильд</button>
+              <button class="finish-chip finish-btn" data-finish="photo" data-label="Фотовставка" data-hint="+120 грн · оберіть розмір і розташування віконця" type="button">Фотовставка</button>
+              <button class="finish-chip finish-btn" data-finish="film" data-label="Напис плівкою" data-hint="+75–400 грн · розрахунок індивідуальний" type="button">Напис плівкою</button>
+              <button class="finish-chip finish-btn" data-finish="catalog" data-label="Тиснення з каталогу" data-hint="Фіксований розмір кліше · масштаб показано відносно обраної книги" type="button">Тиснення з каталогу</button>
+              <button class="finish-chip finish-btn" data-finish="clean" data-label="Без оздоблення" data-hint="Чиста мінімалістична обкладинка без оздоблення" type="button">Без оздоблення</button>
             </div>
-            <div class="mini-option-row">
-              <span class="film-label">Розмір (см):</span>
-              <button class="mini-pill shield-size-btn is-selected" data-swcm="7" data-shcm="9" type="button">7×9</button>
-              <button class="mini-pill shield-size-btn" data-swcm="9" data-shcm="11" type="button">9×11</button>
-              <span class="film-label">· по центру</span>
-            </div>
+
+            <p class="finish-meta-hint" id="finishMetaHint">Безкоштовно · на тон темніше за велюр · розмір і місце змінюються на макеті</p>
           </div>
 
-          <!-- Film color picker (exact 5 THIS PRINT colors, static) -->
-          <div class="film-colors is-hidden" id="filmColorPicker">
-            <span class="film-label">Плівка:</span>
-            <button class="film-dot is-selected" data-film="gold" style="--dot: linear-gradient(135deg,#e5c77e,#b4893b)" title="Золото" type="button"></button>
-            <button class="film-dot" data-film="silver" style="--dot: linear-gradient(135deg,#eff1f4,#aeb3ba)" title="Срібло" type="button"></button>
-            <button class="film-dot" data-film="red" style="--dot: #c83b3b" title="Червона" type="button"></button>
-            <button class="film-dot" data-film="blue" style="--dot: #5896cf" title="Блакитна" type="button"></button>
-            <button class="film-dot" data-film="orange" style="--dot: #df7832" title="Помаранчева" type="button"></button>
-          </div>
+          <!-- Right Side Panel: Cover Text Editor (Font, Bold, Italic, Size, Alignment) -->
+          <aside class="finish-side-panel finish-text-editor-panel" id="customTextPanel" aria-label="Редактор тексту обкладинки">
+            <div class="fsp-head">
+              <span class="fsp-title">Редактор тексту</span>
+            </div>
+
+            <div class="fsp-field" id="coverTextInputWrap">
+              <label class="fsp-label" for="coverTitleInput">Напис</label>
+              <textarea
+                id="coverTitleInput"
+                class="fsp-textarea"
+                rows="2"
+                maxlength="60"
+                placeholder="Будь-який ваш напис..."
+                aria-label="Ваш напис на обкладинці"
+              >Наша історія</textarea>
+            </div>
+
+            <!-- Custom font selector (for Engraving & Shield ONLY — hidden for Film & Catalog) -->
+            <div class="fsp-field" id="coverFontPickerRow">
+              <label class="fsp-label" for="coverFontSelect">Шрифт</label>
+              <select id="coverFontSelect" class="paper-font-select fsp-select" aria-label="Шрифт напису на обкладинці">
+                <option value="">За замовчуванням</option>
+              </select>
+            </div>
+
+            <!-- Bold, Italic, Alignment controls -->
+            <div class="fsp-field" id="coverStyleRow">
+              <span class="fsp-label">Стиль та вирівнювання</span>
+              <div class="fsp-style-bar">
+                <button id="coverBoldBtn" class="fsp-tool-btn" type="button" title="Жирний (B)" aria-pressed="false"><strong>B</strong></button>
+                <button id="coverItalicBtn" class="fsp-tool-btn" type="button" title="Курсив / Нахил (I)" aria-pressed="false"><em>I</em></button>
+                <span class="fsp-sep" aria-hidden="true"></span>
+                <button class="fsp-tool-btn" data-cover-align="left" type="button" title="По лівому краю" aria-pressed="false">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </button>
+                <button class="fsp-tool-btn is-active" data-cover-align="center" type="button" title="По центру" aria-pressed="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M4.2 8h7.6M3.2 12h9.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </button>
+                <button class="fsp-tool-btn" data-cover-align="right" type="button" title="По правому краю" aria-pressed="false">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M6 8h7.5M4 12h9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Direct size & position controls (for Engraving text, Engraving presets & Film) -->
+            <div class="fsp-field" id="engraveAdjustRow">
+              <div class="fsp-label-row">
+                <label class="fsp-label" for="engraveSizeSlider">Розмір</label>
+                <span class="fsp-val" id="engraveSizeVal">27px</span>
+              </div>
+              <input id="engraveSizeSlider" class="paper-range fsp-range" type="range" min="12" max="54" value="27" aria-label="Розмір напису або гравіювання" />
+              <button id="engraveResetPosBtn" class="mini-pill fsp-reset-btn" type="button">По центру обкладинки</button>
+            </div>
+
+            <!-- Shield metal & exact cm size picker (Gold / Silver + 7×9 / 9×11, center only) -->
+            <div class="shield-options-wrap is-hidden" id="shieldColorPicker">
+              <div class="film-colors">
+                <span class="film-label">Колір шильду:</span>
+                <button class="shield-dot is-selected" data-shield="gold" style="--dot: linear-gradient(135deg,#e6c87e,#b68b3c)" title="Золото" type="button"></button>
+                <button class="shield-dot" data-shield="silver" style="--dot: linear-gradient(135deg,#f0f2f5,#b5bac1)" title="Срібло" type="button"></button>
+              </div>
+              <div class="mini-option-row">
+                <span class="film-label">Розмір (см):</span>
+                <button class="mini-pill shield-size-btn is-selected" data-swcm="7" data-shcm="9" type="button">7×9</button>
+                <button class="mini-pill shield-size-btn" data-swcm="9" data-shcm="11" type="button">9×11</button>
+                <span class="film-label">· по центру</span>
+              </div>
+            </div>
+
+            <!-- Film color picker (exact 5 THIS PRINT colors, static) -->
+            <div class="film-colors is-hidden" id="filmColorPicker">
+              <span class="film-label">Плівка:</span>
+              <button class="film-dot is-selected" data-film="gold" style="--dot: linear-gradient(135deg,#e5c77e,#b4893b)" title="Золото" type="button"></button>
+              <button class="film-dot" data-film="silver" style="--dot: linear-gradient(135deg,#eff1f4,#aeb3ba)" title="Срібло" type="button"></button>
+              <button class="film-dot" data-film="red" style="--dot: #c83b3b" title="Червона" type="button"></button>
+              <button class="film-dot" data-film="blue" style="--dot: #5896cf" title="Блакитна" type="button"></button>
+              <button class="film-dot" data-film="orange" style="--dot: #df7832" title="Помаранчева" type="button"></button>
+            </div>
+          </aside>
         </div>
 
         <!-- Sub-panel B: Photo window options & upload (Фотовставка) -->
@@ -1499,8 +1567,8 @@
 
   </main>
 
-  <script src="fonts-catalog.js?v=55"></script>
-  <script src="book-engine.js?v=55"></script>
-  <script src="app.js?v=55"></script>
+  <script src="fonts-catalog.js?v=56"></script>
+  <script src="book-engine.js?v=56"></script>
+  <script src="app.js?v=56"></script>
 </body>
 </html>

@@ -284,17 +284,55 @@
     const coverItems = albumData['cover-front'] || [];
     const mainTitleItem = coverItems.find((it) => it.id === 'c1');
     const yearItem = coverItems.find((it) => it.id === 'c2');
-    const hideCanvasTitle = isTextileCover && (
+    const isEngravePreset = isTextileCover && cfg.finish === 'engraving' && !!cfg.engravePreset;
+    const hideCanvasTitle = isEngravePreset || (isTextileCover && (
       cfg.finish === 'clean' || cfg.finish === 'shield' || cfg.finish === 'photo' || cfg.finish === 'catalog'
-    );
+    ));
     coverLocked = hideCanvasTitle;
     bookWrapper.classList.toggle('is-cover-locked', coverLocked);
     if (coverLocked && activePageId === 'cover-front') {
       deselectAllItems();
     }
 
+    // 3b. Sync ready Engraving Preset artwork onto 3D book front cover
+    const coverFrontFace = bookWrapper.querySelector('.tp-cover-face');
+    if (coverFrontFace) {
+      let art3d = coverFrontFace.querySelector('.cover-engrave-art-3d');
+      if (isEngravePreset) {
+        if (!art3d) {
+          art3d = document.createElement('div');
+          art3d.className = 'cover-engrave-art-3d';
+          art3d.setAttribute('aria-hidden', 'true');
+          coverFrontFace.appendChild(art3d);
+        }
+        const PRESET_AR = {
+          'engrave-1': 720 / 77,
+          'engrave-2': 564 / 133,
+          'engrave-3': 512 / 242,
+          'engrave-4': 720 / 516,
+          'engrave-5': 720 / 568,
+        };
+        const ar = PRESET_AR[cfg.engravePreset] || 2;
+        const sizeVal = typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27;
+        const wPct = Math.max(28, Math.min(84, Math.round(42 + (sizeVal - 12) * 1.05)));
+        art3d.classList.remove('is-hidden');
+        art3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
+        art3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
+        art3d.style.width = `${wPct}%`;
+        art3d.style.aspectRatio = String(ar.toFixed(3));
+        art3d.style.backgroundColor = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8a72';
+        art3d.style.webkitMaskImage = `url('engravings/${cfg.engravePreset}.png')`;
+        art3d.style.maskImage = `url('engravings/${cfg.engravePreset}.png')`;
+      } else if (art3d) {
+        art3d.classList.add('is-hidden');
+      }
+    }
+
     if (mainTitleItem) {
       mainTitleItem.text = hideCanvasTitle ? '' : (cfg.customText || 'Наша історія');
+      mainTitleItem.bold = !!cfg.coverBold;
+      mainTitleItem.italic = !!cfg.coverItalic;
+      mainTitleItem.align = cfg.coverAlign || 'center';
 
       if (isTextileCover && (cfg.finish === 'engraving' || cfg.finish === 'film')) {
         // Sync position & size edited directly on Step 3 onto 3D book cover
@@ -745,6 +783,8 @@
       textBox.style.color = item.color || '#2a2623';
       textBox.style.textAlign = item.align || 'left';
       textBox.style.fontStyle = item.italic ? 'italic' : 'normal';
+      textBox.style.fontWeight = item.bold ? '700' : '';
+      textBox.style.whiteSpace = 'pre-line';
       textBox.textContent = item.text || '';
 
       textBox.addEventListener('dblclick', (e) => {

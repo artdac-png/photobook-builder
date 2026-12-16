@@ -64,6 +64,12 @@
   const engraveResetPosBtn = document.getElementById('engraveResetPosBtn');
   const coverFontPickerRow = document.getElementById('coverFontPickerRow');
   const coverFontSelect = document.getElementById('coverFontSelect');
+  const engravePresetsRail = document.getElementById('engravePresetsRail');
+  const engravePresetCards = document.querySelectorAll('.engrave-preset-card');
+  const coverBoldBtn = document.getElementById('coverBoldBtn');
+  const coverItalicBtn = document.getElementById('coverItalicBtn');
+  const coverAlignBtns = document.querySelectorAll('[data-cover-align]');
+  const engraveSizeVal = document.getElementById('engraveSizeVal');
   const finishCoverFace = document.getElementById('finishCoverFace');
   const finishDraggableEmboss = document.getElementById('finishDraggableEmboss');
   const allEmbossDisplays = Array.from(document.querySelectorAll('[data-finish-display]'));
@@ -141,10 +147,14 @@
     clicheFoil: 'gold',
     clichePos: '2',
     customText: 'Наша історія',
+    engravePreset: '',
     engraveX: 54,
     engraveY: 50,
     engraveSize: 27,
     coverFont: '',
+    coverBold: false,
+    coverItalic: false,
+    coverAlign: 'center',
     pageType: 'SLIMBOOK',
     hasVellum: true,
     vellum: 'З калькою',
@@ -159,6 +169,15 @@
     boxSwatchName: 'Молочний',
     boxFinish: 'engraving',
     boxFinishLabel: 'Сліпе гравіювання',
+  };
+
+  // Aspect ratios of the 5 ready engraving PNG masks
+  const ENGRAVE_PRESET_AR = {
+    'engrave-1': 720 / 77,
+    'engrave-2': 564 / 133,
+    'engrave-3': 512 / 242,
+    'engrave-4': 720 / 516,
+    'engrave-5': 720 / 568,
   };
 
   // Exact THIS PRINT box pricing by book size
@@ -211,23 +230,59 @@
       el.dataset.cpos = config.clichePos;
     });
 
-    // 3. Direct Step-3 position, size & font for Engraving / Shield (Film keeps its own font)
+    // 3. Direct Step-3 position, size, preset artwork & text formatting (Engraving / Shield / Film)
     const customFonts = Array.isArray(window.THISPRINT_FONTS) ? window.THISPRINT_FONTS : [];
     const activeFontObj = config.coverFont ? customFonts.find((f) => f.id === config.coverFont) : null;
     const resolvedFontFamily = activeFontObj ? `'${activeFontObj.family}', var(--font-serif), serif` : '';
+    const usePresetArt = config.finish === 'engraving' && !!config.engravePreset;
+    const presetAr = usePresetArt ? (ENGRAVE_PRESET_AR[config.engravePreset] || 2) : 2;
+    const artWidthPx = Math.max(76, Math.min(200, Math.round(76 + (config.engraveSize - 12) * 2.9)));
+
+    if (engraveSizeVal) {
+      engraveSizeVal.textContent = usePresetArt
+        ? `${Math.round((config.engraveSize / 27) * 100)}%`
+        : `${config.engraveSize}px`;
+    }
 
     allEmbossDisplays.forEach((box) => {
       box.style.left = `${config.engraveX}%`;
       box.style.top = `${config.engraveY}%`;
       const titleEl = box.querySelector('.book-emboss-title');
-      if (titleEl) {
-        titleEl.style.fontSize = `${config.engraveSize}px`;
-        titleEl.style.fontFamily = config.finish === 'engraving' ? resolvedFontFamily : '';
+      let artEl = box.querySelector('[data-engrave-art]');
+      if (!artEl) {
+        artEl = document.createElement('span');
+        artEl.className = 'book-emboss-art is-hidden';
+        artEl.setAttribute('data-engrave-art', '');
+        artEl.setAttribute('aria-hidden', 'true');
+        box.appendChild(artEl);
+      }
+
+      if (usePresetArt) {
+        if (titleEl) titleEl.classList.add('is-hidden');
+        artEl.classList.remove('is-hidden');
+        artEl.style.setProperty('--mask', `url('engravings/${config.engravePreset}.png')`);
+        artEl.style.width = `${artWidthPx}px`;
+        artEl.style.aspectRatio = String(presetAr.toFixed(3));
+      } else {
+        artEl.classList.add('is-hidden');
+        if (titleEl) {
+          titleEl.classList.remove('is-hidden');
+          titleEl.style.fontSize = `${config.engraveSize}px`;
+          titleEl.style.fontFamily = config.finish === 'engraving' ? resolvedFontFamily : '';
+          titleEl.style.fontWeight = config.coverBold ? '700' : '';
+          titleEl.style.fontStyle = config.coverItalic ? 'italic' : 'normal';
+          titleEl.style.textAlign = config.coverAlign || 'center';
+          titleEl.style.whiteSpace = 'pre-line';
+        }
       }
     });
 
     document.querySelectorAll('.shield-title').forEach((el) => {
       el.style.fontFamily = config.finish === 'shield' ? resolvedFontFamily : '';
+      el.style.fontWeight = config.coverBold ? '700' : '';
+      el.style.fontStyle = config.coverItalic ? 'italic' : 'normal';
+      el.style.textAlign = config.coverAlign || 'center';
+      el.style.whiteSpace = 'pre-line';
     });
   }
 
@@ -465,6 +520,9 @@
 
       const showCustomText = finish === 'engraving' || finish === 'shield' || finish === 'film';
       customTextPanel.classList.toggle('is-hidden', !showCustomText);
+      if (engravePresetsRail) {
+        engravePresetsRail.classList.toggle('is-hidden', finish !== 'engraving');
+      }
       if (engraveAdjustRow) {
         engraveAdjustRow.classList.toggle('is-hidden', finish !== 'engraving' && finish !== 'film');
       }
@@ -481,6 +539,22 @@
     });
   });
 
+  // Helper to switch engraving preset selection UI
+  function setEngravePreset(presetId) {
+    config.engravePreset = presetId || '';
+    engravePresetCards.forEach((c) => {
+      c.classList.toggle('is-selected', (c.dataset.engravePreset || '') === config.engravePreset);
+    });
+    syncPhysicalOverlays();
+    sync3DBook();
+  }
+
+  engravePresetCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      setEngravePreset(card.dataset.engravePreset || '');
+    });
+  });
+
   // Populate custom font dropdown for Cover Engraving & Shield (excluded for Film & Catalog)
   if (coverFontSelect && Array.isArray(window.THISPRINT_FONTS)) {
     window.THISPRINT_FONTS.forEach((f) => {
@@ -494,12 +568,47 @@
       config.coverFont = e.target.value || '';
       const activeObj = window.THISPRINT_FONTS.find((f) => f.id === config.coverFont);
       coverFontSelect.style.fontFamily = activeObj ? `'${activeObj.family}', serif` : '';
-      syncBookText();
+      if (config.engravePreset) setEngravePreset('');
+      else syncBookText();
     });
   }
 
+  if (coverBoldBtn) {
+    coverBoldBtn.addEventListener('click', () => {
+      config.coverBold = !config.coverBold;
+      coverBoldBtn.classList.toggle('is-active', config.coverBold);
+      coverBoldBtn.setAttribute('aria-pressed', config.coverBold ? 'true' : 'false');
+      if (config.engravePreset) setEngravePreset('');
+      else syncBookText();
+    });
+  }
+
+  if (coverItalicBtn) {
+    coverItalicBtn.addEventListener('click', () => {
+      config.coverItalic = !config.coverItalic;
+      coverItalicBtn.classList.toggle('is-active', config.coverItalic);
+      coverItalicBtn.setAttribute('aria-pressed', config.coverItalic ? 'true' : 'false');
+      if (config.engravePreset) setEngravePreset('');
+      else syncBookText();
+    });
+  }
+
+  coverAlignBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      config.coverAlign = btn.dataset.coverAlign || 'center';
+      coverAlignBtns.forEach((b) => {
+        const active = b.dataset.coverAlign === config.coverAlign;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (config.engravePreset) setEngravePreset('');
+      else syncBookText();
+    });
+  });
+
   coverTitleInput.addEventListener('input', (e) => {
-    config.customText = e.target.value.trim() || 'Наша історія';
+    config.customText = e.target.value.replace(/\r/g, '') || 'Наша історія';
+    if (config.engravePreset) setEngravePreset('');
     syncBookText();
   });
 
