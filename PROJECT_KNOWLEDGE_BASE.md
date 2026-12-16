@@ -12,8 +12,8 @@
 - **Платформы:** Mobile + Desktop responsive (vanilla HTML/CSS/JS, без сборщиков и фреймворков)
 - **Live-деплой (GitHub Pages):** https://artdac-png.github.io/photobook-builder/
 - **Репозиторий:** https://github.com/artdac-png/photobook-builder.git (ветка `main`)
-- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=64`
-- **Актуальное состояние:** все изменения до `?v=64` (2026-12-16) проверены (`node --check`) и запушены в `origin/main`.
+- **Текущая версия кеша ассетов в `prototype/index.html`:** `?v=65`
+- **Актуальное состояние:** все изменения до `?v=65` (2026-12-16) проверены (`node --check`) и запушены в `origin/main`.
 - **Не смешивать с другими проектами** (это отдельный клиентский проект, не связанный с Artmar Beauty).
 
 ---
@@ -86,13 +86,18 @@ photobook-builder/
 - **Шрифты (54 шт.):** используются в Конструкторе текста, Гравіюванні и Шильді; **исключены** из «Напису плівкою» и «Тиснення з каталогу».
 
 ### Деплой и кеширование
-- После любых изменений в `prototype/styles.css`, `prototype/book-engine.js`, `prototype/app.js` или `prototype/fonts.css` **обязательно** увеличивать `?v=N` в `prototype/index.html` (сейчас `?v=64`).
+- После любых изменений в `prototype/styles.css`, `prototype/book-engine.js`, `prototype/app.js` или `prototype/fonts.css` **обязательно** увеличивать `?v=N` в `prototype/index.html` (сейчас `?v=65`).
 - Деплой автоматический через GitHub Actions (`pages build and deployment`) при `git push origin main`.
 - Проверка синтаксиса JS перед коммитом: `node --check prototype/book-engine.js && node --check prototype/app.js`.
 
 ---
 
 ## 5. Журнал изменений (от новых к старым)
+
+- **2026-12-16 (`?v=65`):** **Физическая 1-в-1 модель фотокниги THIS PRINT** для всех покрытий (Велюр, Тканина, Мат, Глянець) и всех форматов:
+  1. Переработан левый корешок `.book-spine`: узкий пропорциональный корешок (`--spine-w: clamp(8px, 4.6%, 22px)`, `top/bottom: 3–4px` — фирменный уступ-ступенька как на реальной книге THIS PRINT) в цвет и фактуру выбранного покрытия (убрана грубая тёмная полоса-труба).
+  2. Передняя крышка `.book-cover-face` отделена от корешка (`left: var(--spine-w)`), получила мягкий бархатный блик по ребру стыка (`.book-crease`), объёмный бортик по периметру и контурную студийную тень `drop-shadow` по реальному силуэту книги.
+  3. Все элементы на обложке (гравировка, шильд, фотовставка, клише, сброс и прилипание в `app.js`/`book-engine.js`) отцентрированы ровно по центру передней крышки (`50%`); обновлён корешок 3D-книги (`.tp-cover-face` / `.cover-spine-hinge`).
 
 - **2026-12-16 (`?v=64`):** Добавлен 6-й шаблон гравировки **`Family · ♥`** (`engrave-6`, из SVG Canva + точный шрифт `Discipuli Britannica`):
   - Сгенерированы чистые маски `prototype/engravings/engrave-6.png` и `prototype/engravings/engrave-6-heart.png` (рисованное сердечко с оригинальным наклоном).

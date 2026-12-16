@@ -394,7 +394,7 @@
           ? Math.round(28 + ((sizeVal - 12) / 15) * 28)
           : Math.round(56 + ((sizeVal - 27) / 93) * 36);
         art3d.classList.remove('is-hidden');
-        art3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
+        art3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 50}%`;
         art3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
         art3d.style.width = `${wPct}%`;
         art3d.style.aspectRatio = String(ar.toFixed(3));
@@ -417,7 +417,7 @@
               : Math.round(64 + ((sizeVal - 27) / 93) * 30))
           : 94;
         tpl3d.classList.remove('is-hidden');
-        tpl3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
+        tpl3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 50}%`;
         tpl3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
         tpl3d.style.width = `${wPct}%`;
         tpl3d.style.color = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8d76';

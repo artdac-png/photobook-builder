@@ -153,7 +153,7 @@
     customText: 'Наша історія',
     engravePreset: '',
     engraveTplEdited: false,
-    engraveX: 54,
+    engraveX: 50,
     engraveY: 50,
     engraveSize: 27,
     coverFont: '',
@@ -731,7 +731,7 @@
 
   if (engraveResetPosBtn) {
     engraveResetPosBtn.addEventListener('click', () => {
-      config.engraveX = 54;
+      config.engraveX = 50;
       config.engraveY = 50;
       config.engraveSize = 27;
       if (engraveSizeSlider) engraveSizeSlider.value = '27';
@@ -746,7 +746,7 @@
     let pointerId = null;
     let startClientX = 0;
     let startClientY = 0;
-    let initX = 54;
+    let initX = 50;
     let initY = 50;
     let initSize = 27;
     let centerX = 0;
@@ -832,10 +832,10 @@
       let y = initY + dyPct;
 
       // Soft snap to visual center
-      if (Math.abs(x - 54) < 2.5) x = 54;
+      if (Math.abs(x - 50) < 2.5) x = 50;
       if (Math.abs(y - 50) < 2.5) y = 50;
 
-      config.engraveX = Math.max(20, Math.min(86, Number(x.toFixed(1))));
+      config.engraveX = Math.max(14, Math.min(86, Number(x.toFixed(1))));
       config.engraveY = Math.max(12, Math.min(88, Number(y.toFixed(1))));
       syncPhysicalOverlays();
     });

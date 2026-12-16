@@ -444,23 +444,22 @@ body {
   --book-spine: #dcd3c1;
   --book-ink: rgba(54, 48, 43, 0.74);
   --book-ribbon: #b79d81;
+  --spine-w: clamp(8px, 4.6%, 22px);
 
   position: relative;
   width: 236px;
   height: 236px;
-  border-radius: 3px 8px 8px 3px;
-  background: var(--book-bg);
-  transform: rotateY(-10deg) rotateX(4deg);
+  border-radius: 3px 4px 4px 3px;
+  background: transparent;
+  transform: rotateY(-8deg) rotateX(2deg);
   transform-style: preserve-3d;
   transition:
     width 0.65s var(--ease-cinema),
     height 0.65s var(--ease-cinema),
-    background-color 0.55s ease,
     transform 0.75s var(--ease-cinema);
-  box-shadow:
-    -1px 1px 0 rgba(255, 255, 255, 0.35) inset,
-    18px 26px 46px -14px rgba(42, 38, 35, 0.25),
-    6px 10px 18px -6px rgba(42, 38, 35, 0.13);
+  filter:
+    drop-shadow(0 18px 28px rgba(34, 30, 26, 0.22))
+    drop-shadow(0 4px 9px rgba(34, 30, 26, 0.14));
 }
 
 .book-stage.is-closeup .photobook {
@@ -468,7 +467,7 @@ body {
 }
 
 .photobook:hover {
-  transform: rotateY(-4deg) rotateX(2deg) translateY(-4px);
+  transform: rotateY(-4deg) rotateX(1.5deg) translateY(-3px);
 }
 
 .photobook.format-square,
@@ -487,29 +486,72 @@ body {
 .photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); --engrave-ink: #6d432e; --engrave-hi: rgba(255, 255, 255, 0.22); }
 .photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); --engrave-ink: #161514; --engrave-hi: rgba(255, 255, 255, 0.14); }
 
+/* 1:1 THIS PRINT recessed narrow left spine (same for Velour, Fabric, Matte & Glossy) */
 .book-spine {
   position: absolute;
-  top: 0; bottom: 0; left: 0;
-  width: 20px;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: calc(var(--spine-w) + 2px);
   border-radius: 3px 0 0 3px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.08) 38%, rgba(0, 0, 0, 0.18) 86%, rgba(0, 0, 0, 0.32));
-  background-color: var(--book-spine);
+  background-color: var(--book-bg);
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.05) 26%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(0, 0, 0, 0.08) 80%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.18);
+  isolation: isolate;
+  overflow: hidden;
   transition: background-color 0.55s ease;
-  z-index: 2;
+  z-index: 1;
+}
+.book-spine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.photobook[data-cover-type="velour"] .book-spine::after {
+  opacity: 0.42;
+  background: url('textures/velour-real.jpg') center / cover no-repeat;
+  mix-blend-mode: soft-light;
+}
+.photobook[data-cover-type="fabric"] .book-spine::after {
+  opacity: 0.45;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px);
 }
 
 .book-cover-face {
   position: absolute;
-  inset: 0;
-  border-radius: 3px 4px 4px 3px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--spine-w);
+  border-radius: 2px 4px 4px 2px;
   background-color: var(--book-bg);
+  box-shadow:
+    inset 1px 0 1.5px rgba(255, 255, 255, 0.26),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.24),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.11),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.15),
+    -1.5px 0 2.5px rgba(0, 0, 0, 0.18);
   isolation: isolate;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 20px 24px 34px;
+  padding: 20px;
   transition: background-color 0.55s ease;
+  z-index: 2;
 }
 
 /* Cover material textures: Velour (real velvet nap photo), Matte, Glossy */
@@ -533,16 +575,14 @@ body {
 }
 .photobook[data-cover-type="velour"] .book-cover-face {
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.14),
-    inset -2px 0 4px rgba(0, 0, 0, 0.1);
+    inset 1px 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.24),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.12),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.16),
+    -1.5px 0 2.5px rgba(0, 0, 0, 0.2);
 }
-.photobook[data-cover-type="velour"] .book-crease {
-  width: 3px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.14) 65%, transparent);
-}
-.photobook[data-cover-type="velour"] .book-ribbon,
-.photobook[data-cover-type="velour"] .book-pages-edge {
+.photobook .book-ribbon,
+.photobook .book-pages-edge {
   display: none;
 }
 
@@ -662,13 +702,13 @@ body {
 .book-catalog-cliche[data-cpos="1"],
 .tp-cover-cliche[data-cpos="1"] {
   top: 22%;
-  left: 54%;
+  left: 50%;
   transform: translate(-50%, -50%);
 }
 .book-catalog-cliche[data-cpos="2"],
 .tp-cover-cliche[data-cpos="2"] {
   top: 50%;
-  left: 54%;
+  left: 50%;
   transform: translate(-50%, -50%);
 }
 .book-catalog-cliche[data-cpos="3"],
@@ -682,7 +722,7 @@ body {
 .book-catalog-cliche[data-cpos="4"],
 .tp-cover-cliche[data-cpos="4"] {
   top: 84%;
-  left: 54%;
+  left: 50%;
   transform: translate(-50%, -50%);
 }
 
@@ -739,7 +779,7 @@ body {
   display: none;
   position: absolute;
   top: 50%;
-  left: 54%;
+  left: 50%;
   transform: translate(-50%, -50%);
   z-index: 6;
   padding: 10px 10px;
@@ -795,7 +835,7 @@ body {
   position: absolute;
   z-index: 6;
   top: 50%;
-  left: 54%;
+  left: 50%;
   transform: translate(-50%, -50%);
   background: linear-gradient(145deg, #d7cfc2, #b4aa9a);
   box-shadow:
@@ -862,15 +902,25 @@ body {
 
 .book-crease {
   position: absolute;
-  top: 0; bottom: 0; left: 20px;
-  width: 2px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.24));
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(255, 255, 255, 0.24) 32%,
+    rgba(255, 255, 255, 0.06) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 3;
 }
 
 .book-emboss {
   position: absolute;
   top: 50%;
-  left: 54%;
+  left: 50%;
   transform: translate(-50%, -50%);
   width: max-content;
   max-width: 96%;
@@ -2198,27 +2248,50 @@ body {
 
 .tp-cover-face {
   background: var(--book-bg) !important;
-  border-left: 6px solid var(--book-spine);
+  border-left: none;
+  box-shadow:
+    inset 1px 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.24),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.11),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.15);
 }
 
 .tp-cover-back {
   background: var(--book-bg) !important;
-  border-right: 6px solid var(--book-spine);
+  border-right: none;
 }
 
 .cover-spine-hinge {
   position: absolute;
-  top: 0; bottom: 0; left: 16px;
-  width: 4px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.12));
+  top: 0; bottom: 0; left: 0;
+  width: 4.5%;
+  min-width: 10px;
+  max-width: 20px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.04) 30%,
+    rgba(255, 255, 255, 0.06) 56%,
+    rgba(0, 0, 0, 0.16) 86%,
+    rgba(255, 255, 255, 0.22) 94%,
+    transparent 100%
+  );
   pointer-events: none;
   z-index: 4;
 }
 
 .tp-cover-back .cover-spine-hinge {
   left: auto;
-  right: 16px;
-  background: linear-gradient(270deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.12));
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.04) 30%,
+    rgba(255, 255, 255, 0.06) 56%,
+    rgba(0, 0, 0, 0.16) 86%,
+    rgba(255, 255, 255, 0.22) 94%,
+    transparent 100%
+  );
 }
 
 .tp-endpaper {
@@ -4908,11 +4981,12 @@ body.is-step-finish .frame-finish {
     --fb-w: min(calc(100vw - 620px), 580px);
   }
   body.is-step-finish #finishPreviewBook {
+    --spine-w: clamp(16px, 4.4%, 25px);
     transform: none !important;
-    box-shadow:
-      -1px 1px 0 rgba(255, 255, 255, 0.35) inset,
-      0 22px 54px -12px rgba(42, 38, 35, 0.28),
-      0 6px 18px -4px rgba(42, 38, 35, 0.14);
+    box-shadow: none;
+    filter:
+      drop-shadow(0 24px 36px rgba(34, 30, 26, 0.24))
+      drop-shadow(0 6px 12px rgba(34, 30, 26, 0.14));
   }
   body.is-step-finish #finishPreviewBook.format-square,
   body.is-step-finish #finishPreviewBook.size-20x20,
@@ -4937,7 +5011,8 @@ body.is-step-finish .frame-finish {
     height: calc(var(--w30) * 0.6667);
   }
   body.is-step-finish #finishPreviewBook .book-spine {
-    width: 28px;
+    top: 4px;
+    bottom: 4px;
   }
 }
 
