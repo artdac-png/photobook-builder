@@ -3300,6 +3300,7 @@
   function syncRulersLayout() {
     if (!rulersOverlay) return;
     const show = rulersEnabled && appMode === 'edit';
+    document.body.classList.toggle('is-rulers-on', show);
     rulersOverlay.classList.toggle('is-hidden', !show);
     rulersOverlay.setAttribute('aria-hidden', show ? 'false' : 'true');
     if (!show) return;
@@ -3430,7 +3431,8 @@
         userGuides.push({ id: 'g_init_h', axis: 'h', pct: 50 });
         userGuides.push({ id: 'g_init_v', axis: 'v', pct: 25 });
       }
-      syncRulersLayout();
+      document.body.classList.toggle('is-rulers-on', rulersEnabled);
+      requestAnimationFrame(syncRulersLayout);
       if (rulersEnabled) {
         showToast('Лінійка увімкнена · тягніть напрямні з лінійки або по макету');
       }

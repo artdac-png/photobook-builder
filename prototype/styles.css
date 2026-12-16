@@ -3386,7 +3386,10 @@ body.is-step-editor .editor-extras .spread-strip.is-open {
     --fs-h: calc(100dvh - 118px);
   }
   body.is-step-editor.is-editor-mode {
-    --fs-h: calc(100dvh - 184px);
+    --fs-h: calc(100dvh - 196px);
+  }
+  body.is-step-editor.is-editor-mode.is-rulers-on {
+    --fs-h: calc(100dvh - 228px);
   }
   body.is-step-editor .book-wrapper.ratio-20x20,
   body.is-step-editor .book-wrapper.ratio-26x26,
@@ -4653,11 +4656,11 @@ body.is-dragging-guide {
   display: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   flex: none;
   margin: 0 auto;
-  padding: 5px 14px;
-  max-width: min(920px, 96vw);
+  padding: 3px 12px;
+  max-width: min(1180px, 96vw);
   background: rgba(250, 245, 236, 0.94);
   border: 1px solid rgba(182, 148, 96, 0.42);
   border-radius: 999px;
@@ -4669,13 +4672,13 @@ body.is-editor-mode .editor-print-notice {
 }
 .editor-print-notice .epn-ico {
   flex: none;
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: rgba(182, 148, 96, 0.22);
   border: 1px solid rgba(159, 120, 77, 0.65);
   color: #7c562c;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1;
   display: inline-flex;
@@ -4684,8 +4687,8 @@ body.is-editor-mode .editor-print-notice {
 }
 .editor-print-notice .epn-text {
   margin: 0;
-  font-size: 11.5px;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.3;
   color: #4f473f;
   text-align: center;
 }
@@ -4724,6 +4727,10 @@ body.is-editor-mode .album-stage {
   background-size: 14px 14px;
   border-radius: 12px;
   box-shadow: inset 0 0 0 1px rgba(42, 38, 35, 0.06);
+}
+body.is-editor-mode.is-rulers-on .album-stage {
+  padding-top: 26px;
+  padding-left: 24px;
 }
 body.is-editor-mode .book-wrapper.state-open .hardcover-back,
 body.is-editor-mode .book-wrapper.state-open .paper-stack {
