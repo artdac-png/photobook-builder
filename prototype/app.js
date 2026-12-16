@@ -65,6 +65,7 @@
   const coverFontPickerRow = document.getElementById('coverFontPickerRow');
   const coverFontSelect = document.getElementById('coverFontSelect');
   const engravePresetsRail = document.getElementById('engravePresetsRail');
+  const catalogClichesRail = document.getElementById('catalogClichesRail');
   const engravePresetCards = document.querySelectorAll('.engrave-preset-card');
   const coverBoldBtn = document.getElementById('coverBoldBtn');
   const coverItalicBtn = document.getElementById('coverItalicBtn');
@@ -236,7 +237,7 @@
     const resolvedFontFamily = activeFontObj ? `'${activeFontObj.family}', var(--font-serif), serif` : '';
     const usePresetArt = config.finish === 'engraving' && !!config.engravePreset;
     const presetAr = usePresetArt ? (ENGRAVE_PRESET_AR[config.engravePreset] || 2) : 2;
-    const artWidthPx = Math.max(76, Math.min(200, Math.round(76 + (config.engraveSize - 12) * 2.9)));
+    const artWidthPct = Math.max(28, Math.min(82, Math.round(40 + (config.engraveSize - 12) * 1.0)));
 
     if (engraveSizeVal) {
       engraveSizeVal.textContent = usePresetArt
@@ -247,6 +248,7 @@
     allEmbossDisplays.forEach((box) => {
       box.style.left = `${config.engraveX}%`;
       box.style.top = `${config.engraveY}%`;
+      const isHeroCover = box.id === 'finishDraggableEmboss';
       const titleEl = box.querySelector('.book-emboss-title');
       let artEl = box.querySelector('[data-engrave-art]');
       if (!artEl) {
@@ -258,16 +260,21 @@
       }
 
       if (usePresetArt) {
+        box.classList.add('is-art-mode');
+        box.style.width = `${artWidthPct}%`;
         if (titleEl) titleEl.classList.add('is-hidden');
         artEl.classList.remove('is-hidden');
         artEl.style.setProperty('--mask', `url('engravings/${config.engravePreset}.png')`);
-        artEl.style.width = `${artWidthPx}px`;
+        artEl.style.width = '100%';
         artEl.style.aspectRatio = String(presetAr.toFixed(3));
       } else {
+        box.classList.remove('is-art-mode');
+        box.style.width = '';
         artEl.classList.add('is-hidden');
         if (titleEl) {
           titleEl.classList.remove('is-hidden');
-          titleEl.style.fontSize = `${config.engraveSize}px`;
+          const fontScale = isHeroCover && window.innerWidth >= 980 ? 1.55 : 1;
+          titleEl.style.fontSize = `${Math.round(config.engraveSize * fontScale)}px`;
           titleEl.style.fontFamily = config.finish === 'engraving' ? resolvedFontFamily : '';
           titleEl.style.fontWeight = config.coverBold ? '700' : '';
           titleEl.style.fontStyle = config.coverItalic ? 'italic' : 'normal';
@@ -395,6 +402,7 @@
     const pad = (n) => String(n).padStart(2, '0');
     frameCounter.textContent = `${pad(currentStep + 1)} / ${pad(totalSteps)}`;
 
+    document.body.classList.toggle('is-step-finish', currentStep === 3);
     document.body.classList.toggle('is-step-editor', currentStep === 8);
 
     if (currentStep === 0) {
@@ -522,6 +530,9 @@
       customTextPanel.classList.toggle('is-hidden', !showCustomText);
       if (engravePresetsRail) {
         engravePresetsRail.classList.toggle('is-hidden', finish !== 'engraving');
+      }
+      if (catalogClichesRail) {
+        catalogClichesRail.classList.toggle('is-hidden', finish !== 'catalog');
       }
       if (engraveAdjustRow) {
         engraveAdjustRow.classList.toggle('is-hidden', finish !== 'engraving' && finish !== 'film');

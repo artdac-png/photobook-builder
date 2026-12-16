@@ -4757,31 +4757,168 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
 }
 
 /* ==========================================================================
-   STEP 3 (ОЗДОБЛЕННЯ): 3-COLUMN STUDIO — ENGRAVING PRESETS + BOOK + TEXT EDITOR
+   STEP 3 (ОЗДОБЛЕННЯ): FULLSCREEN 100VH COVER STUDIO (LIKE КОНСТРУКТОР)
+   Topbar (Back | 6 Finish Tabs | Next) + Left Rail + Huge Book + Right Rail
    ========================================================================== */
-#frameFinish .frame-inner.wide {
-  max-width: 1140px;
+body.is-step-finish {
+  overflow: hidden;
 }
+body.is-step-finish .top-bar,
+body.is-step-finish .editorial-frame {
+  display: none !important;
+}
+body.is-step-finish .frame-finish {
+  padding: 10px 16px 12px !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  align-items: stretch;
+  justify-content: stretch;
+}
+.finish-studio-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Top bar: Back | 6 Finish Tabs in 1 Row | Next */
+.finish-topbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(42, 38, 35, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(42, 38, 35, 0.04);
+}
+.finish-topbar-left,
+.finish-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.finish-step-label {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7c7165;
+  white-space: nowrap;
+}
+.finish-topbar-tabs {
+  display: flex !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 !important;
+  max-width: 100% !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.finish-topbar-tabs::-webkit-scrollbar {
+  display: none;
+}
+.finish-topbar-tabs .finish-chip {
+  padding: 7px 13px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* 3-Column Fullscreen Workspace */
 .finish-studio-grid {
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
   display: grid;
-  grid-template-columns: 232px minmax(280px, 1fr) 256px;
-  gap: 20px;
-  align-items: start;
-  margin-top: 6px;
+  grid-template-columns: 248px minmax(0, 1fr) 268px;
+  gap: 16px;
+  align-items: stretch;
+}
+.finish-rail-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .finish-studio-center {
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 0;
+  justify-content: center;
+  gap: 10px;
+  background-color: #f3f1ec;
+  background-image: radial-gradient(rgba(42, 38, 35, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(42, 38, 35, 0.07);
+  padding: 14px 16px 12px;
 }
-.finish-studio-center .book-stage.is-closeup {
-  margin-top: 4px;
-  margin-bottom: 14px;
+.finish-studio-center .book-stage.is-closeup.finish-hero-stage {
+  margin: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.finish-studio-center .finish-meta-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #6a6056;
+  text-align: center;
+}
+
+/* Huge Fullscreen Cover Book Sizing (all 6 real formats) */
+@media (min-width: 980px) {
+  body.is-step-finish {
+    --fb-h: min(calc(100dvh - 150px), 560px);
+    --fb-w: min(calc(100vw - 620px), 580px);
+  }
+  body.is-step-finish #finishPreviewBook {
+    transform: none !important;
+    box-shadow:
+      -1px 1px 0 rgba(255, 255, 255, 0.35) inset,
+      0 22px 54px -12px rgba(42, 38, 35, 0.28),
+      0 6px 18px -4px rgba(42, 38, 35, 0.14);
+  }
+  body.is-step-finish #finishPreviewBook.format-square,
+  body.is-step-finish #finishPreviewBook.size-20x20,
+  body.is-step-finish #finishPreviewBook.size-26x26,
+  body.is-step-finish #finishPreviewBook.size-30x30 {
+    width: min(var(--fb-w), var(--fb-h));
+    height: min(var(--fb-w), var(--fb-h));
+  }
+  body.is-step-finish #finishPreviewBook.size-20x26 {
+    --h26: min(var(--fb-h), calc(var(--fb-w) * 1.3));
+    height: var(--h26);
+    width: calc(var(--h26) * 0.7692);
+  }
+  body.is-step-finish #finishPreviewBook.size-20x30 {
+    --h30: min(var(--fb-h), calc(var(--fb-w) * 1.5));
+    height: var(--h30);
+    width: calc(var(--h30) * 0.6667);
+  }
+  body.is-step-finish #finishPreviewBook.size-30x20 {
+    --w30: min(var(--fb-w), calc(var(--fb-h) * 1.5));
+    width: var(--w30);
+    height: calc(var(--w30) * 0.6667);
+  }
+  body.is-step-finish #finishPreviewBook .book-spine {
+    width: 28px;
+  }
+}
+
 .finish-side-panel {
-  background: rgba(255, 253, 249, 0.88);
+  background: rgba(255, 253, 249, 0.94);
   border: 1px solid rgba(42, 38, 35, 0.1);
   border-radius: 14px;
   padding: 13px 13px 14px;
@@ -4790,6 +4927,8 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
   display: flex;
   flex-direction: column;
   gap: 11px;
+  max-height: 100%;
+  overflow-y: auto;
 }
 .finish-side-panel.is-hidden {
   display: none !important;
@@ -4801,6 +4940,7 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
   gap: 6px;
   padding-bottom: 7px;
   border-bottom: 1px solid rgba(42, 38, 35, 0.08);
+  flex: none;
 }
 .fsp-title {
   font-size: 11px;
@@ -4819,22 +4959,19 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
 .engrave-preset-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  max-height: 360px;
-  overflow-y: auto;
-  padding-right: 2px;
+  gap: 8px;
 }
 .engrave-preset-card {
   appearance: none;
   border: 1px solid rgba(42, 38, 35, 0.12);
   background: #faf7f1;
   border-radius: 10px;
-  padding: 8px 6px 6px;
+  padding: 9px 6px 7px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .engrave-preset-card:hover {
@@ -4849,7 +4986,7 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
 }
 .epc-custom-ico {
   width: 100%;
-  height: 44px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4861,7 +4998,7 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
 }
 .epc-thumb {
   width: 100%;
-  height: 44px;
+  height: 46px;
   display: block;
   background-color: #3a342e;
   -webkit-mask-image: var(--mask);
@@ -4884,7 +5021,18 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
   font-weight: 600;
 }
 
-/* Right panel: Cover Text Editor fields */
+.catalog-rail-list {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+}
+.catalog-rail-list .preset-chip {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+}
+
+/* Right panel: Cover Text Editor & Option fields */
 .fsp-field {
   display: flex;
   flex-direction: column;
@@ -4971,12 +5119,33 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
   align-self: flex-start;
   margin-top: 2px;
 }
+.fsp-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fsp-pills-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fsp-pills-col .mini-pill {
+  text-align: left;
+  width: 100%;
+}
+.fsp-upload-btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
 
 /* Engraved Artwork Mask on Step 3 preview & 3D cover */
+.book-emboss.is-art-mode {
+  padding: 6px 8px;
+}
 .book-emboss-art {
   display: block;
-  width: 140px;
-  max-width: 100%;
+  width: 100%;
   background-color: var(--engrave-ink, rgba(60, 50, 40, 0.55));
   -webkit-mask-image: var(--mask);
   mask-image: var(--mask);
@@ -5010,17 +5179,48 @@ body.is-editor-mode .book-wrapper[data-page-color="white"].state-open .face.back
   display: none !important;
 }
 
+@media (max-width: 1220px) {
+  .finish-step-label {
+    display: none;
+  }
+}
 @media (max-width: 979px) {
+  body.is-step-finish {
+    overflow: auto;
+  }
+  body.is-step-finish .frame-finish {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 12px 24px !important;
+  }
+  .finish-topbar {
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    gap: 8px;
+  }
+  .finish-topbar-left { grid-column: 1; grid-row: 1; }
+  .finish-topbar-right { grid-column: 2; grid-row: 1; justify-self: end; }
+  .finish-topbar-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   .finish-studio-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
   .finish-studio-center {
     order: -1;
+    min-height: 290px;
+  }
+  .finish-side-panel {
+    max-height: none;
+    overflow: visible;
   }
   .engrave-preset-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: none;
   }
 }
 @media (max-width: 520px) {
