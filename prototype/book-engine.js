@@ -454,6 +454,75 @@
     updateSelectedControlsUI();
   }
 
+  let textMeasurerEl = null;
+  function getTextMeasurer() {
+    if (!textMeasurerEl) {
+      textMeasurerEl = document.createElement('div');
+      textMeasurerEl.id = 'tp-text-measure';
+      textMeasurerEl.setAttribute('aria-hidden', 'true');
+      Object.assign(textMeasurerEl.style, {
+        position: 'fixed',
+        left: '-9999px',
+        top: '-9999px',
+        visibility: 'hidden',
+        pointerEvents: 'none',
+        whiteSpace: 'pre-wrap',
+        wordBreak: 'break-word',
+        lineHeight: '1.25',
+        padding: '3px 6px',
+        width: 'max-content',
+        boxSizing: 'border-box',
+      });
+      document.body.appendChild(textMeasurerEl);
+    }
+    return textMeasurerEl;
+  }
+
+  function fitTextItemBox(el, item, pageId) {
+    if (!el || !item || item.type !== 'text') return;
+    const canvasEl = el.closest('.page-canvas');
+    if (!canvasEl) return;
+    const canvasW = canvasEl.clientWidth;
+    const canvasH = canvasEl.clientHeight;
+    if (!canvasW || !canvasH) return;
+
+    const isCover = pageId === 'cover-front' || pageId === 'endpaper-back';
+    const sx = !isCover && currentDimCm ? (1 / currentDimCm[0]) * 100 : 2;
+    const sy = !isCover && currentDimCm ? (1 / currentDimCm[1]) * 100 : 2;
+    const maxWpct = 100 - 2 * sx;
+    const maxHpct = 100 - 2 * sy;
+
+    const m = getTextMeasurer();
+    m.className = `text-item-box ${item.fontFamily || 'font-serif-editorial'}`;
+    m.style.fontSize = `${item.fontSize || 16}px`;
+    m.style.fontStyle = item.italic ? 'italic' : 'normal';
+    m.style.maxWidth = `${Math.max(40, (canvasW * maxWpct) / 100)}px`;
+    const raw = (item.text || '').length ? item.text : 'Текст';
+    m.textContent = raw.endsWith('\n') ? raw + ' ' : raw;
+
+    const rect = m.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const prevW = item.w || 40;
+    const prevH = item.h || 10;
+    const cx = item.x + prevW / 2;
+    const cy = item.y + prevH / 2;
+
+    const nextW = Number(Math.max(6, Math.min(maxWpct, ((rect.width + 6) / canvasW) * 100)).toFixed(2));
+    const nextH = Number(Math.max(4, Math.min(maxHpct, ((rect.height + 4) / canvasH) * 100)).toFixed(2));
+
+    item.w = nextW;
+    item.h = nextH;
+    item.x = Number((cx - nextW / 2).toFixed(2));
+    item.y = Number((cy - nextH / 2).toFixed(2));
+    clampItemToSafe(item, pageId, 'move');
+
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+    el.style.width = `${item.w}%`;
+    el.style.height = `${item.h}%`;
+  }
+
   function renderPageItems(pageId, canvasEl = null) {
     if (!canvasEl) {
       canvasEl = bookWrapper.querySelector(`.page-canvas[data-page-id="${pageId}"]`);
@@ -472,7 +541,11 @@
     items.forEach((it) => clampItemToSafe(it, pageId, 'move'));
     if (pageId === 'cover-front' && coverLocked) return;
     items.forEach((item) => {
-      layer.appendChild(createItemDOM(pageId, item));
+      const el = createItemDOM(pageId, item);
+      layer.appendChild(el);
+      if (item.type === 'text') {
+        fitTextItemBox(el, item, pageId);
+      }
     });
   }
 
@@ -542,11 +615,15 @@
 
       textBox.addEventListener('input', () => {
         item.text = textBox.innerText;
+        fitTextItemBox(wrapper, item, pageId);
+        positionTextFloatBar();
       });
 
       textBox.addEventListener('blur', () => {
         textBox.contentEditable = 'false';
         item.text = textBox.innerText;
+        fitTextItemBox(wrapper, item, pageId);
+        positionTextFloatBar();
         saveAlbumData(true);
       });
 
@@ -557,15 +634,17 @@
       wrapper.appendChild(textBox);
     }
 
+    const resizeSvg = `<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7H11.5M2.5 7L5 4.5M2.5 7L5 9.5M11.5 7L9 4.5M11.5 7L9 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const rotateSvg = `<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M11 7A4 4 0 1 1 9.8 4.1L11.2 5.4M11.2 2.8V5.4H8.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const controls = document.createElement('div');
     controls.className = 'transform-controls';
     controls.innerHTML = `
       <div class="handle-rotate-stem"></div>
-      <div class="handle-rotate" data-action="rotate" title="Повернути">↻</div>
-      <div class="handle-resize handle-nw" data-action="resize" data-corner="nw"></div>
-      <div class="handle-resize handle-ne" data-action="resize" data-corner="ne"></div>
-      <div class="handle-resize handle-sw" data-action="resize" data-corner="sw"></div>
-      <div class="handle-resize handle-se" data-action="resize" data-corner="se"></div>
+      <div class="handle-rotate" data-action="rotate" title="Потягніть, щоб повернути">${rotateSvg}</div>
+      <div class="handle-resize handle-nw" data-action="resize" data-corner="nw" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+      <div class="handle-resize handle-ne" data-action="resize" data-corner="ne" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+      <div class="handle-resize handle-sw" data-action="resize" data-corner="sw" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+      <div class="handle-resize handle-se" data-action="resize" data-corner="se" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
     `;
     wrapper.appendChild(controls);
 
@@ -581,7 +660,7 @@
     pageId: null, item: null, el: null, canvasRect: null,
     startX: 0, startY: 0, initX: 0, initY: 0, initW: 0, initH: 0,
     centerX: 0, centerY: 0, startAngle: 0, initRotate: 0,
-    initPanX: 0, initPanY: 0, clipW: 1, clipH: 1,
+    initPanX: 0, initPanY: 0, clipW: 1, clipH: 1, initFontSize: 16,
   };
 
   function handleItemPointerDown(e, pageId, item, el) {
@@ -598,7 +677,8 @@
 
     const canvasEl = el.closest('.page-canvas');
     const rect = canvasEl.getBoundingClientRect();
-    const action = e.target.dataset.action;
+    const actionEl = e.target.closest ? e.target.closest('[data-action]') : null;
+    const action = actionEl ? actionEl.dataset.action : null;
     const clipEl = el.querySelector('.photo-img-clip');
     const clipW = clipEl ? (clipEl.clientWidth || clipEl.getBoundingClientRect().width || 1) : 1;
     const clipH = clipEl ? (clipEl.clientHeight || clipEl.getBoundingClientRect().height || 1) : 1;
@@ -622,11 +702,12 @@
       initPanY: item.imgPanY || 0,
       clipW,
       clipH,
+      initFontSize: item.fontSize || 16,
     });
 
     if (action === 'resize') {
       itemTransform.mode = 'resize';
-      itemTransform.corner = e.target.dataset.corner;
+      itemTransform.corner = actionEl.dataset.corner;
     } else if (action === 'rotate') {
       itemTransform.mode = 'rotate';
       const itemRect = el.getBoundingClientRect();
@@ -704,21 +785,37 @@
       el.style.left = `${item.x}%`;
       el.style.top = `${item.y}%`;
     } else if (mode === 'resize') {
-      const maxDim = item.type === 'photo' ? 140 : 100;
-      let nextX = initX, nextY = initY, nextW = initW, nextH = initH;
-      if (corner.includes('e')) nextW = Math.max(10, Math.min(maxDim, initW + dxPct));
-      if (corner.includes('s')) nextH = Math.max(6, Math.min(maxDim, initH + dyPct));
-      if (corner.includes('w') && initW - dxPct >= 10) { nextW = Math.min(maxDim, initW - dxPct); nextX = initX + (initW - nextW); }
-      if (corner.includes('n') && initH - dyPct >= 6) { nextH = Math.min(maxDim, initH - dyPct); nextY = initY + (initH - nextH); }
+      if (item.type === 'text') {
+        // Тягнення за кут тексту масштабує сам шрифт, а рамка щільно облягає текст
+        const deltaW = corner.includes('e') ? dxPct : -dxPct;
+        const deltaH = corner.includes('s') ? dyPct : -dyPct;
+        const scaleW = Math.max(0.35, (initW + deltaW) / Math.max(8, initW));
+        const scaleH = Math.max(0.35, (initH + deltaH) / Math.max(5, initH));
+        const scale = Math.abs(deltaW) >= Math.abs(deltaH) ? scaleW : scaleH;
+        const nextFz = Math.max(10, Math.min(120, Math.round(itemTransform.initFontSize * scale)));
+        if (nextFz !== item.fontSize) {
+          item.fontSize = nextFz;
+          const tb = el.querySelector('.text-item-box');
+          if (tb) tb.style.fontSize = `${nextFz}px`;
+          fitTextItemBox(el, item, itemTransform.pageId);
+        }
+      } else {
+        const maxDim = 140;
+        let nextX = initX, nextY = initY, nextW = initW, nextH = initH;
+        if (corner.includes('e')) nextW = Math.max(10, Math.min(maxDim, initW + dxPct));
+        if (corner.includes('s')) nextH = Math.max(6, Math.min(maxDim, initH + dyPct));
+        if (corner.includes('w') && initW - dxPct >= 10) { nextW = Math.min(maxDim, initW - dxPct); nextX = initX + (initW - nextW); }
+        if (corner.includes('n') && initH - dyPct >= 6) { nextH = Math.min(maxDim, initH - dyPct); nextY = initY + (initH - nextH); }
 
-      item.x = Number(nextX.toFixed(2));
-      item.y = Number(nextY.toFixed(2));
-      item.w = Number(nextW.toFixed(2));
-      item.h = Number(nextH.toFixed(2));
-      el.style.left = `${item.x}%`;
-      el.style.top = `${item.y}%`;
-      el.style.width = `${item.w}%`;
-      el.style.height = `${item.h}%`;
+        item.x = Number(nextX.toFixed(2));
+        item.y = Number(nextY.toFixed(2));
+        item.w = Number(nextW.toFixed(2));
+        item.h = Number(nextH.toFixed(2));
+        el.style.left = `${item.x}%`;
+        el.style.top = `${item.y}%`;
+        el.style.width = `${item.w}%`;
+        el.style.height = `${item.h}%`;
+      }
     } else if (mode === 'rotate') {
       const curAngle = Math.atan2(e.clientY - itemTransform.centerY, e.clientX - itemTransform.centerX) * (180 / Math.PI);
       let nextRotate = Math.round(itemTransform.initRotate + (curAngle - itemTransform.startAngle));
@@ -2323,7 +2420,9 @@
     const next = Math.max(10, Math.min(120, Math.round(Number(px))));
     info.ctx.item.fontSize = next;
     if (info.textBox) info.textBox.style.fontSize = `${next}px`;
+    fitTextItemBox(info.el, info.ctx.item, info.ctx.pageId);
     syncTextFloatValues(info.ctx.item);
+    positionTextFloatBar();
   }
 
   function applyTextColor(color) {
@@ -2389,7 +2488,15 @@
       if (!info) return;
       info.ctx.item.fontFamily = fontBtn.dataset.tfbFont;
       if (info.textBox) info.textBox.className = `text-item-box ${info.ctx.item.fontFamily}`;
+      fitTextItemBox(info.el, info.ctx.item, info.ctx.pageId);
       syncTextFloatValues(info.ctx.item);
+      positionTextFloatBar();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          fitTextItemBox(info.el, info.ctx.item, info.ctx.pageId);
+          positionTextFloatBar();
+        });
+      }
       saveAlbumData(true);
     });
 
@@ -2438,7 +2545,9 @@
         } else if (action === 'italic') {
           ctx.item.italic = !ctx.item.italic;
           if (textBox) textBox.style.fontStyle = ctx.item.italic ? 'italic' : 'normal';
+          fitTextItemBox(info.el, ctx.item, ctx.pageId);
           syncTextFloatValues(ctx.item);
+          positionTextFloatBar();
           saveAlbumData(true);
         } else if (action === 'size-down') {
           applyTextSize((ctx.item.fontSize || 16) - 2);
