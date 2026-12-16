@@ -655,12 +655,23 @@
 
   if (finishDraggableEmboss && finishCoverFace) {
     let dragging = false;
+    let dragMode = 'move';
     let pointerId = null;
     let startClientX = 0;
     let startClientY = 0;
     let initX = 54;
     let initY = 50;
+    let initSize = 27;
+    let centerX = 0;
+    let centerY = 0;
+    let startDist = 40;
     let coverRect = null;
+
+    finishCoverFace.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('#finishDraggableEmboss')) {
+        finishDraggableEmboss.classList.remove('is-selected-cover');
+      }
+    });
 
     finishDraggableEmboss.addEventListener('pointerdown', (e) => {
       if (config.finish !== 'engraving' && config.finish !== 'film') return;
@@ -672,13 +683,39 @@
       startClientY = e.clientY;
       initX = config.engraveX;
       initY = config.engraveY;
+      initSize = config.engraveSize || 27;
       coverRect = finishCoverFace.getBoundingClientRect();
-      finishDraggableEmboss.classList.add('is-dragging');
+
+      const handleEl = e.target.closest('.cover-resize-handle');
+      if (handleEl) {
+        dragMode = 'resize';
+        const boxRect = finishDraggableEmboss.getBoundingClientRect();
+        centerX = boxRect.left + boxRect.width / 2;
+        centerY = boxRect.top + boxRect.height / 2;
+        startDist = Math.max(18, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+      } else {
+        dragMode = 'move';
+      }
+
+      finishDraggableEmboss.classList.add('is-dragging', 'is-selected-cover');
       finishDraggableEmboss.setPointerCapture(e.pointerId);
     });
 
     finishDraggableEmboss.addEventListener('pointermove', (e) => {
       if (!dragging || e.pointerId !== pointerId || !coverRect) return;
+
+      if (dragMode === 'resize') {
+        const curDist = Math.max(10, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+        const scale = curDist / startDist;
+        const nextSize = Math.max(12, Math.min(72, Math.round(initSize * scale)));
+        if (nextSize !== config.engraveSize) {
+          config.engraveSize = nextSize;
+          if (engraveSizeSlider) engraveSizeSlider.value = String(nextSize);
+          syncPhysicalOverlays();
+        }
+        return;
+      }
+
       const dxPct = ((e.clientX - startClientX) / coverRect.width) * 100;
       const dyPct = ((e.clientY - startClientY) / coverRect.height) * 100;
 
@@ -697,6 +734,7 @@
     const endDrag = (e) => {
       if (!dragging || e.pointerId !== pointerId) return;
       dragging = false;
+      dragMode = 'move';
       pointerId = null;
       coverRect = null;
       finishDraggableEmboss.classList.remove('is-dragging');

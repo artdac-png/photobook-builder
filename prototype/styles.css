@@ -5374,3 +5374,52 @@ body.is-step-finish .frame-finish {
   -webkit-mask-position: center;
   mask-position: center;
 }
+
+/* Manual 4-corner resize handles on Step 3 cover engraving / film */
+.photobook[data-finish="engraving"] .book-emboss.is-draggable:hover,
+.photobook[data-finish="film"] .book-emboss.is-draggable:hover,
+.book-emboss.is-draggable.is-selected-cover,
+.book-emboss.is-draggable.is-dragging {
+  border-color: rgba(182, 148, 96, 0.85) !important;
+  background: transparent !important;
+}
+.cover-resize-handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #9f784d;
+  color: #26221e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.14s ease, background-color 0.14s ease;
+  z-index: 8;
+}
+.cover-resize-handle svg {
+  width: 12px;
+  height: 12px;
+}
+.book-emboss.is-draggable:hover .cover-resize-handle,
+.book-emboss.is-draggable.is-selected-cover .cover-resize-handle,
+.book-emboss.is-draggable.is-dragging .cover-resize-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cover-resize-handle:hover {
+  background: #26221e;
+  color: #faf6ef;
+  border-color: #26221e;
+}
+.crh-nw { top: -11px; left: -11px; cursor: nwse-resize; }
+.crh-nw svg { transform: rotate(45deg); }
+.crh-ne { top: -11px; right: -11px; cursor: nesw-resize; }
+.crh-ne svg { transform: rotate(-45deg); }
+.crh-sw { bottom: -11px; left: -11px; cursor: nesw-resize; }
+.crh-sw svg { transform: rotate(-45deg); }
+.crh-se { bottom: -11px; right: -11px; cursor: nwse-resize; }
+.crh-se svg { transform: rotate(45deg); }
