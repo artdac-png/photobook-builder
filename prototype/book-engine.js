@@ -305,10 +305,14 @@
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const customFonts = Array.isArray(window.THISPRINT_FONTS) ? window.THISPRINT_FONTS : [];
         const userFontObj = cfgObj.coverFont ? customFonts.find((f) => f.id === cfgObj.coverFont) : null;
+        const secFontObj = cfgObj.coverFontSecondary ? customFonts.find((f) => f.id === cfgObj.coverFontSecondary) : null;
         const defaultFamily = preset === 'engrave-1'
           ? "'TP-champagne-limousines', var(--font-sans), sans-serif"
-          : "'TP-allegretto-script-one-regular', var(--font-script), cursive";
+          : "'TP-annabelle-cyr', 'TP-allegretto-script-one-regular', var(--font-script), cursive";
         const family = userFontObj ? `'${userFontObj.family}', var(--font-serif), serif` : defaultFamily;
+        const secFamily = secFontObj
+          ? `'${secFontObj.family}', var(--font-sans), sans-serif`
+          : "'TP-champagne-limousines', 'TP-exo-2-extra-light', var(--font-sans), sans-serif";
 
         const baseSize = typeof cfgObj.engraveSize === 'number' ? cfgObj.engraveSize : 27;
         const fz = Math.max(10, Math.round(baseSize * (fontScale || 1)));
@@ -333,11 +337,12 @@
           const l1 = lines[0] || '';
           const l2 = lines[1] || '';
           const l3 = lines.slice(2).join(' ');
+          const secStyle = `font-family:${secFamily};`;
           el.innerHTML =
             `<div class="etpl-place-wrap">` +
-            (l1 ? `<span class="etpl-place-top">${esc(l1)}</span>` : '') +
+            (l1 ? `<span class="etpl-place-top" style="${secStyle}">${esc(l1)}</span>` : '') +
             (l2 ? `<span class="etpl-place-mid">${esc(l2)}</span>` : '') +
-            (l3 ? `<span class="etpl-place-bot">${esc(l3)}</span>` : '') +
+            (l3 ? `<span class="etpl-place-bot" style="${secStyle}">${esc(l3)}</span>` : '') +
             `</div>`;
         } else if (preset === 'engrave-4') {
           el.innerHTML =
@@ -358,7 +363,35 @@
     const coverFrontFace = bookWrapper.querySelector('.tp-cover-face');
     if (coverFrontFace) {
       let tpl3d = coverFrontFace.querySelector('.cover-engrave-tpl-3d');
-      if (isEngravePreset) {
+      let art3d = coverFrontFace.querySelector('.cover-engrave-art-3d');
+      if (isEngravePreset && !cfg.engraveTplEdited) {
+        if (tpl3d) tpl3d.classList.add('is-hidden');
+        if (!art3d) {
+          art3d = document.createElement('div');
+          art3d.className = 'cover-engrave-art-3d';
+          art3d.setAttribute('aria-hidden', 'true');
+          coverFrontFace.appendChild(art3d);
+        }
+        const PRESET_AR = {
+          'engrave-1': 720 / 77,
+          'engrave-2': 564 / 133,
+          'engrave-3': 512 / 242,
+          'engrave-4': 720 / 516,
+          'engrave-5': 720 / 568,
+        };
+        const ar = PRESET_AR[cfg.engravePreset] || 2;
+        const sizeVal = typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27;
+        const wPct = Math.max(28, Math.min(84, Math.round(44 + (sizeVal - 12) * 0.95)));
+        art3d.classList.remove('is-hidden');
+        art3d.style.left = `${typeof cfg.engraveX === 'number' ? cfg.engraveX : 54}%`;
+        art3d.style.top = `${typeof cfg.engraveY === 'number' ? cfg.engraveY : 50}%`;
+        art3d.style.width = `${wPct}%`;
+        art3d.style.aspectRatio = String(ar.toFixed(3));
+        art3d.style.backgroundColor = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8d76';
+        art3d.style.webkitMaskImage = `url('engravings/${cfg.engravePreset}.png')`;
+        art3d.style.maskImage = `url('engravings/${cfg.engravePreset}.png')`;
+      } else if (isEngravePreset && cfg.engraveTplEdited) {
+        if (art3d) art3d.classList.add('is-hidden');
         if (!tpl3d) {
           tpl3d = document.createElement('div');
           tpl3d.className = 'cover-engrave-tpl-3d';
@@ -376,8 +409,9 @@
         tpl3d.style.width = `${wPct}%`;
         tpl3d.style.color = ENGRAVE_TONE_MAP[cfg.swatch] || '#9c8d76';
         window.ThisPrintRenderEngraveTpl(tpl3d, cfg, 1.05);
-      } else if (tpl3d) {
-        tpl3d.classList.add('is-hidden');
+      } else {
+        if (tpl3d) tpl3d.classList.add('is-hidden');
+        if (art3d) art3d.classList.add('is-hidden');
       }
     }
 

@@ -5302,15 +5302,16 @@ body.is-step-finish .frame-finish {
 }
 .etpl-place-top,
 .etpl-place-bot {
-  font-family: 'TP-bebas-neue-2', var(--font-sans), sans-serif;
-  font-size: 0.78em;
-  letter-spacing: 0.07em;
+  font-family: 'TP-champagne-limousines', 'TP-exo-2-extra-light', var(--font-sans), sans-serif;
+  font-size: 0.76em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  font-weight: 400;
 }
 .etpl-place-mid {
-  font-size: 1.48em;
-  line-height: 0.92;
-  margin: -0.04em 0 0.04em;
+  font-size: 1.6em;
+  line-height: 0.88;
+  margin: -0.08em 0 0.02em;
 }
 
 /* Template 4: Bow Frame + Heart art mask with live editable text inside */

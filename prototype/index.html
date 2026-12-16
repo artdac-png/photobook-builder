@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=61" />
-  <link rel="stylesheet" href="fonts.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
+  <link rel="stylesheet" href="fonts.css?v=62" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -448,9 +448,17 @@
 
               <!-- Custom font selector (for Engraving & Shield ONLY — hidden for Film & Catalog) -->
               <div class="fsp-field" id="coverFontPickerRow">
-                <label class="fsp-label" for="coverFontSelect">Шрифт</label>
+                <label class="fsp-label" id="coverFontMainLabel" for="coverFontSelect">Шрифт</label>
                 <select id="coverFontSelect" class="paper-font-select fsp-select" aria-label="Шрифт напису на обкладинці">
                   <option value="">За замовчуванням</option>
+                </select>
+              </div>
+
+              <!-- Secondary font selector (for 2-font template "Місце спогадів") -->
+              <div class="fsp-field is-hidden" id="coverFontSecondaryRow">
+                <label class="fsp-label" for="coverFontSecondarySelect">Шрифт (верх / низ)</label>
+                <select id="coverFontSecondarySelect" class="paper-font-select fsp-select" aria-label="Шрифт верхнього і нижнього рядків">
+                  <option value="">За замовчуванням (Тонкий)</option>
                 </select>
               </div>
 
@@ -1601,8 +1609,8 @@
 
   </main>
 
-  <script src="fonts-catalog.js?v=61"></script>
-  <script src="book-engine.js?v=61"></script>
-  <script src="app.js?v=61"></script>
+  <script src="fonts-catalog.js?v=62"></script>
+  <script src="book-engine.js?v=62"></script>
+  <script src="app.js?v=62"></script>
 </body>
 </html>
