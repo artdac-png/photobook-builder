@@ -647,11 +647,22 @@
 
     const m = getTextMeasurer();
     m.className = `text-item-box ${item.fontFamily || 'font-serif-editorial'}`;
-    m.style.width = 'max-content';
+    const lsEm = ((typeof item.letterSpacing === 'number' ? item.letterSpacing : 0) / 1000).toFixed(3);
+    const lhVal = typeof item.lineHeight === 'number' ? item.lineHeight : 1.25;
     m.style.height = 'auto';
     m.style.fontSize = `${item.fontSize || 16}px`;
     m.style.fontStyle = item.italic ? 'italic' : 'normal';
-    m.style.maxWidth = `${Math.max(40, (canvasW * maxWpct) / 100)}px`;
+    m.style.fontWeight = item.bold ? '700' : '';
+    m.style.letterSpacing = `${lsEm}em`;
+    m.style.lineHeight = String(lhVal);
+    if (item.fixedWidth && item.w) {
+      const fixedPx = Math.max(32, (canvasW * Math.min(maxWpct, item.w)) / 100);
+      m.style.width = `${fixedPx}px`;
+      m.style.maxWidth = `${fixedPx}px`;
+    } else {
+      m.style.width = 'max-content';
+      m.style.maxWidth = `${Math.max(40, (canvasW * maxWpct) / 100)}px`;
+    }
     const raw = (item.text || '').length ? item.text : 'Текст';
     m.textContent = raw.endsWith('\n') ? raw + ' ' : raw;
 
@@ -663,12 +674,16 @@
     const cx = item.x + prevW / 2;
     const cy = item.y + prevH / 2;
 
-    const nextW = Number(Math.max(6, Math.min(maxWpct, ((rect.width + 6) / canvasW) * 100)).toFixed(2));
+    const nextW = item.fixedWidth && item.w
+      ? Number(Math.max(8, Math.min(maxWpct, item.w)).toFixed(2))
+      : Number(Math.max(6, Math.min(maxWpct, ((rect.width + 6) / canvasW) * 100)).toFixed(2));
     const nextH = Number(Math.max(4, Math.min(maxHpct, ((rect.height + 4) / canvasH) * 100)).toFixed(2));
 
     item.w = nextW;
     item.h = nextH;
-    item.x = Number((cx - nextW / 2).toFixed(2));
+    if (!item.fixedWidth) {
+      item.x = Number((cx - nextW / 2).toFixed(2));
+    }
     item.y = Number((cy - nextH / 2).toFixed(2));
     clampItemToSafe(item, pageId, 'move');
 
@@ -891,6 +906,8 @@
       textBox.style.textAlign = item.align || 'left';
       textBox.style.fontStyle = item.italic ? 'italic' : 'normal';
       textBox.style.fontWeight = item.bold ? '700' : '';
+      textBox.style.letterSpacing = `${((typeof item.letterSpacing === 'number' ? item.letterSpacing : 0) / 1000).toFixed(3)}em`;
+      textBox.style.lineHeight = String(typeof item.lineHeight === 'number' ? item.lineHeight : 1.25);
       textBox.style.whiteSpace = 'pre-line';
       textBox.textContent = item.text || '';
 
@@ -923,6 +940,10 @@
 
     const resizeSvg = `<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7H11.5M2.5 7L5 4.5M2.5 7L5 9.5M11.5 7L9 4.5M11.5 7L9 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const rotateSvg = `<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M11 7A4 4 0 1 1 9.8 4.1L11.2 5.4M11.2 2.8V5.4H8.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const widthHandlesHtml = item.type === 'text'
+      ? `<div class="handle-width handle-w" data-action="width" data-side="w" title="Потягніть вбік, щоб змінити ширину блоку"></div>
+      <div class="handle-width handle-e" data-action="width" data-side="e" title="Потягніть вбік, щоб змінити ширину блоку"></div>`
+      : '';
     const controls = document.createElement('div');
     controls.className = 'transform-controls';
     controls.innerHTML = `
@@ -932,6 +953,7 @@
       <div class="handle-resize handle-ne" data-action="resize" data-corner="ne" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
       <div class="handle-resize handle-sw" data-action="resize" data-corner="sw" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
       <div class="handle-resize handle-se" data-action="resize" data-corner="se" title="Потягніть за кут, щоб змінити розмір">${resizeSvg}</div>
+      ${widthHandlesHtml}
     `;
     wrapper.appendChild(controls);
 
@@ -995,6 +1017,9 @@
     if (action === 'resize') {
       itemTransform.mode = 'resize';
       itemTransform.corner = actionEl.dataset.corner;
+    } else if (action === 'width') {
+      itemTransform.mode = 'width';
+      itemTransform.corner = actionEl.dataset.side;
     } else if (action === 'rotate') {
       itemTransform.mode = 'rotate';
       const itemRect = el.getBoundingClientRect();
@@ -1131,6 +1156,19 @@
         el.style.width = `${item.w}%`;
         el.style.height = `${item.h}%`;
       }
+    } else if (mode === 'width' && item.type === 'text') {
+      let nextX = initX;
+      let nextW = initW;
+      if (corner === 'e') {
+        nextW = Math.max(10, Math.min(100 - initX, initW + dxPct));
+      } else {
+        nextW = Math.max(10, Math.min(initX + initW, initW - dxPct));
+        nextX = initX + (initW - nextW);
+      }
+      item.fixedWidth = true;
+      item.x = Number(nextX.toFixed(2));
+      item.w = Number(nextW.toFixed(2));
+      fitTextItemBox(el, item, itemTransform.pageId);
     } else if (mode === 'rotate') {
       const curAngle = Math.atan2(e.clientY - itemTransform.centerY, e.clientX - itemTransform.centerX) * (180 / Math.PI);
       let nextRotate = Math.round(itemTransform.initRotate + (curAngle - itemTransform.startAngle));
@@ -2873,6 +2911,10 @@
   const textFloatBar = document.getElementById('text-float-bar');
   const tfbSizeRange = document.getElementById('tfb-size-range');
   const tfbSizeVal = document.getElementById('tfb-size-val');
+  const tfbLsRange = document.getElementById('tfb-ls-range');
+  const tfbLsVal = document.getElementById('tfb-ls-val');
+  const tfbLhRange = document.getElementById('tfb-lh-range');
+  const tfbLhVal = document.getElementById('tfb-lh-val');
   const tfbColorPicker = document.getElementById('tfb-color-picker');
   const tfbRotateRange = document.getElementById('tfb-rotate-range');
   const tfbRotateVal = document.getElementById('tfb-rotate-val');
@@ -2896,6 +2938,14 @@
     const fz = Math.round(item.fontSize || 16);
     if (tfbSizeRange) tfbSizeRange.value = String(Math.max(10, Math.min(120, fz)));
     if (tfbSizeVal) tfbSizeVal.textContent = `${fz}px`;
+
+    const ls = Math.round(typeof item.letterSpacing === 'number' ? item.letterSpacing : 0);
+    if (tfbLsRange) tfbLsRange.value = String(Math.max(-50, Math.min(450, ls)));
+    if (tfbLsVal) tfbLsVal.textContent = String(ls);
+
+    const lh = typeof item.lineHeight === 'number' ? item.lineHeight : 1.25;
+    if (tfbLhRange) tfbLhRange.value = String(Math.max(0.55, Math.min(2.2, lh)));
+    if (tfbLhVal) tfbLhVal.textContent = lh.toFixed(2);
 
     const rot = Math.round(item.rotate || 0);
     const normRot = ((rot + 180) % 360 + 360) % 360 - 180;
@@ -3086,6 +3136,34 @@
       tfbSizeRange.addEventListener('change', () => saveAlbumData(true));
     }
 
+    if (tfbLsRange) {
+      tfbLsRange.addEventListener('input', (e) => {
+        const info = getSelectedTextDOM();
+        if (!info) return;
+        const val = Math.max(-50, Math.min(450, Math.round(Number(e.target.value) || 0)));
+        info.ctx.item.letterSpacing = val;
+        if (info.textBox) info.textBox.style.letterSpacing = `${(val / 1000).toFixed(3)}em`;
+        fitTextItemBox(info.el, info.ctx.item, info.ctx.pageId);
+        syncTextFloatValues(info.ctx.item);
+        positionTextFloatBar();
+      });
+      tfbLsRange.addEventListener('change', () => saveAlbumData(true));
+    }
+
+    if (tfbLhRange) {
+      tfbLhRange.addEventListener('input', (e) => {
+        const info = getSelectedTextDOM();
+        if (!info) return;
+        const val = Math.max(0.55, Math.min(2.2, Number(e.target.value) || 1.25));
+        info.ctx.item.lineHeight = Number(val.toFixed(2));
+        if (info.textBox) info.textBox.style.lineHeight = String(info.ctx.item.lineHeight);
+        fitTextItemBox(info.el, info.ctx.item, info.ctx.pageId);
+        syncTextFloatValues(info.ctx.item);
+        positionTextFloatBar();
+      });
+      tfbLhRange.addEventListener('change', () => saveAlbumData(true));
+    }
+
     if (tfbRotateRange) {
       tfbRotateRange.addEventListener('input', (e) => applyTextRotation(Number(e.target.value)));
       tfbRotateRange.addEventListener('change', () => saveAlbumData(true));
@@ -3100,6 +3178,18 @@
 
         if (action === 'edit') {
           if (textBox) startEditingTextBox(textBox);
+        } else if (action === 'spacing-reset') {
+          ctx.item.letterSpacing = 0;
+          ctx.item.lineHeight = 1.25;
+          ctx.item.fixedWidth = false;
+          if (textBox) {
+            textBox.style.letterSpacing = '0em';
+            textBox.style.lineHeight = '1.25';
+          }
+          fitTextItemBox(info.el, ctx.item, ctx.pageId);
+          syncTextFloatValues(ctx.item);
+          positionTextFloatBar();
+          saveAlbumData(true);
         } else if (action === 'italic') {
           ctx.item.italic = !ctx.item.italic;
           if (textBox) textBox.style.fontStyle = ctx.item.italic ? 'italic' : 'normal';

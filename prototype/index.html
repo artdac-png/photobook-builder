@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=67" />
-  <link rel="stylesheet" href="fonts.css?v=67" />
+  <link rel="stylesheet" href="styles.css?v=68" />
+  <link rel="stylesheet" href="fonts.css?v=68" />
 </head>
 <body class="font-marck" data-mood="milk">
   <!-- =====================================================
@@ -1390,6 +1390,20 @@
           <span class="pfb-val" id="tfb-size-val">18px</span>
         </div>
 
+        <div class="pfb-pop pfb-pop-col is-hidden" id="tfb-pop-spacing" data-tfb-panel="spacing">
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Міжлітерний</span>
+            <input type="range" id="tfb-ls-range" class="pfb-range" min="-50" max="450" step="5" value="0" aria-label="Міжлітерний інтервал" />
+            <span class="pfb-val" id="tfb-ls-val">0</span>
+          </div>
+          <div class="pfb-pop-line">
+            <span class="pfb-pop-label">Міжрядковий</span>
+            <input type="range" id="tfb-lh-range" class="pfb-range" min="0.55" max="2.2" step="0.05" value="1.25" aria-label="Міжрядковий інтервал" />
+            <span class="pfb-val" id="tfb-lh-val">1.25</span>
+            <button class="pfb-mini-btn" data-tfb="spacing-reset" type="button" title="Скинути інтервали">0</button>
+          </div>
+        </div>
+
         <div class="pfb-pop is-hidden" id="tfb-pop-color" data-tfb-panel="color">
           <span class="pfb-pop-label">Колір</span>
           <div class="pfb-colors">
@@ -1433,6 +1447,10 @@
           <button class="pfb-btn" data-tfb-pop="size" type="button" title="Розмір шрифту">
             <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3 13.5L6.5 4.5L10 13.5M4.2 10.6H8.8M11.5 13.5L13.5 8.2L15.5 13.5M12.2 11.8H14.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <em>Розмір</em>
+          </button>
+          <button class="pfb-btn" data-tfb-pop="spacing" type="button" title="Міжлітерний та міжрядковий інтервал">
+            <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M4.5 4.5V13.5M4.5 4.5L2.8 6.2M4.5 4.5L6.2 6.2M4.5 13.5L2.8 11.8M4.5 13.5L6.2 11.8M9 5.5H15M9 9H15M9 12.5H15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <em>Інтервал</em>
           </button>
           <button class="pfb-btn" data-tfb-pop="color" type="button" title="Колір тексту">
             <span class="pfb-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M9 3.2C9 3.2 4.5 8.1 4.5 11A4.5 4.5 0 0 0 13.5 11C13.5 8.1 9 3.2 9 3.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg></span>
@@ -1629,8 +1647,8 @@
 
   </main>
 
-  <script src="fonts-catalog.js?v=67"></script>
-  <script src="book-engine.js?v=67"></script>
-  <script src="app.js?v=67"></script>
+  <script src="fonts-catalog.js?v=68"></script>
+  <script src="book-engine.js?v=68"></script>
+  <script src="app.js?v=68"></script>
 </body>
 </html>

@@ -5621,3 +5621,27 @@ body.is-step-finish .frame-finish {
 .crh-sw svg { transform: rotate(-45deg); }
 .crh-se { bottom: -11px; right: -11px; cursor: nwse-resize; }
 .crh-se svg { transform: rotate(45deg); }
+
+/* Canva-style side width pill handles on selected Constructor text items */
+.handle-width {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #9f784d;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: ew-resize;
+  pointer-events: auto;
+  z-index: 6;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+.handle-width:hover {
+  background: #26221e;
+  border-color: #26221e;
+  transform: scaleY(1.12);
+}
+.handle-w { left: -5px; }
+.handle-e { right: -5px; }
