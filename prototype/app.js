@@ -179,6 +179,8 @@
     'engrave-3': 512 / 242,
     'engrave-4': 720 / 516,
     'engrave-5': 720 / 568,
+    'engrave-6': 445 / 179,
+    'engrave-7': 363 / 273,
   };
 
   // Exact THIS PRINT box pricing by book size

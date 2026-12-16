@@ -479,18 +479,20 @@ body {
 .photobook.size-26x26 { width: 230px; height: 230px; }
 .photobook.size-30x30 { width: 256px; height: 256px; }
 
-.photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); --engrave-ink: #b6aa96; --engrave-hi: rgba(255, 255, 255, 0.55); }
-.photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); --engrave-ink: #9c8a72; --engrave-hi: rgba(255, 255, 255, 0.42); }
-.photobook[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #676e5c; --engrave-hi: rgba(255, 255, 255, 0.25); }
-.photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); --engrave-ink: #7d523d; --engrave-hi: rgba(255, 255, 255, 0.22); }
-.photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); --engrave-ink: #1e1d1c; --engrave-hi: rgba(255, 255, 255, 0.14); }
+.photobook[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-ink: rgba(54, 48, 43, 0.74); --engrave-ink: #afa28d; --engrave-hi: rgba(255, 255, 255, 0.55); }
+.photobook[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-ink: rgba(48, 42, 36, 0.78); --engrave-ink: #948169; --engrave-hi: rgba(255, 255, 255, 0.42); }
+.photobook[data-swatch="taupe"]    { --book-bg: #8d857b; --book-spine: #7b7369; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #574e44; --engrave-hi: rgba(255, 255, 255, 0.22); }
+.photobook[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-ink: rgba(250, 247, 240, 0.9); --engrave-ink: #646b58; --engrave-hi: rgba(255, 255, 255, 0.25); }
+.photobook[data-swatch="olive"]    { --book-bg: #4e6b3a; --book-spine: #3f592d; --book-ink: rgba(250, 247, 240, 0.92); --engrave-ink: #273c1a; --engrave-hi: rgba(255, 255, 255, 0.16); }
+.photobook[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-ink: rgba(250, 246, 240, 0.9); --engrave-ink: #784d38; --engrave-hi: rgba(255, 255, 255, 0.22); }
+.photobook[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2e2c2a; --book-ink: rgba(242, 236, 226, 0.88); --engrave-ink: #1a1918; --engrave-hi: rgba(255, 255, 255, 0.14); }
 
 .book-spine {
   position: absolute;
   top: 0; bottom: 0; left: 0;
   width: 20px;
   border-radius: 3px 0 0 3px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), transparent 55%, rgba(0, 0, 0, 0.08));
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.08) 38%, rgba(0, 0, 0, 0.18) 86%, rgba(0, 0, 0, 0.32));
   background-color: var(--book-spine);
   transition: background-color 0.55s ease;
 }
@@ -498,7 +500,7 @@ body {
 .book-cover-face {
   position: absolute;
   inset: 0;
-  border-radius: 3px 8px 8px 3px;
+  border-radius: 3px 4px 4px 3px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -506,7 +508,7 @@ body {
   padding: 24px 20px 24px 34px;
 }
 
-/* Cover material textures: Velour, Matte Photo Cover, Glossy Photo Cover */
+/* Cover material textures: Velour (real velvet nap photo), Matte, Glossy */
 .cover-texture {
   position: absolute;
   inset: 0;
@@ -516,10 +518,34 @@ body {
 
 .photobook[data-cover-type="velour"] .cover-texture,
 .book-wrapper[data-cover-type="velour"] .cover-texture {
-  opacity: 0.44;
-  background:
-    radial-gradient(circle at 26% 22%, rgba(255, 255, 255, 0.34), transparent 60%),
-    linear-gradient(135deg, rgba(0, 0, 0, 0.08), transparent 50%, rgba(255, 255, 255, 0.14));
+  opacity: 0.72;
+  background-image:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, transparent 44%, rgba(0, 0, 0, 0.14) 100%),
+    url('textures/velour-real.jpg');
+  background-size: 100% 100%, 340px 340px;
+  background-repeat: no-repeat, repeat;
+  mix-blend-mode: soft-light;
+}
+.photobook[data-cover-type="velour"] .book-cover-face {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.16),
+    inset -2px 0 4px rgba(0, 0, 0, 0.12);
+}
+.photobook[data-cover-type="velour"] .book-crease {
+  width: 3px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.14) 65%, transparent);
+}
+.photobook[data-cover-type="velour"] .book-ribbon,
+.photobook[data-cover-type="velour"] .book-pages-edge {
+  display: none;
+}
+.photobook[data-cover-type="velour"] .book-emboss.is-draggable {
+  border-color: transparent;
+}
+.photobook[data-cover-type="velour"] .book-emboss.is-draggable:hover,
+.photobook[data-cover-type="velour"] .book-emboss.is-draggable.is-dragging {
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .photobook[data-cover-type="matte"] {
@@ -2085,7 +2111,9 @@ body {
 /* Swatch & Cover themes for 3D book */
 .book-wrapper[data-swatch="milk"]     { --book-bg: #eae3d5; --book-spine: #dcd3c1; --book-endpaper: #3b3632; }
 .book-wrapper[data-swatch="sand"]     { --book-bg: #d8cbb8; --book-spine: #c8b8a2; --book-endpaper: #3a342e; }
+.book-wrapper[data-swatch="taupe"]    { --book-bg: #8d857b; --book-spine: #7b7369; --book-endpaper: #2f2c28; }
 .book-wrapper[data-swatch="sage"]     { --book-bg: #9ba18f; --book-spine: #888f7b; --book-endpaper: #32372f; }
+.book-wrapper[data-swatch="olive"]    { --book-bg: #4e6b3a; --book-spine: #3f592d; --book-endpaper: #222e19; }
 .book-wrapper[data-swatch="clay"]     { --book-bg: #b98b73; --book-spine: #a5775f; --book-endpaper: #3b2d26; }
 .book-wrapper[data-swatch="graphite"] { --book-bg: #3c3a38; --book-spine: #2c2a28; --book-endpaper: #242220; }
 .book-wrapper[data-cover-type="matte"] { --book-bg: #d4ccc0; --book-spine: #c2b9ac; }

@@ -225,11 +225,13 @@
     orange: '#e07830',
   };
   const ENGRAVE_TONE_MAP = {
-    milk: '#b6aa96',
-    sand: '#9c8a72',
-    sage: '#676e5c',
-    clay: '#7d523d',
-    graphite: '#1d1c1b',
+    milk: '#afa28d',
+    sand: '#948169',
+    taupe: '#574e44',
+    sage: '#646b58',
+    olive: '#273c1a',
+    clay: '#784d38',
+    graphite: '#1a1918',
   };
 
   function syncConfig(cfg) {
@@ -311,6 +313,8 @@
           'engrave-3': 512 / 242,
           'engrave-4': 720 / 516,
           'engrave-5': 720 / 568,
+          'engrave-6': 445 / 179,
+          'engrave-7': 363 / 273,
         };
         const ar = PRESET_AR[cfg.engravePreset] || 2;
         const sizeVal = typeof cfg.engraveSize === 'number' ? cfg.engraveSize : 27;
